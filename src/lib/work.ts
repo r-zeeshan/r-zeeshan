@@ -1,7 +1,8 @@
 // Case study content model. One entry per project, authored in this file (no CMS).
-// Guardrails: never name the Korean client company or the rescue client; no client
+// Guardrails: Medisoom may be named (Zeeshan, Nov 2026); never name the rescue client; no client
 // numbers; architecture is framed as Zeeshan's engineering approach; EMR integration
-// is in progress. Anything that is not known is left out of the page rather than padded.
+// is shipped (Dr. AIgent: 의사랑; Jema AIgent: four Korean medicine EMRs). Never mention the
+// field-setup tool. The Medisoom engagement ran June 2025 to November 2026. Anything that is not known is left out of the page rather than padded.
 
 export interface HardPart {
   title: string;
@@ -97,48 +98,135 @@ export interface CaseStudy {
 
 export const caseStudies: CaseStudy[] = [
   {
+    slug: 'dr-aigent',
+    name: 'Dr. AIgent',
+    tag: 'Clinical AI',
+    ogImage: '/og/work-dr-aigent.png',
+    oneLiner: "Clinical AI that turns a consultation into a SOAP note and writes it into the clinic's EMR, which has no API.",
+    cardBlurb:
+      "A clinical AI platform that transcribes the consultation live, builds a structured SOAP note with multi-model fallback, and writes it straight into the clinic's existing EMR through a Windows desktop agent. No EMR API and no database access.",
+    shortLine: 'Clinical AI that writes SOAP notes straight into an EMR with no API.',
+    diagram: {
+      caption: 'Dr. AIgent: from the consultation to the EMR',
+      nodes: [
+        { label: 'Consultation' },
+        { label: 'Live transcript' },
+        { label: 'Two-step SOAP note', sub: 'primary + backup model', ai: true, after: '↓ the doctor reviews and edits it in the web app' },
+        { label: 'Desktop agent', sub: 'Electron + C#/.NET' },
+        { label: 'EMR note field' },
+      ],
+      asides: ['+ checks the open patient before writing', '+ appends below the chart, never overwrites', '+ a detailed version with 28 structured fields'],
+    },
+    screenshots: [
+      { src: '/screens/dr-aigent-1.webp', width: 2160, height: 1620, caption: 'A consultation transcript and its SOAP report', alt: 'The Dr. AIgent report workspace: a consultation transcript and the SOAP report, with a sample demo patient', slot: 'public/screens/dr-aigent-1.webp' },
+      { src: '/screens/dr-aigent-2.webp', width: 2160, height: 1620, caption: 'The SOAP report: assessment, plan, subjective and objective findings', alt: 'The Dr. AIgent SOAP report with assessment, plan, subjective and objective sections filled in, for a sample demo patient', slot: 'public/screens/dr-aigent-2.webp' },
+    ],
+    role: 'Backend, AI and the Windows EMR agent',
+    timeline: 'June 2025 to November 2026',
+    testimonial: 'Danny L',
+    stack: ['Python', 'FastAPI', 'Firestore', 'Next.js', 'TypeScript', 'Electron', 'C#/.NET', 'Windows UI Automation', 'CLOVA Speech', 'OpenAI, Claude, Gemini', 'AWS ECS', 'AWS Amplify'],
+    metaTitle: 'Dr. AIgent: clinical AI that writes into an EMR with no API | Zeeshan Hameed',
+    metaDescription:
+      'How I built Dr. AIgent: live consultation transcription, a two-step SOAP note with multi-model fallback, and a Windows desktop agent that writes the note into an EMR with no API, through Windows UI Automation.',
+    problem: [
+      'Doctors document every consultation in their EMR, and most clinic EMRs in Korea are Windows desktop programs with no API. An AI scribe that leaves the note on a separate web page still means copying and pasting into the EMR for every patient.',
+      'The goal was a note good enough to trust in a working day, and a way to get it into the EMR without the doctor retyping anything.',
+    ],
+    built: [
+      'Dr. AIgent has three parts in one codebase: a Python and FastAPI backend on Firestore, running on AWS ECS in Seoul; a doctor web app and an admin portal in Next.js and TypeScript on AWS Amplify; and a Windows desktop app that does the EMR work.',
+      'The consultation is transcribed in real time. The backend builds the SOAP note in two steps, the doctor reviews and edits it in the web app, and one button sends it to the EMR. Around that sit patient records, practitioner verification, role-based access, scheduling and follow-on documents such as referral letters and certificates.',
+    ],
+    hardParts: [
+      {
+        group: 'Getting the note into the EMR',
+        title: 'Writing into an EMR with no API',
+        body: [
+          'The desktop app is an Electron shell that loads the web app, with a small C#/.NET agent beside it that does the EMR work. It uses no EMR API and no database access. It works on the EMR window itself, mainly through Windows UI Automation.',
+        ],
+      },
+      {
+        group: 'Getting the note into the EMR',
+        title: 'The right patient, every time',
+        body: [
+          'The agent reads which patient is open in the EMR, so the doctor never types a name or a chart number. Before it writes, it checks that the same patient is still open.',
+        ],
+      },
+      {
+        group: 'Getting the note into the EMR',
+        title: 'Adding, never overwriting',
+        body: [
+          'The note goes into the EMR note field below whatever is already there, instead of replacing it. Nothing a doctor wrote earlier is ever lost.',
+        ],
+      },
+      {
+        group: 'Getting the note into the EMR',
+        title: 'One integration per EMR',
+        body: [
+          'Every EMR is built differently, so each one needs its own integration work. I did that work on real doctors\' PCs over remote sessions. Dr. AIgent runs with 의사랑, and the same agent runs in Jema AIgent with four Korean medicine EMRs.',
+        ],
+      },
+      {
+        group: 'The note itself',
+        title: 'A two-step SOAP note',
+        body: [
+          'The consultation is transcribed in real time (CLOVA Speech by default). The backend first pulls the clinical facts out of the transcript, then writes S, O, A and P from those facts. A detailed version fills 28 structured fields.',
+        ],
+      },
+      {
+        group: 'The note itself',
+        title: 'A backup model when one fails',
+        body: [
+          'Each task has a model chosen in configuration, across OpenAI, Claude and Gemini, and a configured backup. If the primary is unavailable or failing, the backup picks it up, so notes keep generating when a single provider has a bad day.',
+        ],
+      },
+    ],
+    now: ['I built Dr. AIgent for Medisoom between June 2025 and November 2026. It is in production, with the desktop agent installed on clinic PCs, and it is one of three connected platforms I built for them.'],
+  },
+  {
     slug: 'jema',
     name: 'Jema AIgent',
     tag: 'Clinical AI',
     ogImage: '/og/work-jema.png',
     oneLiner: 'A clinical AI platform for Korean medicine, used by doctors in Korea.',
     cardBlurb:
-      'An end-to-end clinical AI platform for Korean medicine: AI clinical reports, patient records, scheduling, and herbal-formulation tracking. Live and used by doctors in Korea.',
+      'An end-to-end clinical AI platform for Korean medicine: AI clinical reports written straight into four Korean medicine EMRs, patient records, scheduling, and herbal-formulation tracking. In production and used by doctors in Korea.',
     shortLine: 'A clinical AI platform for Korean medicine, used by doctors in Korea.',
     cardParts: [
       { text: 'Reports that survive a provider outage' },
       { text: 'One patient record everywhere' },
       { text: 'Single sign-on across the suite' },
-      { text: 'EMR integration, not shipped yet', inProgress: true },
+      { text: 'Writes into four EMRs with no API' },
     ],
     diagram: {
-      caption: 'Jema AIgent: how a visit becomes a report',
+      caption: 'Jema AIgent: from the visit to the EMR',
       nodes: [
-        { label: 'Visit recording' },
+        { label: 'Visit' },
         { label: 'Transcript' },
         { label: 'LLM router', sub: 'primary + backup model', ai: true, after: '↓ falls back to the next model if a provider stalls' },
-        { label: 'SOAP report draft' },
-        { label: 'Doctor reviews' },
+        { label: 'Doctor review' },
+        { label: 'Desktop agent', sub: 'Electron + C#/.NET' },
+        { label: 'EMR note field' },
       ],
       asides: ['+ patient records', '+ scheduling', '+ formulation tracking'],
     },
-    role: 'Lead AI engineer, end to end',
-    timeline: 'June 2025 to present',
+    role: 'Lead AI engineer, end to end, including the Windows EMR agent',
+    timeline: 'June 2025 to November 2026',
     screenshots: [
       { src: '/screens/jema-1.webp', width: 2160, height: 1620, caption: 'A visit transcript and the SOAP report generated from it', alt: 'The Jema AIgent report workspace: a visit transcript, the SOAP report generated from it and the patient panel, with fictional test data', slot: 'public/screens/jema-1.webp' },
       { src: '/screens/jema-2.webp', width: 2160, height: 1620, caption: 'The patient-facing explanation report, generated from the SOAP', alt: 'The Jema AIgent patient explanation report generated from a SOAP report, with fictional test data', slot: 'public/screens/jema-2.webp' },
     ],
-    stack: ['React', 'Next.js', 'Python', 'FastAPI', 'Firebase', 'Multi-model LLM fallback', 'AWS', 'Docker'],
+    testimonial: 'Danny L',
+    stack: ['React', 'Next.js', 'Python', 'FastAPI', 'Firestore', 'Multi-model LLM fallback', 'Electron', 'C#/.NET', 'Windows UI Automation', 'AWS ECS', 'AWS Amplify', 'Docker'],
     metaTitle: 'Jema AIgent clinical AI case study | Zeeshan Hameed',
     metaDescription:
-      'How I built Jema AIgent, a production clinical AI platform for Korean medicine: multi-model AI reports with fallback, a unified patient index, SSO across the product suite, and encrypted patient-data handling with access controls.',
+      'How I built Jema AIgent, a production clinical AI platform for Korean medicine: multi-model AI reports with fallback, written into four Korean medicine EMRs by a Windows desktop agent, a unified patient index, SSO across the product suite, and encrypted patient-data handling with access controls.',
     problem: [
-      'The founders had a clear vision for a clinical AI platform for Korean medicine, the traditional and herbal side of care, but no engineering team to build it. They needed a real product doctors could use in a live clinic, not a demo that falls over the first time a report has to generate under pressure.',
+      'The founders of Medisoom had a clear vision for a clinical AI platform for Korean medicine, the traditional and herbal side of care, but no engineering team to build it. They needed a real product doctors could use in a live clinic, not a demo that falls over the first time a report has to generate under pressure.',
       'That meant building the whole thing end to end: the web app doctors work in, the backend and data model behind it, and the AI itself. And it had to work in Korean, for real clinical workflows, from day one.',
     ],
     built: [
       'Jema AIgent is a clinical AI platform used by doctors in Korea. It generates clinical reports with AI, keeps patient records, handles scheduling, tracks herbal formulations, and supports doctor verification and multi-clinic use, in a multilingual product built for Korean-medicine practice.',
-      'I built and own it end to end: the React and Next.js front end, a Python and FastAPI backend, the Firebase data layer, the multi-model AI, and the infrastructure it runs on. It is my flagship build, and it is live.',
+      'I built it end to end: the React and Next.js front end, a Python and FastAPI backend, the Firestore data layer, the multi-model AI, the Windows EMR agent and the infrastructure it runs on. It is the largest product I have built, and it is in production.',
     ],
     hardParts: [
       {
@@ -166,14 +254,14 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
-        title: 'EMR integration (in progress)',
+        title: 'Four Korean medicine EMRs, no API',
         body: [
-          'I am architecting the integration layer that will let Jema AIgent sit alongside the systems clinics already run. It is in progress, not shipped.',
+          'A Windows desktop agent (Electron + C#/.NET, Windows UI Automation) writes the report into the EMR the clinic already runs: 한의사랑, OK차트, 닥터스EMR and 한의맥 so far. Each EMR needed its own integration, done on real doctors\' PCs. The agent reads the open patient, checks it again before writing, and adds the note below the existing chart instead of replacing it.',
         ],
       },
     ],
     now: [
-      'Jema AIgent is live and used by doctors in Korea. It is the kind of product where reliability is not a nice-to-have: if the AI or the data layer is flaky, real clinical work stops. That is the bar I build to.',
+      'I built and ran Jema AIgent for Medisoom from June 2025 to November 2026. It is in production and used by doctors in Korea. It is the kind of product where reliability is not a nice-to-have: if the AI or the data layer is flaky, real clinical work stops. That is the bar I build to.',
     ],
   },
   {
@@ -296,7 +384,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     role: 'Mobile and full-stack engineer',
     timeline: '2025 to 2026',
-    stack: ['Flutter', 'iOS + Android', 'Web portal', 'PostgreSQL', 'Supabase', 'OCR + LLM extraction'],
+    stack: ['Flutter', 'iOS + Android', 'Web portal', 'FastAPI', 'PostgreSQL', 'Supabase', 'OCR + LLM extraction'],
     metaTitle: 'DietTalk mobile app and doctor portal case study | Zeeshan Hameed',
     metaDescription:
       'Built the DietTalk app and doctor web portal for a doctor-supervised diet and weight program: one Flutter codebase for iOS and Android, and OCR that read lab results to auto-fill the workflow. Published on the App Store and Google Play.',
@@ -305,7 +393,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     built: [
       'Built the DietTalk app and doctor web portal for a doctor-supervised diet and weight program. Published on the App Store and Google Play. Patients used a Flutter mobile app to track diet and weight; doctors used a web portal to supervise and send guidance, with AI insights on top.',
-      'I built the mobile app in Flutter for both iOS and Android, the doctor-facing web portal, and the backend on PostgreSQL and Supabase that connects them.',
+      'I built the mobile app in Flutter for both iOS and Android, the doctor-facing web portal, and the FastAPI backend on PostgreSQL and Supabase that connects them.',
     ],
     hardParts: [
       {
@@ -324,50 +412,6 @@ export const caseStudies: CaseStudy[] = [
     now: [
       'DietTalk was published on the App Store and Google Play and was used by patients and the doctors supervising them.',
     ],
-  },
-  {
-    slug: 'dr-aigent',
-    name: 'Dr. AIgent',
-    tag: 'Document AI',
-    ogImage: '/og/work-dr-aigent.png',
-    oneLiner: "Multi-model clinical AI that turns recorded consultations into structured SOAP reports.",
-    cardBlurb:
-      "A multi-model clinical AI that turns recorded consultations into structured SOAP reports, with automatic fallback to a backup model so it stays reliable in production.",
-    shortLine: 'Multi-model clinical AI with automatic backup-model fallback.',
-    diagram: {
-      caption: 'Dr. AIgent: how a consult becomes a SOAP report',
-      nodes: [
-        { label: 'Consultation recording' },
-        { label: 'Transcript' },
-        { label: 'Model router', sub: 'primary + backup model', ai: true },
-        { label: 'SOAP report', after: 'if the primary model fails, the backup picks it up' },
-      ],
-    },
-    screenshots: [
-      { src: '/screens/dr-aigent-1.webp', width: 2160, height: 1620, caption: 'A consultation transcript and its SOAP report', alt: 'The Dr. AIgent report workspace: a consultation transcript and the SOAP report, with a sample demo patient', slot: 'public/screens/dr-aigent-1.webp' },
-      { src: '/screens/dr-aigent-2.webp', width: 2160, height: 1620, caption: 'The SOAP report: assessment, plan, subjective and objective findings', alt: 'The Dr. AIgent SOAP report with assessment, plan, subjective and objective sections filled in, for a sample demo patient', slot: 'public/screens/dr-aigent-2.webp' },
-    ],
-    role: 'Backend and AI engineer',
-    timeline: 'June 2025 to present',
-    stack: ['Python', 'FastAPI', 'Multi-model LLM fallback'],
-    metaTitle: 'Dr. AIgent multi-model clinical AI case study | Zeeshan Hameed',
-    metaDescription:
-      "Dr. AIgent turns recorded consultations into structured SOAP reports using multiple AI models with automatic backup-model fallback for production reliability.",
-    problem: [
-      "Doctors spend real time turning a consultation into a structured report. The goal with Dr. AIgent was to take a recorded consultation and produce a clean, structured SOAP report, reliably enough to trust in a working day, not just in a demo.",
-    ],
-    built: [
-      "Dr. AIgent is a multi-model clinical AI that turns recorded consultations into structured SOAP reports. I built the Python and FastAPI service behind it and the model layer that does the work.",
-    ],
-    hardParts: [
-      {
-        title: 'A backup model when one fails',
-        body: [
-          'The reliability comes from an automatic backup-model fallback. Each step has a primary model and a configured backup. If the primary is unavailable or failing, the backup picks it up, so the tool keeps producing reports in production instead of failing when a single provider has a bad day.',
-        ],
-      },
-    ],
-    now: ['Dr. AIgent is in production, as one of three connected platforms I built for the same client.'],
   },
   {
     slug: 'invoice-ai',

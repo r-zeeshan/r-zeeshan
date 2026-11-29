@@ -10,6 +10,7 @@ const stack = [
   { layer: 'Backend', items: 'Python, FastAPI, PostgreSQL, Supabase, Firebase' },
   { layer: 'Web', items: 'React, Next.js' },
   { layer: 'Mobile', items: 'Flutter' },
+  { layer: 'Desktop', items: 'Electron, C#/.NET, Windows UI Automation' },
   { layer: 'Payments and infrastructure', items: 'Stripe, AWS, Docker' },
 ];
 

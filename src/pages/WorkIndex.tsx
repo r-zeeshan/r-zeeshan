@@ -20,7 +20,7 @@ export default function WorkIndex() {
     <>
       <Seo
         title="Work and case studies | Zeeshan Hameed, Full-Stack AI Engineer"
-        description="Case studies on AI products I've built and shipped: a clinical AI platform, an AI SaaS taken from idea to launch, a certification platform, a mobile app with a doctor portal, a multi-model report engine, and a production rescue."
+        description="Case studies on AI products I've built and shipped: two clinical AI platforms that write notes into EMRs with no API, an AI SaaS taken from idea to launch, a certification platform, a mobile app with a doctor portal, invoice document AI, and a production rescue."
         path="/work"
         ogImageAlt={DEFAULT_OG_ALT}
         jsonLd={[

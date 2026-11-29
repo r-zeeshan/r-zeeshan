@@ -10,6 +10,12 @@ export interface Quote {
 
 export const quotes: Quote[] = [
   {
+    // Upwork, both Medisoom contracts, closed Nov 10 2026. Read from the live profile Nov 29 2026.
+    text: 'Zeeshan did an excellent job leading development on our healthcare software. He helped turn complex product requirements into working features and worked closely with me to find practical solutions, especially on our Windows app and its EMR integrations. I’d be happy to work with him again.',
+    author: 'Danny L',
+    role: 'Medisoom',
+  },
+  {
     text: 'I worked with Zeeshan on multiple AI-driven healthcare applications, and he was a reliable and highly capable development partner throughout. Strong ownership, clear communication, and a solid understanding of product goals beyond just implementation. I would recommend him to any team as a true product partner.',
     author: 'Health-tech founder',
     role: 'Long-term partnership',

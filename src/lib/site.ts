@@ -7,10 +7,10 @@ export const TITLE = 'Full-Stack AI Engineer';
 export const POSITIONING = 'I build AI products from idea to production.';
 
 // The booking path (Calendly): the header button, the hero and the closing block.
-export const BOOKING_LINK = 'https://calendly.com/rzeeshan/free-demo-or-launch-review-call';
+export const BOOKING_LINK = 'https://calendly.com/rzeeshan/discovery-call';
 export const BOOKING_LABEL = 'Book a call';
 
-// Studio site. Linked from the footer only.
+// Studio site. Linked from the footer, and the closing card links to its /launch page.
 export const AUXON_URL = 'https://auxonai.com';
 
 // The studio's free-demo page (link in the closing card).
@@ -31,9 +31,9 @@ export const LINKS = {
 
 export const CONTACT_HREF = `mailto:${LINKS.email}`;
 
-// Upwork proof shown in the hero, linking to the profile. Verified against the Upwork profile on
-// 2026-10-26 (auxonai docs/launch-proof.md). Update the numbers only from the live profile.
-export const UPWORK_PROOF = 'Top Rated Plus, 21 jobs, 14 reviews';
+// Upwork proof shown in the hero, linking to the profile. Source: personal-ai
+// upwork/profiles/zeeshan.md, connector read 2026-11-16. Update the numbers only from the live profile.
+export const UPWORK_PROOF = 'Top Rated Plus, 21 jobs, 16 reviews';
 
 // Credibility line shown under the hero. Only claims that can be backed up.
 export const CREDENTIALS = [
