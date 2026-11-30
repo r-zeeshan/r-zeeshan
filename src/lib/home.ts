@@ -1,0 +1,67 @@
+// Home page copy that is written for the home page itself (the case-study text lives in work.ts).
+// Every line restates what that project's case study says. Order: the EMR work leads.
+
+export interface FeaturedProject {
+  slug: string;
+  /** One line under the name in the hero "Shipped" card. */
+  heroLine: string;
+  /** The hard-part headline on the work switcher tab and the phone card. */
+  title: string;
+  /** Category and timeline shown before the body in the switcher. */
+  meta: string;
+  /** Switcher body. Leave out to use the case study's cardBlurb; `useOneLiner` uses its oneLiner. */
+  body?: string;
+  useOneLiner?: boolean;
+  /** One short line on the phone card. Leave out to use the case study's shortLine. */
+  phoneLine?: string;
+}
+
+export const FEATURED: FeaturedProject[] = [
+  {
+    slug: 'dr-aigent',
+    heroLine: 'Writes SOAP notes into an EMR with no API',
+    title: 'SOAP notes written straight into an EMR with no API',
+    meta: 'Clinical AI · June 2025 to November 2026',
+    body: "Transcribes the consultation live, builds a two-step SOAP note with a backup model, and a Windows desktop agent writes it into the clinic's EMR. No EMR API and no database access.",
+    phoneLine: "A Windows desktop agent writes the note into the clinic's EMR.",
+  },
+  {
+    slug: 'jema',
+    heroLine: 'Clinical AI platform for Korean medicine',
+    title: 'Clinical reports written into four Korean medicine EMRs',
+    meta: 'Clinical AI · June 2025 to November 2026',
+    phoneLine: 'AI clinical reports, patient records, scheduling and herbal-formulation tracking.',
+  },
+  {
+    slug: 'cuepilates',
+    heroLine: 'AI SaaS, live',
+    title: 'Payments, sign-in and an AI planner, live in under a month',
+    meta: 'AI SaaS · idea to launch in under a month',
+    phoneLine: 'Accounts and subscriptions, from idea to a live, paying product.',
+  },
+  {
+    slug: 'diettalk',
+    heroLine: 'Patient app and doctor portal',
+    title: 'A patient app and a doctor portal, built together',
+    meta: 'Mobile and web · 2025 to 2026',
+    useOneLiner: true,
+  },
+];
+
+/** The other projects, shown under "Also shipped". */
+export const RESCUE_LINE = 'Took over two live apps for one client, one right after its production database was wiped.';
+export const ALSO_LINKS = [
+  { slug: 'truecert', label: 'TrueCert: certification platform' },
+  { slug: 'invoice-ai', label: 'Invoice AI: invoice PDFs to structured data' },
+];
+
+/** The four stages in the navy band. */
+export const STAGES = [
+  { title: 'Idea', body: 'Scoped into testable features' },
+  { title: 'Build', body: 'AI, backend, web and mobile' },
+  { title: 'Launch', body: 'Auth, payments, deployment', note: 'Most handovers end here' },
+  { title: 'Run', body: 'Fixes and the next features', note: 'I stay here', here: true },
+];
+
+/** Stack chips beside the review. */
+export const HOME_STACK = ['React', 'Next.js', 'Python', 'FastAPI', 'Flutter', 'Electron', 'C#/.NET', 'Windows UI Automation', 'PostgreSQL', 'Supabase', 'OpenAI', 'Claude', 'Gemini', 'AWS'];

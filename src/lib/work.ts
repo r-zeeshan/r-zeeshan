@@ -278,7 +278,7 @@ export const caseStudies: CaseStudy[] = [
       nodes: [
         { label: 'Class setup' },
         { label: 'AI class planner', sub: 'Claude API', ai: true },
-        { label: 'Plan validation' },
+        { label: 'Plan validation', sub: 'equipment + timing' },
         { label: 'Plan and spoken cues' },
       ],
       asides: ['+ drag-and-drop builder', '+ PDF export', '+ Stripe subscriptions'],
@@ -303,14 +303,44 @@ export const caseStudies: CaseStudy[] = [
       'The founder had a strong vision for CuePilates, an AI tool that plans Pilates classes, but no coding background and no product yet. They did not need a prototype to show around. They needed a real SaaS, live, with accounts and subscriptions, and they needed it fast.',
     ],
     built: [
-      'CuePilates is an AI-powered Pilates class-planning platform. Instructors get AI-generated class plans, a live teaching timer that speaks every cue, a drag-and-drop builder and PDF export, inside a full product with accounts and paid subscriptions. It is live at www.cuepilates.fit.',
-      'I built it on Next.js and Supabase, with Stripe for subscriptions, Vercel for hosting, and Claude through the Anthropic API powering the planning engine.',
+      'CuePilates is an AI-powered Pilates class-planning platform. An instructor picks the class style, level, length and the equipment in the room, and gets a complete class plan with setup, movement, breathing and correction cues for every exercise. Around that sit a live teaching mode with a timer that speaks every cue, a manual class builder, a plan library and branded PDF export, inside a full product with accounts and paid subscriptions. It is live at www.cuepilates.fit.',
+      'I built it on Next.js and Supabase (auth and PostgreSQL), with Stripe for subscriptions, Vercel for hosting, and Claude through the Anthropic API powering the planning engine. A separate admin app shows users and usage.',
     ],
     hardParts: [
       {
         title: 'A complete paying product in weeks',
         body: [
           'The challenge was shipping a complete, paying product in weeks rather than months without cutting the corners that matter. That meant real auth, Stripe subscriptions and payment handling done properly, a Supabase backend that holds up, and an AI planning engine that produces useful class plans, all production-ready.',
+        ],
+      },
+      {
+        title: 'Plans that only use the equipment in the room',
+        body: [
+          'A class plan is useless if it calls for a chair or a jump board the studio does not have. After every generation, code checks the plan against the equipment the instructor selected and against the class length they asked for. If the plan breaks either, it is regenerated before the instructor sees it.',
+        ],
+      },
+      {
+        title: 'Safety rules the model has to follow',
+        body: [
+          'The founder is the Pilates expert, so her method went into the system as explicit rules: 56 safety and quality rules, separate logic for classical and contemporary styles, and an exercise library the model has to pick from. The output is checked against a fixed structure, so a malformed plan never reaches the screen.',
+        ],
+      },
+      {
+        title: 'Fast enough to feel instant',
+        body: [
+          'The plan streams onto the screen as it is written, so the instructor sees it build instead of waiting on a spinner. The long rule set is cached between requests, which keeps each generation quick and cheap.',
+        ],
+      },
+      {
+        title: 'Billing and limits that hold',
+        body: [
+          'Free accounts get a set number of plans. Pro unlocks unlimited plans, saving, PDF export and the manual builder. Stripe webhooks keep each account in step with its subscription, including failed payments, and a per-user rate limit protects the AI budget.',
+        ],
+      },
+      {
+        title: 'Built for teaching, not just planning',
+        body: [
+          'Teaching mode walks through the class one exercise at a time with a countdown timer, every cue read aloud, a chime at each change, spring-change alerts, and a screen that stays awake while the instructor is on the floor.',
         ],
       },
       {
@@ -341,24 +371,57 @@ export const caseStudies: CaseStudy[] = [
         { label: 'Credit calculation' },
         { label: 'Certification progress' },
       ],
-      asides: ['+ AI assistant for each requirement', '+ role-based access', '+ document upload'],
+      asides: ['+ AI assistant for each requirement', '+ admin and client sides', '+ documents read with OCR'],
     },
     role: 'Full-stack AI engineer',
     timeline: 'March to June 2025',
-    stack: ['Next.js', 'React', 'TypeScript', 'Firebase', 'OpenAI'],
+    stack: ['Next.js', 'React', 'TypeScript', 'Chakra UI', 'Firebase', 'OpenAI', 'Mistral OCR'],
     testimonial: 'Aaron Phillips',
     metaTitle: 'TrueCert certification platform case study | Zeeshan Hameed',
     metaDescription:
       'How I built TrueCert, a certification platform that replaced spreadsheets and site visits for a recycling company: 250+ questions across 16 categories, AI validation of answers and documents, an assistant that answers questions about each requirement, and role-based access.',
     problem: [
-      'Green Earth, a recycling company, ran its certification process on spreadsheets and site visits. TrueCert moved that process onto one platform.',
+      'Green Earth, a recycling company, takes businesses through TRUE Zero Waste certification. The process ran on spreadsheets and site visits: staff sat with each client and filled in 250+ questions across 16 categories by hand, then checked the supporting documents themselves.',
+      'It was slow, easy to get wrong, and it did not scale past the number of visits the team could make. They needed the client to do most of the work alone, with something checking the answers before a person had to.',
     ],
     built: [
-      'TrueCert is a certification platform with 250+ questions across 16 categories, AI validation of answers and documents, an assistant that answers questions about each requirement, and role-based access.',
-      'It is built with Next.js, React and TypeScript on Firebase for authentication, data and document storage, and OpenAI provides the AI.',
+      'TrueCert is a certification portal. A client starts with a short discovery phase, then works through the minimum program requirements and 16 credit categories, 250+ questions in all. Each answer and each uploaded document is checked by AI, credits are calculated as they go, and a dashboard shows progress toward a certification level.',
+      'Green Earth staff have an admin side: they create projects, follow each client\'s progress and open a report per project. It is built with Next.js, React and TypeScript on Firebase for authentication, data and document storage, with OpenAI for validation and the assistant and Mistral OCR for reading documents.',
+    ],
+    hardParts: [
+      {
+        title: 'Answers checked before a person reads them',
+        body: [
+          'Every written answer is sent to the model together with its question. It comes back as valid or not, with a score and specific feedback on what is missing, so the client can fix it on the spot. Answers that are obviously too thin are turned back before any model call.',
+        ],
+      },
+      {
+        title: 'Documents checked against the requirement',
+        body: [
+          'An uploaded PDF is read with OCR, then checked for relevance to the exact question it was uploaded for. A document that does not support the answer is flagged with the reason. Admins can switch document checking off when a case needs a manual review.',
+        ],
+      },
+      {
+        title: 'An assistant that stays on the page',
+        body: [
+          'The assistant receives the requirement the client is looking at and is told to answer only from it. If the answer is not in that context, it says so instead of guessing. That matters in a certification, where a confident wrong answer costs credits.',
+        ],
+      },
+      {
+        title: 'Credits and levels worked out automatically',
+        body: [
+          'Each of the 16 categories has its own credit rules. The platform applies them as answers come in and maps the running total to a certification level, from Certified through Silver and Gold to Platinum, so a client always knows where they stand.',
+        ],
+      },
+      {
+        title: 'Two sides, one process',
+        body: [
+          'Clients see their own project and nothing else. Admins sign in by email link, manage projects and other admins, and see every client\'s answers and progress in one place.',
+        ],
+      },
     ],
     now: [
-      'TrueCert replaced the spreadsheets and site visits the company used before. The client describes the work below.',
+      'TrueCert replaced the spreadsheets and site visits the company used before. The client\'s review of the work is on this page.',
     ],
   },
   {
@@ -433,16 +496,18 @@ export const caseStudies: CaseStudy[] = [
       ],
     },
     role: 'Full-stack AI engineer',
+    timeline: '2025',
     stack: ['Python', 'FastAPI', 'Next.js', 'Firebase', 'OpenAI'],
     metaTitle: 'Invoice AI document extraction case study | Zeeshan Hameed',
     metaDescription:
       'How I built Invoice AI: a vision model reads each page of an invoice PDF into structured data without per-vendor templates, with duplicate detection on save and a vendor dashboard.',
     problem: [
-      'Invoice PDFs come in every layout, so reading them reliably usually means building a template for each vendor. This system had to read them without per-vendor templates, and keep the same invoice from being saved twice.',
+      'Green Earth, a recycling company, receives invoices from many vendors, and every one is laid out differently. Reading them reliably usually means building a template for each vendor, or typing the numbers in by hand.',
+      'This system had to read scanned and handwritten invoices without per-vendor templates, handle a stack of them at once, and keep the same invoice from being saved twice.',
     ],
     built: [
       'Invoice AI takes an invoice PDF, converts each page to an image, and has a vision model read it. The model returns the vendor, dates, line items, quantities, prices, subtotal, tax and total as structured data.',
-      'I built it as a Python and FastAPI backend with a Next.js dashboard on Firebase. Saved invoices go through a duplicate check, and the dashboard shows the data with vendor charts and standardised vendor names.',
+      'I built it as a Python and FastAPI backend with a Next.js dashboard on Firebase. Invoices can be uploaded one at a time or in a batch, with progress shown as each one finishes. Saved invoices go through a duplicate check, and the dashboard shows the data with vendor charts, filters by item, and standardised vendor names.',
     ],
     hardParts: [
       {
@@ -452,12 +517,31 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        title: 'One model call per invoice',
+        body: [
+          'The first version made a model call for every page. I changed it to send all the pages of an invoice in one call, with smaller page images, which cut both the time and the cost of each invoice.',
+        ],
+      },
+      {
+        title: 'A stack of invoices at once',
+        body: [
+          'Batches are processed in parallel, with a time limit on each step so one bad scan cannot hold up the rest. Results stream back to the dashboard as each invoice finishes.',
+        ],
+      },
+      {
+        title: 'More than totals',
+        body: [
+          'The model returns the whole document as structured data: invoice and PO numbers, dates and terms, vendor and customer details, delivery and shipping information, and every line item. Missing fields come back empty instead of guessed.',
+        ],
+      },
+      {
         title: 'The same invoice twice',
         body: [
           'When an invoice is saved it is checked against the ones already stored, matching on invoice number first and then on filename, so duplicates are caught instead of silently doubling up.',
         ],
       },
     ],
+    now: ['I built Invoice AI for Green Earth, the same client as TrueCert.'],
   },
   {
     slug: 'production-rescue',

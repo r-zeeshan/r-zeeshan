@@ -1,63 +1,83 @@
 import type { CSSProperties } from 'react';
-import { Button } from '@/components/blueprint';
+import { getCaseStudy } from '@/lib/work';
+import { FEATURED } from '@/lib/home';
 import { LINKS, UPWORK_PROOF } from '@/lib/site';
+import { ArrowDown, Stars } from '@/components/ui/Icons';
 
-// The one orchestrated entrance on the home page: a CSS stagger in reading order.
 const step = (i: number): CSSProperties => ({ ['--i' as string]: i });
 
-// Five stars sit beside the Upwork line: every review on the profile with a score is 5 stars
-// (auxonai docs/launch-proof.md, checked 2026-10-26).
-export default function Hero() {
+// The name as a masthead, the photo standing on the navy band below it, the pitch on the left and
+// the shipped products on the right. Layout rules live in index.css (.hero): sizes follow the
+// viewport so the side blocks never touch the photo between 1000 and 1440px.
+export default function Hero({ onPick }: { onPick: (index: number) => void }) {
   return (
-    <section
-      id="top"
-      className="mx-auto grid w-full max-w-wrap items-center gap-10 px-6 pb-14 pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,540px)] lg:gap-16 lg:pb-20 lg:pt-8"
-    >
-      <div className="flex min-w-0 flex-col gap-6">
-        <p className="eyebrow enter" style={step(0)}>
+    <section id="top" aria-labelledby="hero-name" className="hero mx-auto w-full max-w-[1328px]">
+      <h1 id="hero-name" className="hero-mast t-hero enter m-0 tracking-[-0.045em]" style={step(0)}>
+        <span>Zeeshan</span> <span>Hameed</span>
+      </h1>
+      <img
+        src="/profile-cutout.webp"
+        alt="Zeeshan Hameed"
+        width={877}
+        height={804}
+        {...{ fetchpriority: 'high' }}
+        className="hero-photo enter block select-none"
+        style={step(1)}
+      />
+
+      <div className="hero-side hero-left flex flex-col gap-[18px] max-[999px]:bg-surface max-[999px]:px-6 max-[999px]:pb-10 max-[999px]:pt-7">
+        <p className="enter m-0 text-[15px] font-semibold text-ink-2" style={step(1)}>
           Full-stack AI engineer
         </p>
-        <h1 className="t-hero enter -mt-2" style={step(1)}>
+        <p className="enter m-0 font-serif text-[36px] font-semibold leading-[1.03] tracking-[-0.02em] [font-variation-settings:'opsz'_144] min-[1000px]:text-[42px]" style={step(2)}>
           The demo is the easy part.
-        </h1>
-        <p className="lead enter" style={step(2)}>
-          I build AI products from idea to production, then stay to run them after launch: the AI
-          layer, the backend, web and mobile.
         </p>
-        <div className="enter flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={step(3)}>
-          <Button to="/work">See the work</Button>
-          <Button href="#contact" variant="outline">
-            Contact
-          </Button>
-        </div>
-        <p className="enter flex flex-wrap items-center gap-x-2 text-[15px] text-ink-2" style={step(4)}>
-          <span aria-hidden="true" className="tracking-[2px] text-ink">
-            &#9733;&#9733;&#9733;&#9733;&#9733;
-          </span>
-          <a
-            href={LINKS.upwork}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center font-medium underline underline-offset-4 hov:text-ink"
-          >
-            {UPWORK_PROOF}
-          </a>
+        <p className="enter m-0 text-[17px] leading-[1.6] text-ink-2" style={step(3)}>
+          I build AI products and stay to run them after launch.
         </p>
+        <a
+          href="#work"
+          onClick={() => onPick(0)}
+          className="press enter inline-flex min-h-[56px] items-center self-start rounded-full bg-ink px-7 text-[18px] font-semibold text-paper no-underline hov:bg-ink-2"
+          style={step(4)}
+        >
+          See the work
+        </a>
+        <a
+          href={LINKS.upwork}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="enter flex min-h-[44px] flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-ink-2 underline decoration-line underline-offset-4 hov:text-ink"
+          style={step(5)}
+        >
+          <Stars className="text-ink" />
+          <span>{UPWORK_PROOF}</span>
+        </a>
       </div>
 
-      <figure className="enter relative m-0 overflow-hidden rounded-photo bg-[#E9EBEE] shadow-card-lg" style={step(1)}>
-        <img
-          src="/profile-photo.jpg"
-          alt="Zeeshan Hameed, full-stack AI engineer"
-          width={877}
-          height={877}
-          className="block aspect-square w-full object-cover object-[50%_20%] lg:aspect-[4/5]"
-        />
-        <figcaption className="absolute bottom-5 left-5 rounded-2xl bg-surface px-5 py-3 shadow-card">
-          <b className="block text-[15px] font-semibold leading-tight">Zeeshan Hameed</b>
-          <span className="block text-[13px] leading-snug text-ink-2">Pakistan · works remotely</span>
-        </figcaption>
-      </figure>
+      <nav aria-label="Shipped products" className="hero-side hero-right enter" style={step(3)}>
+        <p className="m-0 mb-2 text-[15px] font-semibold">Shipped</p>
+        <ul className="m-0 list-none rounded-[20px] bg-surface px-5 py-1 shadow-card-lg">
+          {FEATURED.map((f, i) => {
+            const cs = getCaseStudy(f.slug)!;
+            return (
+              <li key={f.slug} className={i < FEATURED.length - 1 ? 'border-b border-line' : ''}>
+                <a
+                  href="#work"
+                  onClick={() => onPick(i)}
+                  className="ship-row group flex items-center justify-between gap-3 text-ink no-underline"
+                >
+                  <span className="flex min-w-0 flex-col">
+                    <b className="text-[18px] leading-[1.3] group-hov:underline">{cs.name}</b>
+                    <span className="text-[14px] leading-[1.4] text-ink-2">{f.heroLine}</span>
+                  </span>
+                  <ArrowDown className="flex-none text-ink-2" />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </section>
   );
 }

@@ -43,9 +43,8 @@ export default {
 			},
 			fontFamily: {
 				sans: ["'Work Sans'", "system-ui", "-apple-system", "'Helvetica Neue'", "Arial", "sans-serif"],
-				// The home hero headline only.
+				// The home masthead and the big page titles only.
 				serif: ["Fraunces", "Georgia", "serif"],
-				hand: ["Caveat", "cursive"],
 				mono: ["'IBM Plex Mono'", "ui-monospace", "monospace"],
 			},
 			borderRadius: {

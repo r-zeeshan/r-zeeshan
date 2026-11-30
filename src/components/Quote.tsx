@@ -1,35 +1,31 @@
 import type { Quote as QuoteData } from '@/lib/testimonials';
+import { QuoteMark } from '@/components/ui/Icons';
+import { cn } from '@/lib/utils';
 
-/** A real client review on a recessed panel, shown in full as written. */
-export default function Quote({ q }: { q: QuoteData }) {
-  const paragraphs = q.text.split('\n\n');
-  const initials = q.author
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2);
+/**
+ * A real client review, shown in full as written (a blank line in the text starts a new
+ * paragraph). `plain` drops the card, for the home page where the quote sits on a white band.
+ */
+export default function Quote({ q, size = 'md', plain, className }: { q: QuoteData; size?: 'md' | 'lg'; plain?: boolean; className?: string }) {
+  const paragraphs = q.text.split(/\n\n+/);
   return (
-    <figure className="m-0 flex flex-col gap-5 rounded-card bg-sunk p-6 sm:p-8">
-      <blockquote className="m-0 flex flex-col gap-4 text-[18px] leading-[1.6] sm:text-[21px] sm:leading-[1.55]">
+    <figure className={cn('m-0 min-w-0', !plain && 'rounded-card bg-surface p-6 shadow-card sm:p-9', className)}>
+      <QuoteMark className="text-ink" />
+      <blockquote className="m-0 mt-4 flex flex-col gap-3.5">
         {paragraphs.map((para, i) => (
-          <p key={i}>
-            {i === 0 && <>&ldquo;</>}
+          <p
+            key={i}
+            className={cn(
+              'm-0 font-medium',
+              size === 'lg' ? 'text-[20px] leading-[1.45] tracking-[-0.015em] sm:text-[27px] sm:leading-[1.38]' : 'text-[18px] leading-[1.5] sm:text-[19px]',
+            )}
+          >
             {para}
-            {i === paragraphs.length - 1 && <>&rdquo;</>}
           </p>
         ))}
       </blockquote>
-      <figcaption className="flex items-center gap-3 border-t border-line pt-5">
-        <span
-          aria-hidden="true"
-          className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface text-[15px] font-bold"
-        >
-          {initials}
-        </span>
-        <span className="flex flex-col text-[15px] leading-snug text-ink-2">
-          <b className="font-semibold text-ink">{q.author}</b>
-          {q.role}
-        </span>
+      <figcaption className="mt-5 text-[16px]">
+        <b className="font-semibold">{q.author}</b> <span className="text-ink-2">· {q.role}</span>
       </figcaption>
     </figure>
   );

@@ -1,15 +1,20 @@
-import { useParams } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import Seo from '@/components/Seo';
 import Quote from '@/components/Quote';
 import GetInTouch from '@/components/sections/GetInTouch';
-import { Button, Card, Container, Note, ScreenshotSlot, SectionHeader, WorkDiagram } from '@/components/blueprint';
+import FlowDiagram from '@/components/ui/FlowDiagram';
+import { ArrowLeft, ArrowRight, External } from '@/components/ui/Icons';
 import NotFound from '@/pages/NotFound';
 import { caseStudies, getCaseStudy } from '@/lib/work';
 import type { HardPart } from '@/lib/work';
 import { quotes } from '@/lib/testimonials';
 import { caseStudyGraph, breadcrumbGraph } from '@/lib/seo';
 
-/** Hard parts as small cards, grouped under a label when the study has groups. */
+const wrap = 'mx-auto w-full max-w-wrap px-5 sm:px-6';
+
+/** Hard parts as cards, under their group heading when the study groups them. Two columns for
+ *  groups of one, two or four cards, three otherwise, one column on phones. */
 function HardParts({ parts }: { parts: HardPart[] }) {
   const grouped = parts.some((p) => p.group);
   const groups: { label?: string; items: HardPart[] }[] = [];
@@ -18,43 +23,60 @@ function HardParts({ parts }: { parts: HardPart[] }) {
     if (last && last.label === p.group) last.items.push(p);
     else groups.push({ label: p.group, items: [p] });
   });
-
   return (
-    <div className="flex flex-col gap-10">
-      {groups.map((g, gi) => (
-        <div key={g.label ?? gi} className="flex flex-col gap-5">
-          {g.label && <h3 className="t-h3 text-[24px]">{g.label}</h3>}
-          <div className="grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))]">
-            {g.items.map((h) => {
-              const Title = grouped ? 'h4' : 'h3';
-              return (
-                <Card as="article" key={h.title} className="flex flex-col gap-2.5">
-                  <Title className="t-h3">{h.title}</Title>
-                  {h.body.map((p, j) => (
-                    <p key={j} className="text-base leading-[1.6] text-ink-2">
-                      {p}
-                    </p>
-                  ))}
-                </Card>
-              );
-            })}
+    <div className="mt-6 flex flex-col gap-9">
+      {groups.map((g, gi) => {
+        const n = g.items.length;
+        const three = !(n === 1 || n === 2 || n === 4);
+        return (
+          <div key={g.label ?? gi} className="flex flex-col gap-4">
+            {g.label && <h3 className="text-[21px] font-bold tracking-[-0.01em]">{g.label}</h3>}
+            <div className={`grid gap-5 md:grid-cols-2 ${three ? 'min-[1101px]:grid-cols-3' : ''}`}>
+              {g.items.map((h) => {
+                const Title = grouped ? 'h4' : 'h3';
+                return (
+                  <article key={h.title} className="flex flex-col gap-2.5 rounded-card bg-surface px-6 py-[22px] shadow-card">
+                    <Title className="text-[18px] font-bold leading-[1.3] tracking-[-0.01em]">{h.title}</Title>
+                    {h.body.map((p, j) => (
+                      <p key={j} className="m-0 text-[16px] leading-[1.6] text-ink-2">
+                        {p}
+                      </p>
+                    ))}
+                  </article>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
 
-function Section({ number, id, title, children }: { number: string; id: string; title: string; children: React.ReactNode }) {
+function Prose({ id, title, paras, children }: { id: string; title: string; paras: string[]; children?: ReactNode }) {
   return (
-    <section aria-labelledby={`${id}-heading`} className="flex flex-col gap-6">
-      <SectionHeader number={number} id={`${id}-heading`}>
+    <section aria-labelledby={id} className="min-w-0">
+      <h2 id={id} className="h-sec">
         {title}
-      </SectionHeader>
+      </h2>
+      <div className="mt-4 flex flex-col gap-3.5">
+        {paras.map((p, i) => (
+          <p key={i} className="m-0 leading-[1.65] text-ink-2">
+            {p}
+          </p>
+        ))}
+      </div>
       {children}
     </section>
   );
 }
+
+const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div>
+    <dt className="text-[14px] font-semibold text-ink-2">{label}</dt>
+    <dd className="m-0 mt-1 font-medium">{children}</dd>
+  </div>
+);
 
 export default function CaseStudy() {
   const { slug } = useParams();
@@ -65,6 +87,7 @@ export default function CaseStudy() {
   const index = caseStudies.findIndex((c) => c.slug === cs.slug);
   const next = caseStudies[(index + 1) % caseStudies.length];
   const review = cs.testimonial ? quotes.find((q) => q.author === cs.testimonial) : undefined;
+  const shots = (cs.screenshots ?? []).filter((s) => s.src);
 
   return (
     <>
@@ -86,135 +109,113 @@ export default function CaseStudy() {
       />
 
       <article>
-        <Container className="pb-12 pt-6 md:pt-10">
-          <Button to="/work" variant="link">
-            ← All work
-          </Button>
+        <header className={`${wrap} pt-4 sm:pt-6`}>
+          <Link to="/work" className="inline-flex min-h-[44px] items-center gap-2 font-semibold no-underline hov:underline">
+            <ArrowLeft />
+            All work
+          </Link>
+          <p className="m-0 mt-5 text-[15px] font-semibold text-ink-2">{cs.tag}</p>
+          <h1 className="t-name m-0 mt-1">{cs.name}</h1>
+          <p className="m-0 mt-5 max-w-[44rem] text-[19px] leading-[1.5] text-ink-2 sm:text-[22px]">{cs.oneLiner}</p>
 
-          <span className="mono-label-caps mt-6 block">{cs.tag}</span>
-          <h1 className="t-display mt-2">{cs.name}</h1>
-          <p className="lead mt-5">{cs.oneLiner}</p>
-
-          <figure className="m-0 mt-10 flex flex-col gap-5 border-2 border-ink bg-[rgba(255,255,255,0.72)] p-5 sm:p-7">
-            <figcaption>
-              <Note size={28}>{cs.diagram.caption}</Note>
-            </figcaption>
-            <WorkDiagram diagram={cs.diagram} size="md" />
-            {cs.diagram.asides && (
-              <div className="flex flex-wrap gap-x-[22px] gap-y-1 border-t-[1.5px] border-dashed border-rule-dash pt-3">
-                {cs.diagram.asides.map((a) => (
-                  <Note key={a} size={21} className="!text-ink">
-                    {a}
-                  </Note>
-                ))}
-              </div>
-            )}
-          </figure>
-
-          <dl className="mt-8 flex flex-wrap gap-x-12 gap-y-5">
-            <div>
-              <dt className="mono-label-caps">Role</dt>
-              <dd className="mt-1 text-base">{cs.role}</dd>
-            </div>
-            {cs.timeline && (
-              <div>
-                <dt className="mono-label-caps">Timeline</dt>
-                <dd className="mt-1 text-base">{cs.timeline}</dd>
-              </div>
-            )}
-            {cs.live && (
-              <div>
-                <dt className="mono-label-caps">Live</dt>
-                <dd className="mt-1 flex flex-wrap gap-x-5 text-base">
-                  {cs.live.map((l) => (
-                    <a
-                      key={l.href}
-                      href={l.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="link inline-flex min-h-[44px] items-center"
-                    >
-                      {l.label} ↗
-                    </a>
-                  ))}
-                </dd>
-              </div>
-            )}
-          </dl>
-          <p className="mono-label mt-2 border-t-[1.5px] border-dashed border-rule-dash pt-4">
-            <span className="sr-only">Stack: </span>
-            {cs.stack.join(' · ')}
-          </p>
-
-          {cs.screenshots && cs.screenshots.length > 0 && (
-            <section aria-label={`${cs.name} screenshots`} className="mt-10 flex flex-col gap-4">
-              <span className="mono-label-caps">In the product</span>
-              <div className="flex flex-wrap items-start gap-6">
-                {cs.screenshots.map((sh) => (
-                  <ScreenshotSlot key={sh.slot} shot={sh} />
-                ))}
-              </div>
-            </section>
-          )}
-        </Container>
-
-        <Container className="flex flex-col gap-14 pb-12 pt-4 md:gap-[72px]">
-          <Section number="01" id="problem" title="The problem">
-            <div className="flex flex-col gap-4">
-              {cs.problem.map((p, i) => (
-                <p key={i} className="prose-body">
-                  {p}
-                </p>
-              ))}
-            </div>
-          </Section>
-
-          <Section number="02" id="built" title="What I built">
-            <div className="flex flex-col gap-4">
-              {cs.built.map((p, i) => (
-                <p key={i} className="prose-body">
-                  {p}
-                </p>
-              ))}
-            </div>
-          </Section>
-
-          {cs.hardParts && cs.hardParts.length > 0 && (
-            <Section number="03" id="hard-parts" title="The hard parts">
-              <HardParts parts={cs.hardParts} />
-            </Section>
-          )}
-
-          {(cs.now || review) && (
-            <Section number={cs.hardParts && cs.hardParts.length > 0 ? '04' : '03'} id="now" title="Where it is now">
-              {cs.now && (
-                <div className="flex flex-col gap-4">
-                  {cs.now.map((p, i) => (
-                    <p key={i} className="prose-body">
-                      {p}
-                    </p>
-                  ))}
-                </div>
+          <div className="mt-9 rounded-card bg-surface px-6 py-6 shadow-card sm:px-7">
+            <dl className="m-0 grid gap-x-10 gap-y-5 [grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))]">
+              <Fact label="Role">{cs.role}</Fact>
+              {cs.timeline && <Fact label="Timeline">{cs.timeline}</Fact>}
+              {cs.live && cs.live.length > 0 && (
+                <Fact label="Live">
+                  <span className="flex flex-wrap gap-x-[18px]">
+                    {cs.live.map((l) => (
+                      <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-1 font-semibold">
+                        {l.label}
+                        <External />
+                      </a>
+                    ))}
+                  </span>
+                </Fact>
               )}
-              {review && (
-                <div className="max-w-3xl">
-                  <Quote q={review} />
-                </div>
-              )}
-            </Section>
-          )}
-
-          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 border-t-2 border-ink pt-4">
-            <Button to="/work" variant="link">
-              ← All work
-            </Button>
-            {next && next.slug !== cs.slug && (
-              <Button to={`/work/${next.slug}`} variant="link">
-                Next: {next.name} →
-              </Button>
-            )}
+            </dl>
+            <div className="mt-5 border-t border-line pt-[18px]">
+              <p className="m-0 mb-2.5 text-[14px] font-semibold text-ink-2">Stack</p>
+              <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+                {cs.stack.map((k) => (
+                  <li key={k} className="rounded-full bg-sunk px-3 py-1 text-[14px] font-medium">
+                    {k}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-        </Container>
+        </header>
+
+        <div className={`${wrap} pt-7`}>
+          <FlowDiagram diagram={cs.diagram} id="diagram-caption" />
+        </div>
+
+        {shots.length > 0 && (
+          <section aria-label={`${cs.name} screenshots`} className={`${wrap} pt-14`}>
+            <p className="m-0 mb-4 text-[15px] font-semibold text-ink-2">In the product</p>
+            <div className="grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))]">
+              {shots.map((s) => (
+                <figure key={s.src} className="m-0 rounded-[22px] bg-surface p-3 shadow-card">
+                  <img
+                    src={s.src}
+                    alt={s.alt}
+                    width={s.width}
+                    height={s.height}
+                    loading="lazy"
+                    className="block aspect-[16/10] w-full rounded-xl bg-sunk object-contain object-top"
+                  />
+                  <figcaption className="px-1.5 pb-1 pt-3 text-[15px] leading-[1.45] text-ink-2">{s.caption ?? s.alt}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <div className={`${wrap} grid gap-10 pt-[72px] md:grid-cols-2 md:gap-14`}>
+          <Prose id="problem-heading" title="The problem" paras={cs.problem} />
+          <Prose id="built-heading" title="What I built" paras={cs.built} />
+        </div>
+
+        {cs.hardParts && cs.hardParts.length > 0 && (
+          <section aria-labelledby="hard-heading" className={`${wrap} pt-[72px]`}>
+            <h2 id="hard-heading" className="h-sec">
+              The hard parts
+            </h2>
+            <HardParts parts={cs.hardParts} />
+          </section>
+        )}
+
+        {(cs.now || review) && (
+          <div className={`${wrap} flex flex-wrap items-start gap-x-16 gap-y-10 pt-[72px]`}>
+            {cs.now && (
+              <div className="min-w-0 flex-[5_1_340px]">
+                <Prose id="now-heading" title="Where it is now" paras={cs.now} />
+              </div>
+            )}
+            {review && <Quote q={review} className="flex-[7_1_460px]" />}
+          </div>
+        )}
+
+        <nav aria-label="More work" className={`${wrap} flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pt-16`}>
+          <Link to="/work" className="inline-flex min-h-[44px] items-center gap-2 font-semibold no-underline hov:underline">
+            <ArrowLeft />
+            All work
+          </Link>
+          {next && next.slug !== cs.slug && (
+            <Link
+              to={`/work/${next.slug}`}
+              className="group flex min-w-0 max-w-[460px] flex-[0_1_460px] items-center justify-between gap-4 rounded-[20px] bg-surface px-[22px] py-[18px] text-ink no-underline shadow-card"
+            >
+              <span className="flex min-w-0 flex-col">
+                <span className="text-[14px] font-semibold text-ink-2">Next: {next.name}</span>
+                <span className="text-[16px] font-semibold leading-[1.4] group-hov:underline">{next.shortLine}</span>
+              </span>
+              <ArrowRight className="flex-none" />
+            </Link>
+          )}
+        </nav>
       </article>
 
       <GetInTouch />

@@ -9,13 +9,15 @@ export const POSITIONING = 'I build AI products from idea to production.';
 // The booking path (Calendly): the header button, the hero and the closing block.
 export const BOOKING_LINK = 'https://calendly.com/rzeeshan/discovery-call';
 export const BOOKING_LABEL = 'Book a call';
+// The contact block's button. The Calendly event is the 30-minute discovery call.
+export const BOOKING_CALL_LABEL = 'Book a 30-minute call';
+
+// Zeeshan's time zone, for the live local time in the contact block.
+export const TIME_ZONE = 'Asia/Karachi';
 
 // Studio site. Linked from the footer, and the closing card links to its /launch page.
 export const AUXON_URL = 'https://auxonai.com';
 
-// The studio's free-demo page (link in the closing card).
-export const LAUNCH_URL = `${AUXON_URL}/launch`;
-export const LAUNCH_LABEL = 'Get a free demo of your app idea';
 
 // Resume lives in /public.
 export const RESUME_HREF = '/zeeshan-hameed-resume.pdf';
