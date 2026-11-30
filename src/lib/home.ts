@@ -48,11 +48,12 @@ export const FEATURED: FeaturedProject[] = [
   },
 ];
 
-/** The other projects, shown under "Also shipped". */
-export const RESCUE_LINE = 'Took over two live apps for one client, one right after its production database was wiped.';
-export const ALSO_LINKS = [
-  { slug: 'truecert', label: 'TrueCert: certification platform' },
-  { slug: 'invoice-ai', label: 'Invoice AI: invoice PDFs to structured data' },
+/** The other projects, shown under "Also shipped" as three equal cards. `line` overrides the
+ *  case study's shortLine. */
+export const ALSO: { slug: string; line?: string }[] = [
+  { slug: 'production-rescue', line: 'Took over two live apps for one client, one right after its production database was wiped.' },
+  { slug: 'truecert' },
+  { slug: 'invoice-ai' },
 ];
 
 /** The four stages in the navy band. */
