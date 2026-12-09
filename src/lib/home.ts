@@ -51,7 +51,7 @@ export const FEATURED: FeaturedProject[] = [
 /** The other projects, shown under "Also shipped" as three equal cards. `line` overrides the
  *  case study's shortLine. */
 export const ALSO: { slug: string; line?: string }[] = [
-  { slug: 'production-rescue', line: 'Took over two live apps for one client, one right after its production database was wiped.' },
+  { slug: 'production-rescue', line: 'Stabilized two live apps for one client, and brought one back online after its production database was deleted.' },
   { slug: 'truecert' },
   { slug: 'invoice-ai' },
 ];

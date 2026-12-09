@@ -549,15 +549,15 @@ export const caseStudies: CaseStudy[] = [
     tag: 'Stabilization',
     ogImage: '/og/work-production-rescue.png',
     oneLiner:
-      'Two existing apps for one client in appraisal tech: a FastAPI and React pipeline made stable, and a Next.js app hardened right after its production database was wiped.',
+      'Two existing apps for one client in appraisal tech: a FastAPI and React pipeline made stable, and a Next.js portal brought back online and secured after its production database was deleted.',
     cardBlurb:
-      'Two existing apps for one client in appraisal tech: a FastAPI and React pipeline made stable, and a Next.js app hardened right after its production database was wiped.',
+      'Two existing apps for one client in appraisal tech: a FastAPI and React pipeline made stable, and a Next.js portal brought back online and secured after its production database was deleted.',
     shortLine: 'Two live apps for one client in appraisal tech, made stable.',
     diagram: {
-      caption: 'Production rescue: after the wipe',
+      caption: 'Production rescue: after the database was deleted',
       nodes: [
-        { label: 'Wiped prod DB', alert: true },
-        { label: 'Recovered' },
+        { label: 'Deleted prod DB', alert: true },
+        { label: 'Restored by the host' },
         { label: 'Guard + cleanup' },
         { label: 'Hardened', after: 'a guard now refuses destructive commands against production' },
       ],
@@ -567,14 +567,14 @@ export const caseStudies: CaseStudy[] = [
     stack: ['FastAPI', 'React', 'TypeScript', 'Next.js', 'Prisma', 'PostgreSQL'],
     metaTitle: 'Production rescue case study: stabilizing two live apps | Zeeshan Hameed',
     metaDescription:
-      'How I stabilized two existing apps for one client: startup, lost session state, repeated pipeline phases and silent errors in a FastAPI and React pipeline, and a production-database guard, data cleanup and reliability fixes in a Next.js app after its database was wiped.',
+      'How I stabilized two existing apps for one client: startup, lost session state, repeated pipeline phases and silent errors in a FastAPI and React pipeline, and a production-database guard, data cleanup and reliability fixes in a Next.js app after its database was deleted and restored.',
     problem: [
       'One client in appraisal tech had two existing apps, and neither was stable. I was brought in to make them dependable rather than to build something new.',
-      'For the second app, the production database had been wiped a few days before I took it over. The core records had been re-imported from exports, but the data was uneven, some of it still needed rebuilding, and nothing stood between a stray command and the production database.',
+      'The second app was a conference speaker portal. Admin logins kept resetting and the team had a running list of bugs. A few weeks into my work on it, the production database was deleted by accident, and nothing stood between a stray command and the production database.',
     ],
     built: [
       'The first app was a FastAPI and React (Vite, TypeScript) appraisal pipeline the client had built. I was hired to fix its stability. The problems the engagement addressed are listed below.',
-      'The second was a Next.js, TypeScript, Prisma and PostgreSQL app on Vercel, built by the founder. I took it over right after its production database was accidentally wiped. Once the data was recovered, my work started: a guard in front of the production database, cleanup of the recovered data, and fixes for reliability bugs.',
+      'The second was a Next.js, TypeScript, Prisma and PostgreSQL app on Vercel, built by the founder. I fixed the admin logins and worked through the team\'s bug list. When its production database was deleted by accident, I traced what had happened and stayed on it with the database host\'s support until it was restored, then brought the portal back online. After that came a guard in front of the production database, cleanup of the restored data, and fixes for reliability bugs.',
     ],
     hardParts: [
       {
@@ -607,14 +607,14 @@ export const caseStudies: CaseStudy[] = [
         group: 'The Next.js app',
         title: 'Making the dangerous path hard to take',
         body: [
-          'The wipe was consistent with a destructive database command run against the production connection. I wired a guard into the commands people actually type: it refuses to run them against a production host and points them at a local database instead.',
+          'With the database back, I wired a guard into the database commands people actually type: it refuses to run them against a production host and points them at a local database instead.',
         ],
       },
       {
         group: 'The Next.js app',
         title: 'Cleaning up data without a second incident',
         body: [
-          'The recovered data carried free-text values that no longer matched the controlled set the app expected. I fixed it in two parts: a one-time migration for what was already there, and normalization at import so new data could not reintroduce the problem.',
+          'The restored data carried free-text values that no longer matched the controlled set the app expected. I fixed it in two parts: a one-time migration for what was already there, and normalization at import so new data could not reintroduce the problem.',
         ],
       },
       {
