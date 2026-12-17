@@ -1,7 +1,7 @@
 // Case study content model. One entry per project, authored in this file (no CMS).
 // Guardrails: Medisoom may be named (Zeeshan, Nov 2026); never name the rescue client; no client
 // numbers; architecture is framed as Zeeshan's engineering approach; EMR integration
-// is shipped (Dr. AIgent: 의사랑; Jema AIgent: four Korean medicine EMRs). Never mention the
+// is shipped (Dr. AIgent: the clinic's EMR, not named; Jema AIgent: four Korean medicine EMRs). Never mention the
 // field-setup tool. The Medisoom engagement ran June 2025 to November 2026. Anything that is not known is left out of the page rather than padded.
 
 export interface HardPart {
@@ -124,7 +124,7 @@ export const caseStudies: CaseStudy[] = [
     role: 'Backend, AI and the Windows EMR agent',
     timeline: 'June 2025 to November 2026',
     testimonial: 'Danny L',
-    stack: ['Python', 'FastAPI', 'Firestore', 'Next.js', 'TypeScript', 'Electron', 'C#/.NET', 'Windows UI Automation', 'CLOVA Speech', 'OpenAI, Claude, Gemini', 'AWS ECS', 'AWS Amplify'],
+    stack: ['Python', 'FastAPI', 'Firestore', 'Next.js', 'TypeScript', 'Electron', 'C#/.NET', 'Windows UI Automation', 'CLOVA Speech', 'OpenAI, Gemini, OpenRouter', 'AWS ECS', 'AWS Amplify'],
     metaTitle: 'Dr. AIgent: clinical AI that writes into an EMR with no API | Zeeshan Hameed',
     metaDescription:
       'How I built Dr. AIgent: live consultation transcription, a two-step SOAP note with multi-model fallback, and a Windows desktop agent that writes the note into an EMR with no API, through Windows UI Automation.',
@@ -134,7 +134,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     built: [
       'Dr. AIgent has three parts in one codebase: a Python and FastAPI backend on Firestore, running on AWS ECS in Seoul; a doctor web app and an admin portal in Next.js and TypeScript on AWS Amplify; and a Windows desktop app that does the EMR work.',
-      'The consultation is transcribed in real time. The backend builds the SOAP note in two steps, the doctor reviews and edits it in the web app, and one button sends it to the EMR. Around that sit patient records, practitioner verification, role-based access, scheduling and follow-on documents such as referral letters and certificates.',
+      'The consultation is transcribed in real time. The backend builds the SOAP note in two steps, the doctor reviews and edits it in the web app, and one button sends it to the EMR. Around that sit patient records, practitioner verification, role-based access, patient reports sent on KakaoTalk now or at a scheduled time, and follow-on documents such as referral letters and certificates.',
     ],
     hardParts: [
       {
@@ -155,14 +155,14 @@ export const caseStudies: CaseStudy[] = [
         group: 'Getting the note into the EMR',
         title: 'Adding, never overwriting',
         body: [
-          'The note goes into the EMR note field below whatever is already there, instead of replacing it. Nothing a doctor wrote earlier is ever lost.',
+          'The note goes into the EMR note field below whatever is already there, instead of replacing it. It never replaces what a doctor wrote earlier.',
         ],
       },
       {
         group: 'Getting the note into the EMR',
         title: 'One integration per EMR',
         body: [
-          'Every EMR is built differently, so each one needs its own integration work. I did that work on real doctors\' PCs over remote sessions. Dr. AIgent runs with 의사랑, and the same agent runs in Jema AIgent with four Korean medicine EMRs.',
+          'Every EMR is built differently, so each one needs its own integration work. I did that work on real doctors\' PCs over remote sessions. Dr. AIgent writes into the EMR its clinics already use, and the same agent runs in Jema AIgent with four Korean medicine EMRs.',
         ],
       },
       {
@@ -176,11 +176,11 @@ export const caseStudies: CaseStudy[] = [
         group: 'The note itself',
         title: 'A backup model when one fails',
         body: [
-          'Each task has a model chosen in configuration, across OpenAI, Claude and Gemini, and a configured backup. If the primary is unavailable or failing, the backup picks it up, so notes keep generating when a single provider has a bad day.',
+          'Each main task has a primary and a backup model set in configuration, through OpenRouter, with OpenAI and Gemini models in production. If the primary model fails, the backup picks it up, so notes keep generating.',
         ],
       },
     ],
-    now: ['I built Dr. AIgent for Medisoom between June 2025 and November 2026. It is in production, with the desktop agent installed on clinic PCs, and it is one of three connected platforms I built for them.'],
+    now: ['I built Dr. AIgent for Medisoom between June 2025 and November 2026. It is in production, with the desktop agent installed on clinic PCs, and it is one of three platforms I built for them.'],
   },
   {
     slug: 'jema',
@@ -189,12 +189,12 @@ export const caseStudies: CaseStudy[] = [
     ogImage: '/og/work-jema.png',
     oneLiner: 'A clinical AI platform for Korean medicine, used by doctors in Korea.',
     cardBlurb:
-      'An end-to-end clinical AI platform for Korean medicine: AI clinical reports written straight into four Korean medicine EMRs, patient records, scheduling, and herbal-formulation tracking. In production and used by doctors in Korea.',
+      'An end-to-end clinical AI platform for Korean medicine: AI SOAP notes written straight into four Korean medicine EMRs, patient records, herbal prescription reports, and reports sent to patients on KakaoTalk at a time the doctor picks. In production and used by doctors in Korea.',
     shortLine: 'A clinical AI platform for Korean medicine, used by doctors in Korea.',
     cardParts: [
-      { text: 'Reports that survive a provider outage' },
-      { text: 'One patient record everywhere' },
-      { text: 'Single sign-on across the suite' },
+      { text: 'Reports that survive a model failure' },
+      { text: 'One record per patient, across visits' },
+      { text: 'Single sign-on with DietTalk' },
       { text: 'Writes into four EMRs with no API' },
     ],
     diagram: {
@@ -202,15 +202,15 @@ export const caseStudies: CaseStudy[] = [
       nodes: [
         { label: 'Visit' },
         { label: 'Transcript' },
-        { label: 'LLM router', sub: 'primary + backup model', ai: true, after: '↓ falls back to the next model if a provider stalls' },
+        { label: 'LLM router', sub: 'primary + backup model', ai: true, after: '↓ falls back to the backup model if a model fails' },
         { label: 'Doctor review' },
         { label: 'Desktop agent', sub: 'Electron + C#/.NET' },
         { label: 'EMR note field' },
       ],
-      asides: ['+ patient records', '+ scheduling', '+ formulation tracking'],
+      asides: ['+ patient records', '+ herbal prescription reports', '+ scheduled report delivery'],
     },
     role: 'Lead AI engineer, end to end, including the Windows EMR agent',
-    timeline: 'June 2025 to November 2026',
+    timeline: 'November 2025 to November 2026',
     screenshots: [
       { src: '/screens/jema-1.webp', width: 2160, height: 1620, caption: 'A visit transcript and the SOAP report generated from it', alt: 'The Jema AIgent report workspace: a visit transcript, the SOAP report generated from it and the patient panel, with fictional test data', slot: 'public/screens/jema-1.webp' },
       { src: '/screens/jema-2.webp', width: 2160, height: 1620, caption: 'The patient-facing explanation report, generated from the SOAP', alt: 'The Jema AIgent patient explanation report generated from a SOAP report, with fictional test data', slot: 'public/screens/jema-2.webp' },
@@ -219,32 +219,32 @@ export const caseStudies: CaseStudy[] = [
     stack: ['React', 'Next.js', 'Python', 'FastAPI', 'Firestore', 'Multi-model LLM fallback', 'Electron', 'C#/.NET', 'Windows UI Automation', 'AWS ECS', 'AWS Amplify', 'Docker'],
     metaTitle: 'Jema AIgent clinical AI case study | Zeeshan Hameed',
     metaDescription:
-      'How I built Jema AIgent, a production clinical AI platform for Korean medicine: multi-model AI reports with fallback, written into four Korean medicine EMRs by a Windows desktop agent, a unified patient index, SSO across the product suite, and encrypted patient-data handling with access controls.',
+      'How I built Jema AIgent, a production clinical AI platform for Korean medicine: multi-model AI reports with fallback, SOAP notes written into four Korean medicine EMRs by a Windows desktop agent, patient history across visits, single sign-on with DietTalk, and encrypted patient-data handling with access controls.',
     problem: [
       'The founders of Medisoom had a clear vision for a clinical AI platform for Korean medicine, the traditional and herbal side of care, but no engineering team to build it. They needed a real product doctors could use in a live clinic, not a demo that falls over the first time a report has to generate under pressure.',
       'That meant building the whole thing end to end: the web app doctors work in, the backend and data model behind it, and the AI itself. And it had to work in Korean, for real clinical workflows, from day one.',
     ],
     built: [
-      'Jema AIgent is a clinical AI platform used by doctors in Korea. It generates clinical reports with AI, keeps patient records, handles scheduling, tracks herbal formulations, and supports doctor verification and multi-clinic use, in a multilingual product built for Korean-medicine practice.',
+      'Jema AIgent is a clinical AI platform used by doctors in Korea. It generates clinical reports with AI, including herbal prescription reports, keeps patient records, and sends reports to patients on KakaoTalk at a time the doctor picks. It supports doctor verification and multi-clinic use, in a Korean-first product that can translate patient reports into other languages.',
       'I built it end to end: the React and Next.js front end, a Python and FastAPI backend, the Firestore data layer, the multi-model AI, the Windows EMR agent and the infrastructure it runs on. It is the largest product I have built, and it is in production.',
     ],
     hardParts: [
       {
-        title: 'Reports that survive a provider outage',
+        title: 'Reports that survive a model failure',
         body: [
-          'Report generation runs across multiple models behind an automatic backup-model fallback layer I built. Each step has a primary model and a configured backup, so if the primary is down or failing, a report still generates from another. A doctor mid-consult never sees the plumbing; they just get their report.',
+          'Report generation runs across multiple models behind an automatic backup-model fallback layer I built. Each step has a primary model and a configured backup, so if the primary model fails, the report is retried on the backup model. A doctor mid-consult never sees the plumbing; they just get their report.',
         ],
       },
       {
-        title: 'One patient record everywhere',
+        title: 'One record per patient, across visits',
         body: [
-          'The products in the suite share a unified patient index, so a patient is one record everywhere rather than a copy per app.',
+          'Each patient has one record per clinic, matched by the clinic\'s own chart number, with their past visits in one place.',
         ],
       },
       {
-        title: 'Single sign-on across the suite',
+        title: 'Single sign-on with DietTalk',
         body: [
-          'SSO lets a doctor move between the products without re-verifying, while access stays controlled.',
+          'SSO let a verified doctor move between Jema and DietTalk without verifying again, while access stayed controlled.',
         ],
       },
       {
@@ -256,12 +256,12 @@ export const caseStudies: CaseStudy[] = [
       {
         title: 'Four Korean medicine EMRs, no API',
         body: [
-          'A Windows desktop agent (Electron + C#/.NET, Windows UI Automation) writes the report into the EMR the clinic already runs: 한의사랑, OK차트, 닥터스EMR and 한의맥 so far. Each EMR needed its own integration, done on real doctors\' PCs. The agent reads the open patient, checks it again before writing, and adds the note below the existing chart instead of replacing it.',
+          'A Windows desktop agent (Electron + C#/.NET, Windows UI Automation and Win32) writes the SOAP note into the EMR the clinic already runs: 한의사랑, OK차트, 닥터스EMR and 한의맥 so far. Each EMR needed its own integration, done on real doctors\' PCs. The agent reads the open patient, checks it again before writing, and adds the note below the existing chart instead of replacing it.',
         ],
       },
     ],
     now: [
-      'I built and ran Jema AIgent for Medisoom from June 2025 to November 2026. It is in production and used by doctors in Korea. It is the kind of product where reliability is not a nice-to-have: if the AI or the data layer is flaky, real clinical work stops. That is the bar I build to.',
+      'I built and ran Jema AIgent for Medisoom from November 2025 to November 2026. It is in production and used by doctors in Korea. It is the kind of product where reliability is not a nice-to-have: if the AI or the data layer is flaky, real clinical work stops. That is the bar I build to.',
     ],
   },
   {
@@ -269,32 +269,32 @@ export const caseStudies: CaseStudy[] = [
     name: 'Slack agents',
     tag: 'AI agents',
     ogImage: '/og/work-slack-agents.png',
-    oneLiner: 'Two AI agents that a team at Medisoom used from Slack: one drafted product work, the other turned confirmed requirements into verified code changes.',
+    oneLiner: 'Two AI agents that a team at Medisoom used from Slack: one drafted product work, the other turned confirmed requirements into code changes for a person to approve.',
     cardBlurb:
-      'A product-owner agent and a senior developer agent, used from Slack. A bot written in plain code checked who was asking and what they were allowed to do, queued the task and ran it in a fresh container. Nothing reached main, staging or a live app without my review.',
+      'A product-owner agent and a senior developer agent, used from Slack. A bot written in plain code checked who was asking and what they were allowed to do, queued the task and ran it in a fresh container. No code change reached main, staging or a live app until a person approved it.',
     shortLine: 'Two AI agents a team used from Slack, with permissions checked in code.',
     diagram: {
-      caption: 'Slack agents: from a message to a reviewed change',
+      caption: 'Slack agents: from a message to an approved change',
       nodes: [
         { label: 'Request in Slack' },
         { label: 'Slack bot', sub: 'plain code, checks permissions' },
         { label: 'Task queue' },
         { label: 'AI agent', sub: 'in a fresh container', ai: true },
-        { label: 'My review' },
+        { label: 'Human approval' },
       ],
-      asides: ['+ no production credentials on the server', '+ no public URL', '+ every guardrail has a test'],
+      asides: ['+ no production database or cloud keys on the server', '+ no public URL', '+ guardrails in code have tests'],
     },
     role: 'Agents, Slack bot and infrastructure',
     stack: ['Python', 'Slack Bolt', 'SQLite', 'Docker', 'AWS Lightsail'],
     metaTitle: 'Slack AI agents case study | Zeeshan Hameed',
     metaDescription:
-      'How I built two AI agents a team used from Slack: a product-owner agent and a senior developer agent, with permissions checked in plain code, a fresh container per task and human review before anything shipped.',
+      'How I built two AI agents a team used from Slack: a product-owner agent and a senior developer agent, with permissions checked in plain code, a fresh container per task and human approval before any code shipped.',
     problem: [
       'An agent that can read the product code and write changes to it is useful to a team only if it cannot do the wrong thing with that access. Who may ask for what, what the agent can reach and what it can ship all had to be decided outside the model.',
     ],
     built: [
-      "I built two AI agents for Medisoom, and the team used them from Slack. The product-owner agent researched, structured and drafted product work from the company's own knowledge and the product code. It proposed work before starting it and never made final decisions.",
-      'The senior developer agent turned confirmed requirements into verified code changes. When something was unclear, it asked in the task thread.',
+      "I built two AI agents for Medisoom, and the team used them from Slack. The product-owner agent researched, structured and drafted product work from the company's own knowledge and the product code. It proposed any work it found itself before starting it and never made final decisions.",
+      'The senior developer agent turned confirmed requirements into code changes for a person to approve. When something was unclear, it asked in the task thread.',
     ],
     hardParts: [
       {
@@ -310,12 +310,12 @@ export const caseStudies: CaseStudy[] = [
         body: ['Everything ran on one AWS Lightsail server that connected out to Slack. It had no public URL.'],
       },
       {
-        title: 'Nothing to leak, nothing to ship alone',
-        body: ['No production credentials existed on the server. Nothing reached main, staging or a live app without my review.'],
+        title: 'Nothing ships alone',
+        body: ['No production database or cloud credentials were kept on the server. Small fixes reached staging and then main only when the product owner or I approved them. Anything bigger was a pull request that I reviewed and merged.'],
       },
       {
         title: 'Guardrails that had to prove themselves',
-        body: ['Every guardrail shipped with a test that proved the block happens.'],
+        body: ['Every guardrail in the bot and its hooks shipped with a test that proved the block happens.'],
       },
     ],
     now: ['I built the agents for Medisoom, and the team used them from Slack for product and development work.'],
@@ -364,7 +364,7 @@ export const caseStudies: CaseStudy[] = [
       {
         title: 'Reading documents instead of re-typing them',
         body: [
-          'Instead of making people re-type everything, the product read lab results and captured patient details straight off documents, then used that to auto-fill the clinical workflow. It removed a pile of manual data entry, and it meant the data doctors acted on came from the source. Health data was handled securely throughout.',
+          'Instead of making people re-type everything, the product read lab results and body composition reports, then used them to pre-fill the doctor\'s forms. It cut down on manual data entry, and the doctor could check and edit the values.',
         ],
       },
     ],
@@ -424,13 +424,13 @@ export const caseStudies: CaseStudy[] = [
       {
         title: 'Plans that only use the equipment in the room',
         body: [
-          'A class plan is useless if it calls for a chair or a jump board the studio does not have. After every generation, code checks the plan against the equipment the instructor selected and against the class length they asked for. If the plan breaks either, it is regenerated before the instructor sees it.',
+          'A class plan is useless if it calls for a chair or a jump board the studio does not have. After every generation, code checks the plan against the equipment the instructor selected and against the class length they asked for. Small timing gaps are corrected, and a plan with the wrong equipment or a badly wrong length is generated again before it is saved.',
         ],
       },
       {
         title: 'Safety rules the model has to follow',
         body: [
-          'The founder is the Pilates expert, so her method went into the system as explicit rules: 56 safety and quality rules, separate logic for classical and contemporary styles, and an exercise library the model has to pick from. The output is checked against a fixed structure, so a malformed plan never reaches the screen.',
+          'The founder is the Pilates expert, so her method went into the system as explicit rules: 56 safety and quality rules, separate logic for classical and contemporary styles, and an exercise library the model has to pick from. The output is checked against a fixed structure, so a malformed plan is never saved.',
         ],
       },
       {
@@ -661,7 +661,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     built: [
       'Invoice AI takes an invoice PDF, converts each page to an image, and has a vision model read it. The model returns the vendor, dates, line items, quantities, prices, subtotal, tax and total as structured data.',
-      'I built it as a Python and FastAPI backend with a Next.js dashboard on Firebase. Invoices can be uploaded one at a time or in a batch, with progress shown as each one finishes. Saved invoices go through a duplicate check, and the dashboard shows the data with vendor charts, filters by item, and standardised vendor names.',
+      'I built it as a Python and FastAPI backend with a Next.js dashboard on Firebase. Invoices can be uploaded one at a time or in a batch, with progress shown as each small group finishes. Saved invoices go through a duplicate check, and the dashboard shows the data with vendor charts, filters by item, and standardised vendor names.',
     ],
     hardParts: [
       {
@@ -679,7 +679,7 @@ export const caseStudies: CaseStudy[] = [
       {
         title: 'A stack of invoices at once',
         body: [
-          'Batches are processed in parallel, with a time limit on each step so one bad scan cannot hold up the rest. Results stream back to the dashboard as each invoice finishes.',
+          'Batches are processed in parallel, with a time limit on each step so one bad scan cannot hold up the rest. The dashboard sends them in small groups and shows the results as each group finishes.',
         ],
       },
       {

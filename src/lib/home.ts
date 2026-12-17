@@ -28,9 +28,9 @@ export const FEATURED: FeaturedProject[] = [
   {
     slug: 'jema',
     heroLine: 'Clinical AI platform for Korean medicine',
-    title: 'Clinical reports written into four Korean medicine EMRs',
-    meta: 'Clinical AI · June 2025 to November 2026',
-    phoneLine: 'AI clinical reports, patient records, scheduling and herbal-formulation tracking.',
+    title: 'SOAP notes written into four Korean medicine EMRs',
+    meta: 'Clinical AI · November 2025 to November 2026',
+    phoneLine: 'AI clinical reports, patient records and herbal prescription reports.',
   },
   {
     slug: 'slack-agents',

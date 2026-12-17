@@ -17,19 +17,19 @@ const stack = [
   { layer: 'Payments and infrastructure', items: 'Stripe, AWS, Docker' },
 ];
 
-// "What I get hired for": each title is the sentence that was bold in the old layout; wording unchanged.
+// "What I get hired for": the three lanes of the Dec 17 2026 positioning.
 const hired = [
   {
-    title: 'Adding AI to a product that already exists.',
-    body: 'LLM features, chat, document AI and agents, built into the product your users already have.',
+    title: 'Healthcare and clinical AI.',
+    body: 'Clinical notes, patient reports, patient apps and EMR integration, including EMRs that have no API.',
   },
   {
-    title: 'Building a SaaS or MVP end to end.',
-    body: 'Auth, payments and deployment done properly, so the first customers are not the ones who find the gaps.',
+    title: 'AI agents for your team.',
+    body: 'Agents that work inside the tools your team already uses, with permissions in code and a person approving what ships.',
   },
   {
-    title: 'Taking over an app that keeps breaking.',
-    body: 'Finding why it falls over, fixing the causes instead of the symptoms, and leaving it stable.',
+    title: 'AI products on web, desktop and mobile.',
+    body: 'New builds, or AI added to the product you already have, taken to production and kept running on the cloud.',
   },
 ];
 
@@ -51,10 +51,10 @@ export default function About() {
         <header className="pb-2 lg:pb-12">
           <h1 className="t-title m-0">I build clinical AI and AI agents, and run them in production.</h1>
           <p className="m-0 mt-6 max-w-[40rem] text-[19px] leading-[1.55] text-ink-2 sm:text-[21px]">
-            I&apos;m Zeeshan Hameed, an AI engineer with a B.S. in Artificial Intelligence. My work
-            is clinical AI in production, a Windows desktop agent for EMRs with no API, a mobile
-            app, and AI agents a team used from Slack. One person is accountable for how it all
-            fits together.
+            I&apos;m Zeeshan Hameed, an AI engineer with a B.S. in Artificial Intelligence. I was lead
+            engineer on clinical AI platforms for doctors in Korea, including the Windows desktop
+            agent that writes their notes into EMRs with no API. For the same client I built the
+            DietTalk app and doctor portal, and two AI agents the team used from Slack.
           </p>
         </header>
         <figure className="m-0 flex justify-center overflow-hidden rounded-t-[28px] bg-sunk pt-7">
