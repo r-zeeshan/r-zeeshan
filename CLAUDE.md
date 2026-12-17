@@ -34,6 +34,10 @@ Personal portfolio for Zeeshan Hameed, an AI engineer. Positioning (Dec 17 2026)
 - No "hire me", "open to roles", "available for contract or full-time", relocation or visa wording anywhere on the site. The resume link is the only hiring signal.
 - Testimonials are real Upwork reviews. Never reword and never shorten; always show the full `text`. The current wording comes from the verified proof doc; if a client has not confirmed permission to be named, keep that quote role-only. The home page and About show Danny L (Medisoom); each case study shows the review named by its `testimonial` field.
 
+## Git
+
+No Claude or Anthropic attribution in commits or PRs: no `Co-Authored-By: Claude`, no "Generated with Claude Code", no session links. This applies to cloud sessions too (`.claude/settings.json` sets it).
+
 ## Commands
 
 - `npm run dev` / `npm run build` (SSG + sitemap) / `npm run lint`
