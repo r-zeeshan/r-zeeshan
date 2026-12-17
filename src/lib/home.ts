@@ -60,7 +60,7 @@ export const ALSO: { slug: string; line?: string }[] = [
 /** The four stages in the navy band. */
 export const STAGES = [
   { title: 'Idea', body: 'Scoped into testable features' },
-  { title: 'Build', body: 'AI, backend, web and mobile' },
+  { title: 'Build', body: 'AI, backend, web, desktop and mobile' },
   { title: 'Launch', body: 'Auth, payments, deployment', note: 'Most handovers end here' },
   { title: 'Run', body: 'Fixes and the next features', note: 'I stay here', here: true },
 ];
