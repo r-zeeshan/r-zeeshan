@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { getCaseStudy } from '@/lib/work';
 import { ALSO, FEATURED } from '@/lib/home';
 import { ArrowRight } from '@/components/ui/Icons';
+import { MiniDiagram } from '@/components/ui/FlowDiagram';
 import { cn } from '@/lib/utils';
 
 function featured(i: number) {
@@ -43,7 +44,7 @@ export default function SelectedWork({ active, setActive }: { active: number; se
             The hard part of each build
           </h2>
           <p className="m-0 mt-2.5 hidden text-[19px] text-ink-2 min-[1000px]:block">
-            Four products, the problem that made each one hard, and how I solved it.
+            Four builds, the problem that made each one hard, and how I solved it.
           </p>
         </div>
         <Link to="/work" className="hidden min-h-[44px] items-center gap-1.5 font-semibold min-[1000px]:inline-flex">
@@ -121,6 +122,11 @@ export default function SelectedWork({ active, setActive }: { active: number; se
             </Link>
           </div>
           <div className="flex rounded-[18px] bg-sunk p-3.5">
+            {!cur.shot?.src && (
+              <div className="relative min-h-[380px] w-full">
+                <MiniDiagram diagram={cur.cs.diagram} />
+              </div>
+            )}
             {cur.shot?.src && (
               <img
                 key={cur.shot.src}
@@ -143,8 +149,12 @@ export default function SelectedWork({ active, setActive }: { active: number; se
           return (
             <li key={f.slug} className="flex w-[300px] flex-none">
               <Link to={`/work/${cs.slug}`} className="flex w-full flex-col overflow-hidden rounded-[22px] bg-surface text-ink no-underline shadow-card">
-                {shot?.src && (
+                {shot?.src ? (
                   <img src={shot.src} alt={shot.alt} loading="lazy" className="block aspect-[16/10] w-full bg-sunk object-cover object-top" />
+                ) : (
+                  <span className="relative block aspect-[16/10] w-full bg-sunk">
+                    <MiniDiagram diagram={cs.diagram} />
+                  </span>
                 )}
                 <span className="flex flex-col gap-1.5 px-[18px] pb-5 pt-4">
                   <span className="text-[14px] font-semibold text-ink-2">{cs.name}</span>
@@ -157,10 +167,10 @@ export default function SelectedWork({ active, setActive }: { active: number; se
         })}
       </ul>
 
-      {/* Also shipped: three equal cards on the same grid */}
+      {/* Also shipped: four equal cards, two columns */}
       <div className="mx-6 mt-2 border-t border-line pt-4 sm:mx-0 min-[1000px]:mt-10 min-[1000px]:border-t-0 min-[1000px]:pt-0">
         <p className="m-0 mb-3 text-[15px] font-semibold text-ink min-[1000px]:mb-4 min-[1000px]:text-ink-2">Also shipped</p>
-        <ul className="m-0 grid list-none gap-3 p-0 min-[1000px]:grid-cols-3 min-[1000px]:gap-5">
+        <ul className="m-0 grid list-none gap-3 p-0 min-[1000px]:grid-cols-2 min-[1000px]:gap-5">
           {ALSO.map((a) => {
             const cs = getCaseStudy(a.slug)!;
             return (

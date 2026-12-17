@@ -33,11 +33,11 @@ export const FEATURED: FeaturedProject[] = [
     phoneLine: 'AI clinical reports, patient records, scheduling and herbal-formulation tracking.',
   },
   {
-    slug: 'cuepilates',
-    heroLine: 'AI SaaS, live',
-    title: 'Payments, sign-in and an AI planner, live in under a month',
-    meta: 'AI SaaS · idea to launch in under a month',
-    phoneLine: 'Accounts and subscriptions, from idea to a live, paying product.',
+    slug: 'slack-agents',
+    heroLine: 'Two AI agents a team used from Slack',
+    title: 'AI agents a team could use, with the limits in code',
+    meta: 'AI agents · Built for Medisoom',
+    phoneLine: 'A product-owner agent and a senior developer agent, run from Slack.',
   },
   {
     slug: 'diettalk',
@@ -48,9 +48,10 @@ export const FEATURED: FeaturedProject[] = [
   },
 ];
 
-/** The other projects, shown under "Also shipped" as three equal cards. `line` overrides the
+/** The other projects, shown under "Also shipped" as four equal cards. `line` overrides the
  *  case study's shortLine. */
 export const ALSO: { slug: string; line?: string }[] = [
+  { slug: 'cuepilates' },
   { slug: 'production-rescue', line: 'Stabilized two live apps for one client, and brought one back online after its production database was deleted.' },
   { slug: 'truecert' },
   { slug: 'invoice-ai' },

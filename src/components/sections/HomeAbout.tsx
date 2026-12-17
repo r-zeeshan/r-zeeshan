@@ -17,7 +17,7 @@ export default function HomeAbout() {
           </h2>
           <p className="m-0 text-ink-2">
             A product has to keep working with paying customers, messy data and model providers that go down. I build the AI
-            layer, backend, web and mobile, and I stay to run it. B.S. in Artificial Intelligence.
+            layer, backend, web, desktop and mobile, and I stay to run it.
           </p>
           <ul aria-label="Stack" className="m-0 flex list-none flex-wrap gap-2 p-0">
             {HOME_STACK.map((k) => (

@@ -19,7 +19,7 @@ export default function BlogIndex() {
   return (
     <>
       <Seo
-        title="Notes | Zeeshan Hameed, Full-Stack AI Engineer"
+        title="Notes | Zeeshan Hameed, AI Engineer"
         description="Engineering notes on building AI products that ship and keep working: multi-model LLM systems, shipping real products, and the hard parts most demos skip."
         path="/blog"
         ogImageAlt={DEFAULT_OG_ALT}

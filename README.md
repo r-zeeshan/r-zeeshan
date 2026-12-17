@@ -2,10 +2,9 @@
 
 # Zeeshan Hameed
 
-### Full-Stack AI Engineer
+### AI Engineer
 
-I build AI products from idea to production, and stay to run them after launch.
-The AI layer, backend, web and mobile.
+I build clinical AI and AI agents, and run them in production on web, desktop, mobile and cloud.
 
 [![Website](https://img.shields.io/badge/Website-r--zeeshan.dev-1B2A4A?style=flat-square)](https://r-zeeshan.dev)
 [![Upwork](https://img.shields.io/badge/Upwork-Top%20Rated%20Plus-6FDA44?style=flat-square&logo=upwork&logoColor=white)](https://www.upwork.com/freelancers/~01e1f21ebe6cbf41ea)

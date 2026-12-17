@@ -39,8 +39,8 @@ export default function About() {
   return (
     <>
       <Seo
-        title="About Zeeshan Hameed | Full-Stack AI Engineer"
-        description="I'm Zeeshan Hameed, a full-stack AI engineer with a B.S. in Artificial Intelligence. I build AI products from idea to production and stay to run them after launch: the AI layer, backend, web and mobile."
+        title="About Zeeshan Hameed | AI Engineer"
+        description="I'm Zeeshan Hameed, an AI engineer with a B.S. in Artificial Intelligence. I build clinical AI and AI agents, and run them in production on web, desktop, mobile and cloud."
         path="/about"
         ogType="profile"
         ogImageAlt={DEFAULT_OG_ALT}
@@ -49,12 +49,12 @@ export default function About() {
 
       <section className="mx-auto grid w-full max-w-wrap items-end gap-8 px-5 pt-4 sm:px-6 sm:pt-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-12">
         <header className="pb-2 lg:pb-12">
-          <h1 className="t-title m-0">I build AI products and stay to run them.</h1>
+          <h1 className="t-title m-0">I build clinical AI and AI agents, and run them in production.</h1>
           <p className="m-0 mt-6 max-w-[40rem] text-[19px] leading-[1.55] text-ink-2 sm:text-[21px]">
-            I&apos;m Zeeshan Hameed, a full-stack AI engineer with a B.S. in Artificial
-            Intelligence. I take AI products from idea to production: the AI layer, the backend,
-            the web app and the mobile app, with one person accountable for how it all fits
-            together.
+            I&apos;m Zeeshan Hameed, an AI engineer with a B.S. in Artificial Intelligence. My work
+            is clinical AI in production, a Windows desktop agent for EMRs with no API, a mobile
+            app, and AI agents a team used from Slack. One person is accountable for how it all
+            fits together.
           </p>
         </header>
         <figure className="m-0 flex justify-center overflow-hidden rounded-t-[28px] bg-sunk pt-7">

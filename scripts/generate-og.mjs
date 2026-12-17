@@ -33,7 +33,7 @@ function svg(cs) {
   ${text(cs.diagram.caption, 96, 368, { font: 'hand', size: 32, fill: C.note })}
   ${d.svg}
   <line x1="96" y1="520" x2="1104" y2="520" stroke="${C.ruleDash}" stroke-width="2" stroke-dasharray="6 5"/>
-  ${text('Zeeshan Hameed · Full-Stack AI Engineer · r-zeeshan.dev', 96, 556, { font: 'mono', size: 20, fill: C.muted })}
+  ${text('Zeeshan Hameed · AI Engineer · r-zeeshan.dev', 96, 556, { font: 'mono', size: 20, fill: C.muted })}
 </svg>`;
 }
 

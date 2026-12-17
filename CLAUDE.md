@@ -1,6 +1,6 @@
 # r-zeeshan.dev
 
-Personal portfolio for Zeeshan Hameed, a full-stack AI engineer. Vite + React 18 + Tailwind 3, statically generated with `vite-react-ssg` (one real HTML file per route). `npm run build` also writes the sitemap.
+Personal portfolio for Zeeshan Hameed, an AI engineer. Positioning (Dec 17 2026): clinical AI and AI agents, shipped on web, desktop, mobile and cloud. Vite + React 18 + Tailwind 3, statically generated with `vite-react-ssg` (one real HTML file per route). `npm run build` also writes the sitemap.
 
 ## Design authority
 
@@ -28,7 +28,7 @@ Personal portfolio for Zeeshan Hameed, a full-stack AI engineer. Vite + React 18
 - No invented numbers, user counts or client metrics. The Upwork line in the hero comes from the verified Upwork profile (`UPWORK_PROOF` in `src/lib/site.ts`). No ad-style cover images with baked-in text.
 - The "Notes" (`/blog`) route stays, but it is hidden from the nav until `src/lib/blog.ts` has a post.
 - Case study screenshots (`screenshots` in `src/lib/work.ts`, files in `public/screens/`) are real captures of the product with fictional or demo data only. Never show real patient, doctor or client data; check each image before adding it.
-- Home work-switcher titles and hero lines live in `src/lib/home.ts` (`FEATURED`, order Dr. AIgent, Jema AIgent, CuePilates, DietTalk); each must restate what that case study says. DietTalk stays in the past tense with its exact wording and "2025 to 2026".
+- Home work-switcher titles and hero lines live in `src/lib/home.ts` (`FEATURED`, order Dr. AIgent, Jema AIgent, Slack agents, DietTalk, since Dec 17 2026; "Also shipped" is four cards in two columns, CuePilates first; a featured project without a screenshot shows its `MiniDiagram`); each must restate what that case study says. DietTalk stays in the past tense with its exact wording and "2025 to 2026".
 - EMR integration is shipped, never "in progress". Dr. AIgent writes into 의사랑; Jema AIgent writes into four Korean medicine EMRs (한의사랑, OK차트, 닥터스EMR, 한의맥) through the Windows desktop agent (Electron + C#/.NET, Windows UI Automation). Never mention the field-setup tool.
 - Medisoom may be named as the client behind Jema AIgent and Dr. AIgent (Zeeshan, Nov 29 2026). That engagement ran June 2025 to November 2026: use that timeline, never "to present", and do not claim he still owns or runs the products. Never imply broad adoption.
 - No "hire me", "open to roles", "available for contract or full-time", relocation or visa wording anywhere on the site. The resume link is the only hiring signal.

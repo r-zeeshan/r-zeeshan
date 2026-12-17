@@ -27,13 +27,13 @@ export default function Hero({ onPick }: { onPick: (index: number) => void }) {
 
       <div className="hero-side hero-left flex flex-col gap-[18px] max-[999px]:bg-surface max-[999px]:px-6 max-[999px]:pb-10 max-[999px]:pt-7">
         <p className="enter m-0 text-[15px] font-semibold text-ink-2" style={step(1)}>
-          Full-stack AI engineer
+          AI engineer
         </p>
         <p className="enter m-0 font-serif text-[36px] font-semibold leading-[1.03] tracking-[-0.02em] [font-variation-settings:'opsz'_144] min-[1000px]:text-[42px]" style={step(2)}>
           The demo is the easy part.
         </p>
         <p className="enter m-0 text-[17px] leading-[1.6] text-ink-2" style={step(3)}>
-          I build AI products and stay to run them after launch.
+          I build clinical AI and AI agents, and run them in production on web, desktop, mobile and cloud.
         </p>
         <a
           href="#work"

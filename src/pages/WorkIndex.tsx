@@ -10,7 +10,7 @@ const collectionGraph = {
   '@id': `${absUrl('/work')}#collection`,
   name: 'Work by Zeeshan Hameed',
   description:
-    'AI products built and shipped by Zeeshan Hameed, with a case study on the engineering behind each one.',
+    'Work built and shipped by Zeeshan Hameed, with a case study on the engineering behind each one.',
   url: absUrl('/work'),
 };
 
@@ -18,8 +18,8 @@ export default function WorkIndex() {
   return (
     <>
       <Seo
-        title="Work and case studies | Zeeshan Hameed, Full-Stack AI Engineer"
-        description="Case studies on AI products I've built and shipped: two clinical AI platforms that write notes into EMRs with no API, an AI SaaS taken from idea to launch, a certification platform, a mobile app with a doctor portal, invoice document AI, and a production rescue."
+        title="Work and case studies | Zeeshan Hameed, AI Engineer"
+        description="Case studies on work I've built and shipped: two clinical AI platforms that write notes into EMRs with no API, AI agents a team used from Slack, a mobile app with a doctor portal, an AI SaaS, a certification platform, invoice document AI, and a production rescue."
         path="/work"
         ogImageAlt={DEFAULT_OG_ALT}
         jsonLd={[

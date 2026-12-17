@@ -5,10 +5,10 @@ export const SITE_URL = 'https://r-zeeshan.dev';
 export const SITE_NAME = 'Zeeshan Hameed';
 export const DEFAULT_OG_IMAGE = '/og-image.png';
 export const DEFAULT_OG_ALT =
-  'Zeeshan Hameed, full-stack AI engineer. I build AI products from idea to production.';
+  'Zeeshan Hameed, AI engineer. I build clinical AI and AI agents, and run them in production on web, desktop, mobile and cloud.';
 
 export const SITE_DESCRIPTION =
-  'Full-stack AI engineer. I build AI products from idea to production and stay to run them after launch: the AI layer, backend, web and mobile.';
+  'AI engineer. I build clinical AI and AI agents, and run them in production on web, desktop, mobile and cloud.';
 
 /** Absolute URL for a site-relative path. */
 export function absUrl(path = '/'): string {
@@ -26,19 +26,19 @@ export function personGraph() {
         '@id': `${SITE_URL}/#person`,
         name: 'Zeeshan Hameed',
         url: SITE_URL,
-        jobTitle: 'Full-Stack AI Engineer',
+        jobTitle: 'AI Engineer',
         description: SITE_DESCRIPTION,
         image: absUrl(DEFAULT_OG_IMAGE),
         worksFor: { '@id': `${AUXON_URL}/#organization` },
         knowsAbout: [
           'Artificial Intelligence',
           'Large Language Models',
+          'AI Agents',
           'Retrieval-Augmented Generation',
           'Multi-Model LLM Fallback',
           'EMR Integration',
           'Clinical Documentation AI',
           'Windows UI Automation',
-          'Full-Stack Development',
           'Python',
           'FastAPI',
           'React',

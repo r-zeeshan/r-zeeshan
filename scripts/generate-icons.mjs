@@ -45,7 +45,7 @@ for (const o of sizes) {
   d = diagramSvg(jema.diagram.nodes, 96, 436, 1008, { ...o, boxH: 52 });
   if (d.height <= 52) break;
 }
-const sub = wrapText('I build AI products from idea to production, the AI layer, backend, web and mobile, and stay to run them after launch.', 940, 2, 'regular', 28)
+const sub = wrapText('I build clinical AI and AI agents, and run them in production on web, desktop, mobile and cloud.', 940, 2, 'regular', 28)
   .map((l, i) => text(l, 96, 318 + i * 38, { size: 28, fill: C.ink2 }))
   .join('');
 const ogSvg = `
@@ -54,7 +54,7 @@ const ogSvg = `
   <rect x="48" y="48" width="1104" height="534" fill="${C.surface}" fill-opacity="0.78" stroke="${C.ink}" stroke-width="3"/>
   ${logoMark(96, 88, 56)}
   ${text('Zeeshan Hameed', 170, 116, { font: 'bold', size: 26 })}
-  ${text('full-stack AI engineer', 170, 142, { font: 'hand', size: 26, fill: C.note })}
+  ${text('AI engineer', 170, 142, { font: 'hand', size: 26, fill: C.note })}
   ${text('The demo is the easy part.', 96, 250, { font: 'bold', size: 72, letterSpacing: -2 })}
   ${sub}
   ${text(jema.diagram.caption, 96, 418, { font: 'hand', size: 30, fill: C.note })}

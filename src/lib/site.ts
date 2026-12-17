@@ -1,10 +1,10 @@
 // Central site config. Keep every link and label pointing here so they stay consistent.
 
 // Job title, used in the header, hero, SEO and JSON-LD.
-export const TITLE = 'Full-Stack AI Engineer';
+export const TITLE = 'AI Engineer';
 
 // One-line positioning, shared by the hero, footer and meta descriptions.
-export const POSITIONING = 'I build AI products from idea to production.';
+export const POSITIONING = 'I build clinical AI and AI agents, and run them in production on web, desktop, mobile and cloud.';
 
 // The booking path (Calendly): the header button, the hero and the closing block.
 export const BOOKING_LINK = 'https://calendly.com/rzeeshan/discovery-call';
