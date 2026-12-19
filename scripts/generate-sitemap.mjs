@@ -4,6 +4,7 @@
 
 import { readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -41,13 +42,41 @@ const routes = collect(DIST)
 
 const today = new Date().toISOString().slice(0, 10);
 
+// lastmod = the last commit that touched the files a page is built from, so search engines
+// see when a page really changed (not the build date). Falls back to the latest commit, then today.
+function gitDate(paths = []) {
+  try {
+    const out = execFileSync('git', ['log', '-1', '--format=%cs', '--', ...paths], { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim();
+    return out || null;
+  } catch {
+    return null;
+  }
+}
+const SHARED = ['src/components', 'src/lib/site.ts', 'src/lib/seo.ts', 'src/index.css'];
+function sourcesFor(route) {
+  if (route === '/') return ['src/pages/Home.tsx', 'src/lib/home.ts', 'src/lib/testimonials.ts'];
+  if (route === '/about') return ['src/pages/About.tsx', 'src/lib/testimonials.ts'];
+  if (route === '/work') return ['src/pages/WorkIndex.tsx', 'src/lib/work.ts'];
+  if (route.startsWith('/work/')) return ['src/pages/CaseStudy.tsx', 'src/lib/work.ts', 'src/lib/testimonials.ts'];
+  if (route.startsWith('/blog')) return ['src/pages/BlogIndex.tsx', 'src/pages/BlogPost.tsx', 'src/lib/blog.ts'];
+  return [];
+}
+function lastmodFor(route) {
+  const own = gitDate(sourcesFor(route));
+  const shared = gitDate(SHARED);
+  const latest = [own, shared].filter(Boolean).sort().pop();
+  return latest || gitDate() || today;
+}
+
 const body = routes
   .map((route) => {
     const priority = route === '/' ? '1.0' : route.startsWith('/work') ? '0.8' : '0.6';
     return `  <url>
     <loc>${SITE_URL}${route === '/' ? '/' : route}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>${lastmodFor(route)}</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>${priority}</priority>
   </url>`;
   })

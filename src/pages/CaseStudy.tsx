@@ -6,7 +6,9 @@ import GetInTouch from '@/components/sections/GetInTouch';
 import FlowDiagram from '@/components/ui/FlowDiagram';
 import { ArrowLeft, ArrowRight, External } from '@/components/ui/Icons';
 import NotFound from '@/pages/NotFound';
-import { caseStudies, getCaseStudy } from '@/lib/work';
+import { caseStudies, getCaseStudy, WORK_UPDATED } from '@/lib/work';
+import { formatDate } from '@/lib/utils';
+import { postsFor } from '@/lib/blog';
 import type { HardPart } from '@/lib/work';
 import { quotes } from '@/lib/testimonials';
 import { caseStudyGraph, breadcrumbGraph } from '@/lib/seo';
@@ -88,6 +90,7 @@ export default function CaseStudy() {
   const next = caseStudies[(index + 1) % caseStudies.length];
   const review = cs.testimonial ? quotes.find((q) => q.author === cs.testimonial) : undefined;
   const shots = (cs.screenshots ?? []).filter((s) => s.src);
+  const notes = postsFor(cs.slug);
 
   return (
     <>
@@ -99,7 +102,7 @@ export default function CaseStudy() {
         ogImage={cs.ogImage}
         ogImageAlt={`${cs.name}, ${cs.tag} case study by Zeeshan Hameed`}
         jsonLd={[
-          caseStudyGraph({ path, name: cs.name, description: cs.metaDescription, image: cs.ogImage }),
+          caseStudyGraph({ path, name: cs.name, description: cs.metaDescription, image: cs.ogImage, dateModified: WORK_UPDATED, keywords: cs.stack }),
           breadcrumbGraph([
             { name: 'Home', path: '/' },
             { name: 'Work', path: '/work' },
@@ -122,6 +125,9 @@ export default function CaseStudy() {
             <dl className="m-0 grid gap-x-10 gap-y-5 [grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))]">
               <Fact label="Role">{cs.role}</Fact>
               {cs.timeline && <Fact label="Timeline">{cs.timeline}</Fact>}
+              <Fact label="Updated">
+                <time dateTime={WORK_UPDATED}>{formatDate(WORK_UPDATED)}</time>
+              </Fact>
               {cs.live && cs.live.length > 0 && (
                 <Fact label="Live">
                   <span className="flex flex-wrap gap-x-[18px]">
@@ -196,6 +202,24 @@ export default function CaseStudy() {
             )}
             {review && <Quote q={review} className="flex-[7_1_460px]" />}
           </div>
+        )}
+
+        {notes.length > 0 && (
+          <section aria-labelledby="notes-heading" className={`${wrap} pt-[72px]`}>
+            <h2 id="notes-heading" className="h-sec">
+              Notes on this work
+            </h2>
+            <ul className="m-0 mt-4 flex list-none flex-col gap-3 p-0">
+              {notes.map((n) => (
+                <li key={n.slug}>
+                  <Link to={`/blog/${n.slug}`} className="inline-flex min-h-[44px] items-center gap-2 text-[18px] font-semibold">
+                    {n.title}
+                    <ArrowRight />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         <nav aria-label="More work" className={`${wrap} flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pt-16`}>

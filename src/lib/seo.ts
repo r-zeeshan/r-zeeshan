@@ -1,5 +1,5 @@
 // Central SEO config. One source of truth for URLs, defaults, and shared JSON-LD.
-import { AUXON_URL, LINKS } from '@/lib/site';
+import { AUXON_PROFILES, AUXON_URL, LINKS } from '@/lib/site';
 
 export const SITE_URL = 'https://r-zeeshan.dev';
 export const SITE_NAME = 'Zeeshan Hameed';
@@ -26,12 +26,20 @@ export function personGraph() {
         '@id': `${SITE_URL}/#person`,
         name: 'Zeeshan Hameed',
         url: SITE_URL,
+        alternateName: 'r-zeeshan',
         jobTitle: 'AI Engineer',
         description: SITE_DESCRIPTION,
-        image: absUrl(DEFAULT_OG_IMAGE),
+        image: absUrl('/profile-photo.jpg'),
+        email: `mailto:${LINKS.email}`,
+        homeLocation: {
+          '@type': 'Place',
+          address: { '@type': 'PostalAddress', addressCountry: 'PK' },
+        },
         worksFor: { '@id': `${AUXON_URL}/#organization` },
         knowsAbout: [
           'Artificial Intelligence',
+          'Clinical AI',
+          'Healthcare AI',
           'Large Language Models',
           'AI Agents',
           'Retrieval-Augmented Generation',
@@ -47,9 +55,21 @@ export function personGraph() {
           'PostgreSQL',
           'Electron',
           'C#/.NET',
+          'Desktop Applications',
+          'Mobile App Development',
+          'AWS',
         ],
-        alumniOf: 'B.S. in Artificial Intelligence',
-        sameAs: [LINKS.github, LINKS.linkedin, LINKS.upwork, AUXON_URL],
+        alumniOf: {
+          '@type': 'CollegeOrUniversity',
+          name: 'National University of Modern Languages (NUML), Islamabad',
+        },
+        hasCredential: {
+          '@type': 'EducationalOccupationalCredential',
+          credentialCategory: 'degree',
+          name: 'B.S. in Artificial Intelligence',
+        },
+        // Profiles of this same person. Auxon AI is his company, linked by worksFor, not sameAs.
+        sameAs: [LINKS.linkedin, LINKS.github, LINKS.upwork],
       },
       {
         '@type': 'Organization',
@@ -57,7 +77,9 @@ export function personGraph() {
         name: 'Auxon AI',
         url: AUXON_URL,
         founder: { '@id': `${SITE_URL}/#person` },
-        description: 'Auxon AI is the studio founded by Zeeshan Hameed.',
+        description:
+          'Auxon AI is the AI product studio founded by Zeeshan Hameed. It builds AI products, AI agents and clinical AI.',
+        sameAs: AUXON_PROFILES,
       },
       {
         '@type': 'WebSite',
@@ -76,6 +98,9 @@ export function caseStudyGraph(opts: {
   name: string;
   description: string;
   image?: string;
+  /** ISO date the page was last checked and updated. */
+  dateModified?: string;
+  keywords?: string[];
 }) {
   return {
     '@context': 'https://schema.org',
@@ -86,6 +111,8 @@ export function caseStudyGraph(opts: {
     description: opts.description,
     url: absUrl(opts.path),
     image: absUrl(opts.image ?? DEFAULT_OG_IMAGE),
+    ...(opts.dateModified ? { dateModified: opts.dateModified } : {}),
+    ...(opts.keywords ? { keywords: opts.keywords.join(', ') } : {}),
     author: { '@type': 'Person', '@id': `${SITE_URL}/#person`, name: 'Zeeshan Hameed' },
     creator: { '@type': 'Person', '@id': `${SITE_URL}/#person`, name: 'Zeeshan Hameed' },
   };

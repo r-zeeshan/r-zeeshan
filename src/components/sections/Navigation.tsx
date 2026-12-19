@@ -2,13 +2,16 @@ import { NavLink, Link, useLocation } from 'react-router-dom';
 import { LogoMark } from '@/components/blueprint';
 import { cn } from '@/lib/utils';
 import { BOOKING_LABEL, BOOKING_LINK } from '@/lib/site';
+import { posts } from '@/lib/blog';
 
+// Notes shows only once blog.ts has a post.
 const navItems = [
   { label: 'Work', to: '/work' },
+  ...(posts.length > 0 ? [{ label: 'Notes', to: '/blog' }] : []),
   { label: 'About', to: '/about' },
 ];
 
-// The mark, two links and the booking button. The name beside the mark shows on inner pages only:
+// The mark, the links and the booking button. The name beside the mark shows on inner pages only:
 // on the home page the hero already sets the name large. Below 640px it is the mark alone.
 export default function Navigation() {
   const { pathname } = useLocation();

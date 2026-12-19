@@ -17,6 +17,13 @@ export const TIME_ZONE = 'Asia/Karachi';
 
 // Studio site. Linked from the footer, and the closing card links to its /launch page.
 export const AUXON_URL = 'https://auxonai.com';
+// Auxon AI's profiles on other sites, for the Organization JSON-LD (same list as auxonai.com).
+export const AUXON_PROFILES = [
+  'https://www.upwork.com/agencies/auxonai/',
+  'https://clutch.co/profile/auxon-ai',
+  'https://www.designrush.com/agency/profile/auxon-ai',
+  'https://www.goodfirms.co/company/auxon-ai',
+];
 
 
 // Resume lives in /public.

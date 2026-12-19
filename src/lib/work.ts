@@ -96,6 +96,9 @@ export interface CaseStudy {
   now?: string[];
 }
 
+/** Every case study was checked against the client code and rewritten on this date. Bump it when a study changes. */
+export const WORK_UPDATED = '2026-12-17';
+
 export const caseStudies: CaseStudy[] = [
   {
     slug: 'dr-aigent',

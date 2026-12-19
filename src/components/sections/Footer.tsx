@@ -1,3 +1,4 @@
+import { posts } from '@/lib/blog';
 import { Link } from 'react-router-dom';
 import { AUXON_URL, LINKS, RESUME_HREF, RESUME_LABEL } from '@/lib/site';
 
@@ -12,6 +13,7 @@ export default function Footer() {
         <span>&copy; {year} Zeeshan Hameed</span>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-4">
           <Link to="/work" className={linkClass}>Work</Link>
+          {posts.length > 0 && <Link to="/blog" className={linkClass}>Notes</Link>}
           <Link to="/about" className={linkClass}>About</Link>
           <a href={RESUME_HREF} {...ext} className={linkClass}>{RESUME_LABEL}</a>
           <a href={LINKS.github} {...ext} className={linkClass}>GitHub</a>
