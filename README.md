@@ -16,36 +16,43 @@ I build clinical AI and AI agents, and run them in production on web, desktop, m
 
 ## What I do
 
-- **Add AI to a product that already exists.** LLM features, chat, document AI and agents.
-- **Build a SaaS or MVP end to end.** Auth, payments and deployment done properly.
-- **Take over an app that keeps breaking** and make it stable.
+Most of my work is taking AI that works in a demo and getting it to run inside real software, the kind
+doctors or a whole team use every day.
 
-A prototype shows that an idea can work. A product has to keep working with paying customers, messy
-data and providers that go down. That second part is most of what I do.
+- **Clinical AI.** Notes, reports, patient apps and EMR integration.
+- **AI agents** that work inside the tools a team already uses.
+- **Web, desktop and mobile apps** with AI built in, taken to production on AWS, Google Cloud or Azure.
 
 ## Selected work
 
 | Product | What it is |
 |---|---|
-| **Jema AIgent** | Clinical AI platform for Korean medicine, used by doctors in Korea. |
-| **CuePilates** | AI Pilates class-planning SaaS, idea to launch in under a month. [Live](https://www.cuepilates.fit) |
-| **TrueCert** | Certification platform that replaced spreadsheets and site visits for a recycling company. |
+| **Dr. AIgent** | Clinical AI for doctors in Korea. It records the consultation and writes a structured SOAP note, with a backup model behind every AI step. |
+| **Jema AIgent** | Clinical AI platform for Korean medicine doctors: AI reports from visit recordings and patient records. |
+| **EMR desktop agent** | Clinic EMRs had no API, so I built a Windows agent (Electron and C#/.NET, Windows UI Automation) that writes the note into the chart. It checks the right patient is open first and adds to the chart instead of overwriting it. |
+| **Slack agents** | Two AI agents a product team used from Slack: a product-owner agent and a developer agent. Each task ran in a locked container with no production credentials, and a person approved every code change before it went live. |
 | **DietTalk** | Built the DietTalk app and doctor web portal for a doctor-supervised diet and weight program. Published on the App Store and Google Play. |
-| **Invoice AI** | Document AI that reads invoice PDFs into structured data, with duplicate detection and a dashboard. |
-| **Dr. AIgent** | Multi-model engine that turns recorded consultations into structured SOAP reports. |
-| **Production rescue** | Two existing apps for one client: a FastAPI and React pipeline made stable, and a Next.js app hardened after its production database was wiped. |
+
+I was lead engineer on Dr. AIgent, Jema AIgent, the EMR agent and DietTalk for Medisoom, 2025 to 2026.
+
+Also shipped: [CuePilates](https://www.cuepilates.fit), an AI SaaS from idea to paying subscribers in under a month;
+a production rescue of two apps for one client; TrueCert, a certification platform for a recycling company;
+and Invoice AI, which reads invoice PDFs into structured data.
 
 Most of this work lives in private client repositories. Case studies: [r-zeeshan.dev/work](https://r-zeeshan.dev/work).
+
+Writing: [Writing AI notes into an EMR with no API](https://r-zeeshan.dev/blog/writing-ai-notes-into-an-emr-with-no-api)
 
 ## How I build
 
 ```text
-AI            OpenAI, Claude, Gemini, LangChain, multi-model fallback, RAG, document AI
+AI            OpenAI, Claude, Gemini, LangChain, multi-model fallback, RAG, document AI, AI agents
 Backend       Python, FastAPI, PostgreSQL, Supabase, Firebase
-Web           React, Next.js
+Web           React, Next.js, TypeScript
+Desktop       Electron, C#/.NET, Windows UI Automation
 Mobile        Flutter
 Payments      Stripe
-Infra         AWS, Docker, Vercel
+Cloud         AWS (ECS, Amplify), GitHub Actions, Docker, Google Cloud, Azure, RunPod, Vercel
 ```
 
 ## Credentials
@@ -56,8 +63,7 @@ Infra         AWS, Docker, Vercel
 
 ## This site
 
-Vite, React 18, `vite-react-ssg` (every route is prerendered), Tailwind, Framer Motion,
-deployed on Vercel.
+Vite, React 18, `vite-react-ssg` (every route is prerendered), Tailwind, deployed on Vercel.
 
 ```bash
 npm install
