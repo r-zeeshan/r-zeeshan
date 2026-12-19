@@ -5,7 +5,7 @@ import GetInTouch from '@/components/sections/GetInTouch';
 import NotFound from '@/pages/NotFound';
 import { getPost, type BlogBlock } from '@/lib/blog';
 import { formatDate } from '@/lib/utils';
-import { absUrl, breadcrumbGraph, DEFAULT_OG_ALT, DEFAULT_OG_IMAGE, SITE_URL } from '@/lib/seo';
+import { absUrl, breadcrumbGraph, SITE_URL } from '@/lib/seo';
 
 function Block({ block }: { block: BlogBlock }) {
   if (typeof block === 'string') return <p className="prose-body">{block}</p>;
@@ -25,6 +25,7 @@ export default function BlogPost() {
   if (!post) return <NotFound />;
 
   const path = `/blog/${post.slug}`;
+  const ogImage = `/og/blog-${post.slug}.png`;
   const articleGraph = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -34,7 +35,7 @@ export default function BlogPost() {
     datePublished: post.date,
     dateModified: post.updated ?? post.date,
     url: absUrl(path),
-    image: absUrl(DEFAULT_OG_IMAGE),
+    image: absUrl(ogImage),
     inLanguage: 'en',
     ...(post.keywords ? { keywords: post.keywords.join(', ') } : {}),
     author: { '@type': 'Person', '@id': `${SITE_URL}/#person`, name: 'Zeeshan Hameed', url: SITE_URL },
@@ -56,7 +57,8 @@ export default function BlogPost() {
         description={post.description}
         path={path}
         ogType="article"
-        ogImageAlt={DEFAULT_OG_ALT}
+        ogImage={ogImage}
+        ogImageAlt={`${post.title}, a note by Zeeshan Hameed`}
         jsonLd={[articleGraph, crumbs]}
       />
 
