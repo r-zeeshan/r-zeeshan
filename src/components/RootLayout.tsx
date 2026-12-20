@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import Navigation from '@/components/sections/Navigation';
 import Footer from '@/components/sections/Footer';
 
@@ -25,6 +26,7 @@ export default function RootLayout() {
         <Outlet />
       </main>
       <Footer />
+      <Analytics />
     </div>
   );
 }
