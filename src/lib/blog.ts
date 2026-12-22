@@ -1,8 +1,18 @@
 // Blog content model. Posts are Zeeshan's own expertise-driven writing and are
 // added here by hand. Never auto-generate posts.
 
-/** A body block: a paragraph (plain string), a section heading or a bullet list. */
-export type BlogBlock = string | { h2: string } | { ul: string[] };
+import type { WorkDiagram } from './work';
+
+/** A small table inside a note. Rows in `flagged` (0-based) are tinted. */
+export interface BlogTable {
+  caption: string;
+  head: string[];
+  rows: string[][];
+  flagged?: number[];
+}
+
+/** A body block: a paragraph (plain string), a section heading, a bullet list, a diagram or a table. */
+export type BlogBlock = string | { h2: string } | { ul: string[] } | { diagram: WorkDiagram } | { table: BlogTable };
 
 export interface BlogPost {
   slug: string;
@@ -18,6 +28,10 @@ export interface BlogPost {
   related?: string[];
   /** Search terms the post answers, for the BlogPosting JSON-LD. */
   keywords?: string[];
+  /** Full-width diagram under the title. Only when the whole note is about one flow. */
+  diagram?: WorkDiagram;
+  /** The "work behind this note" card. */
+  facts?: { client: string; role: string; stack: string };
   body: BlogBlock[];
 }
 
@@ -38,12 +52,28 @@ export const posts: BlogPost[] = [
       'Prisma',
       'app takeover without a rewrite',
     ],
+    facts: {
+      client: 'A company in appraisal tech',
+      role: 'Took over the app and fixed it',
+      stack: 'Next.js, Prisma, PostgreSQL',
+    },
     body: [
       'An AI-built app doesn\'t always need a rewrite. The one I took over in 2026 needed a guard on its database, fixes for two screens showing old data, and tests for an export nobody had tested.',
       'It was a conference portal for a client in appraisal tech, built with Claude Code on Next.js, Prisma and PostgreSQL. Speakers, sponsors, a drag-and-drop schedule, Excel exports. It already had more than 150 test files, and the team still had a list of bugs.',
       { h2: 'The database had no guard' },
       'The command for changing the database ran against whatever database your settings pointed to. Point it at production by mistake and nothing stopped you.',
       'I put a check in front of it in my first commit. If the settings point at a hosted database, the commands that could wipe it refuse to run.',
+      {
+        diagram: {
+          caption: 'What happens now when someone runs a database command',
+          nodes: [
+            { label: 'Someone runs the command' },
+            { label: 'Hosted or local?', alert: true },
+            { label: 'Local: it runs' },
+          ],
+          stop: { when: 'Hosted:', then: 'a command that could wipe the database refuses to run.' },
+        },
+      },
       'It only covers the project\'s own commands, so someone typing the raw one can still get around it. Keeping production passwords off developer laptops is safer. But this was one small file, and it covered what people ran every day.',
       { h2: 'Two bugs that looked like lost data' },
       'Admins changed the schedule and the public page still showed the old one. Speakers signed their forms and the admin screen still said unsigned. Both looked like the app wasn\'t saving.',
@@ -51,6 +81,20 @@ export const posts: BlogPost[] = [
       { h2: 'The export that skipped lunch' },
       'The schedule export was missing every break and lunch. There was no error. The file opened and all the speakers were there.',
       'It wrote one row per speaker, and lunch has no speaker. None of those 150 test files covered this export.',
+      {
+        table: {
+          caption: 'An example day, before the fix',
+          head: ['Schedule', 'Speaker', 'In the Excel file'],
+          rows: [
+            ['Opening talk', 'Speaker A', 'Yes'],
+            ['Coffee break', 'None', 'Missing'],
+            ['Second talk', 'Speaker B', 'Yes'],
+            ['Lunch', 'None', 'Missing'],
+            ['Third talk', 'Speaker C', 'Yes'],
+          ],
+          flagged: [1, 3],
+        },
+      },
       'I could have squeezed the breaks into the speaker sheet, but the team used that sheet as their speaker list. So the breaks got their own sheet, and I wrote 11 tests for the export.',
       { h2: 'Before you pay for a rewrite' },
       'Ask whoever is looking at your app:',
@@ -83,6 +127,22 @@ export const posts: BlogPost[] = [
       'Electron',
       'C#/.NET',
     ],
+    diagram: {
+      caption: 'What happens before a note reaches the chart',
+      nodes: [
+        { label: 'Doctor approves the note' },
+        { label: 'Read who is open in the EMR' },
+        { label: 'Same patient?', alert: true },
+        { label: 'Add it below the doctor\'s text' },
+        { label: 'Read it back' },
+      ],
+      stop: { when: 'Not the same, or not clear:', then: 'the agent writes nothing and tells the doctor.' },
+    },
+    facts: {
+      client: 'Medisoom, Korea',
+      role: 'Lead engineer',
+      stack: 'Electron, C#/.NET, Windows UI Automation',
+    },
     body: [
       'Dr. AIgent and Jema AIgent are two clinical AI products I built for Medisoom in Korea as lead engineer: Dr. AIgent for medical doctors and Jema AIgent for Korean medicine clinics. The doctor records the visit, the transcript turns into a SOAP note, and the note goes into the clinic\'s EMR.',
       'The short version of how that last step works: a Windows desktop agent reads which patient is open in the EMR through Windows UI Automation, checks it again right before writing, appends the note instead of replacing what is there, and reads the field back to confirm the text landed. When the screen is unclear, it refuses.',

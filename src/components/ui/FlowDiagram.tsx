@@ -47,7 +47,7 @@ export default function FlowDiagram({ diagram, id }: { diagram: WorkDiagram; id:
                   n.ai
                     ? 'border-[1.5px] border-accent-text bg-accent-soft'
                     : n.alert
-                      ? 'border-2 border-accent-text bg-surface'
+                      ? cn('border-2 border-accent-text', diagram.stop ? 'bg-accent-soft' : 'bg-surface')
                       : 'border-[1.5px] border-rule-dash bg-paper',
                 )}
               >
@@ -71,6 +71,11 @@ export default function FlowDiagram({ diagram, id }: { diagram: WorkDiagram; id:
           </li>
         ))}
       </ol>
+      {diagram.stop && (
+        <p className="m-0 mt-7 border-t border-line pt-5 text-[17px] leading-[1.5] text-ink-2">
+          <b className="font-semibold text-accent-text">{diagram.stop.when}</b> {diagram.stop.then}
+        </p>
+      )}
       {diagram.asides && diagram.asides.length > 0 && (
         <ul className="m-0 mt-7 flex list-none flex-wrap gap-2 border-t border-line p-0 pt-5">
           {diagram.asides.map((a) => (

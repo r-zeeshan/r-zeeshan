@@ -36,6 +36,8 @@ export interface WorkDiagram {
   nodes: DiagramNode[];
   /** Extra capabilities, shown as handwritten "+ ..." lines under the large diagram. */
   asides?: string[];
+  /** What happens when the flow stops, shown as one line under the boxes. */
+  stop?: { when: string; then: string };
 }
 
 /** A product screenshot on a case study. Without `src` it renders a marked placeholder. */
