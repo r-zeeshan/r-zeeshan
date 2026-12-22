@@ -28,6 +28,7 @@ export const posts: BlogPost[] = [
     description:
       'How a Windows desktop agent writes AI-generated SOAP notes into clinic EMRs that have no API: read the open patient with UI Automation, check it again right before writing, append instead of overwrite, and read the field back.',
     date: '2026-12-19',
+    updated: '2026-12-22',
     readingMinutes: 5,
     related: ['dr-aigent', 'jema'],
     keywords: [
@@ -43,7 +44,7 @@ export const posts: BlogPost[] = [
     body: [
       'Dr. AIgent and Jema AIgent are two clinical AI products I built for Medisoom in Korea as lead engineer: Dr. AIgent for medical doctors and Jema AIgent for Korean medicine clinics. The doctor records the visit, the transcript turns into a SOAP note, and the note goes into the clinic\'s EMR.',
       'The short version of how that last step works: a Windows desktop agent reads which patient is open in the EMR through Windows UI Automation, checks it again right before writing, appends the note instead of replacing what is there, and reads the field back to confirm the text landed. When the screen is unclear, it refuses.',
-      'Writing into the EMR was the hard part. The EMRs our clinics use have no API, no import, and no database we were allowed to touch. They are Windows desktop programs, some built on old Windows controls. So we built a desktop agent that writes into them the way a person would, and made sure it never writes into the wrong patient\'s chart. This is how it works and what broke along the way.',
+      'Writing into the EMR was the hard part. The EMRs our clinics use have no API, no import, and no database we were allowed to touch. They are Windows desktop programs, some built on old Windows controls. So we built a desktop agent that writes into them the way a person would, and made sure it never writes into the wrong patient\'s chart. This is how it works and the decisions behind it.',
       { h2: 'The shape of it' },
       'The doctor\'s app is a web app. On clinic PCs it runs inside a small Electron shell. The EMR work happens in a separate C#/.NET agent. It is its own process, supervised and restarted if it crashes, so a bad EMR window can never take down the doctor\'s app.',
       'The web page can only call a short allow-listed set of functions. Everything that touches the EMR goes through the main process, which checks every call before it reaches the agent.',
@@ -64,7 +65,7 @@ export const posts: BlogPost[] = [
       'Reading the patient once is not enough. The doctor approves the note, then maybe takes a call, opens another patient, comes back. Between the approval and the write, the screen can change.',
       'So the write path re-reads the patient banner immediately before writing and refuses unless the name and resident number the doctor approved are still on screen.',
       { h2: 'Step 4: append, never replace, and read it back' },
-      'The agent only writes into a field it knows. An earlier version tried to find the note box by guessing and once wrote into the wrong one. After that, no known target meant no write.',
+      'The agent only writes into a field it knows. It never guesses which box is the note box. No known target means no write.',
       'When it writes, it appends the new note below whatever the doctor already has in that field. It never overwrites. Then it reads the field back. If the text didn\'t land (some controls silently ignore input), the app tells the doctor the write is unverified instead of pretending it worked.',
       'Some EMRs have one note box. Others have separate S, O, A and P boxes. The agent fills them in one batch.',
       { h2: 'The awkward ones' },
@@ -75,9 +76,9 @@ export const posts: BlogPost[] = [
           'Updates in the middle of a visit. The desktop app updates itself, but never during a recording or an EMR write.',
         ],
       },
-      { h2: 'The bug I remember most' },
-      'It wasn\'t in the EMR agent. Doctors kept several consultations open in browser tabs. Under certain conditions the tab ids got cleared, and the newest patient\'s data overwrote the others.',
-      'Nothing crashed. The data was simply wrong. I traced it, fixed how the ids were held, and since then I test whole user journeys, like "open three patients, switch between them, save each one", not just individual functions. It\'s the same reason the EMR write has a guard right before it: the dangerous bugs in clinical software are the quiet ones, where the right note lands on the wrong person.',
+      { h2: 'How I test it' },
+      'Checking each function on its own isn\'t enough for software like this. Doctors keep several consultations open and move between them all day, so I test the whole journey: open three patients, switch between them, save each one, and confirm every note is with the right person.',
+      'The failures to look for in clinical software are the quiet ones, where nothing crashes and the data is still wrong. The patient check right before the write is there for the same reason.',
       { h2: 'What I\'d tell someone building this' },
       {
         ul: [
