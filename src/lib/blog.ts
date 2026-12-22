@@ -23,6 +23,48 @@ export interface BlogPost {
 
 export const posts: BlogPost[] = [
   {
+    slug: 'fixing-a-vibe-coded-nextjs-app-without-rewriting-it',
+    title: 'Fixing a vibe-coded Next.js app without rewriting it',
+    description:
+      'An AI-built app does not always need a rewrite. What I fixed in one built with Claude Code, Next.js and Prisma: a guard on the production database, screens showing old data, and an export that skipped rows.',
+    date: '2026-12-22',
+    readingMinutes: 2,
+    related: ['production-rescue'],
+    keywords: [
+      'fix vibe-coded app',
+      'AI-built app',
+      'Claude Code',
+      'Next.js',
+      'Prisma',
+      'app takeover without a rewrite',
+    ],
+    body: [
+      'An AI-built app doesn\'t always need a rewrite. The one I took over in 2026 needed a guard on its database, fixes for two screens showing old data, and tests for an export nobody had tested.',
+      'It was a conference portal for a client in appraisal tech, built with Claude Code on Next.js, Prisma and PostgreSQL. Speakers, sponsors, a drag-and-drop schedule, Excel exports. It already had more than 150 test files, and the team still had a list of bugs.',
+      { h2: 'The database had no guard' },
+      'The command for changing the database ran against whatever database your settings pointed to. Point it at production by mistake and nothing stopped you.',
+      'I put a check in front of it in my first commit. If the settings point at a hosted database, the commands that could wipe it refuse to run.',
+      'It only covers the project\'s own commands, so someone typing the raw one can still get around it. Keeping production passwords off developer laptops is safer. But this was one small file, and it covered what people ran every day.',
+      { h2: 'Two bugs that looked like lost data' },
+      'Admins changed the schedule and the public page still showed the old one. Speakers signed their forms and the admin screen still said unsigned. Both looked like the app wasn\'t saving.',
+      'It was saving fine. The public page was cached for five minutes, and the forms screen didn\'t refresh on its own. Now a schedule change updates the public page right away, and the forms screen checks for new data every 15 seconds.',
+      { h2: 'The export that skipped lunch' },
+      'The schedule export was missing every break and lunch. There was no error. The file opened and all the speakers were there.',
+      'It wrote one row per speaker, and lunch has no speaker. None of those 150 test files covered this export.',
+      'I could have squeezed the breaks into the speaker sheet, but the team used that sheet as their speaker list. So the breaks got their own sheet, and I wrote 11 tests for the export.',
+      { h2: 'Before you pay for a rewrite' },
+      'Ask whoever is looking at your app:',
+      {
+        ul: [
+          'What can wipe the production database today?',
+          'Which screens does the team not trust, and why?',
+          'Which exports, emails and payments have no tests?',
+        ],
+      },
+      'I take on apps like this. If yours keeps breaking, tell me what it\'s doing.',
+    ],
+  },
+  {
     slug: 'writing-ai-notes-into-an-emr-with-no-api',
     title: 'Writing AI notes into an EMR that has no API',
     description:

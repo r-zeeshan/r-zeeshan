@@ -15,6 +15,7 @@ He holds a B.S. in Artificial Intelligence, is Top Rated Plus on Upwork with a 1
 - Invoice AI: a document AI system built for Green Earth that reads invoice PDFs with a vision model into structured data without per-vendor templates, with duplicate detection on save and a vendor dashboard. https://r-zeeshan.dev/work/invoice-ai
 
 ## Notes
+- Fixing a vibe-coded Next.js app without rewriting it (December 22, 2026): what was fixed in an app built with Claude Code, Next.js and Prisma: a guard on the production database, two screens showing old data, and a schedule export that skipped rows. https://r-zeeshan.dev/blog/fixing-a-vibe-coded-nextjs-app-without-rewriting-it
 - Writing AI notes into an EMR that has no API (December 19, 2026): how the Windows desktop agent behind Dr. AIgent and Jema AIgent reads the open patient through UI Automation, re-checks it right before writing, appends instead of overwriting and reads the field back. https://r-zeeshan.dev/blog/writing-ai-notes-into-an-emr-with-no-api
 
 ## About
