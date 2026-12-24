@@ -1,5 +1,6 @@
 // Renders every picture of the house, with the site's own engine and baked light:
 //   public/house/<room>-before.webp, <room>-after.webp   one room edge to edge, night and day
+//   public/house/<room>-small.webp                       the same by day, for the list on phones
 //   public/house/attic-still.webp, still-night.webp, still-day.webp
 //   public/og-image.png, public/og/*.png   share images
 //   public/favicon*, icons                 the house with the Z
@@ -58,7 +59,12 @@ if (want('stills') || want('og')) {
     };
     const room = await open(660, 435, 2);
     for (const { slug } of caseStudies)
-      for (const done of [0, 1]) await save(await room({ room: slug, exact: true, done, tilt: 0.02 }, done), `${slug}-${done ? 'after' : 'before'}`);
+      for (const done of [0, 1]) {
+        const buf = await room({ room: slug, exact: true, done, tilt: 0.02 }, done);
+        await save(buf, `${slug}-${done ? 'after' : 'before'}`);
+        // the row in the phone list
+        if (done) await save(await sharp(buf).resize(216, 142).toBuffer(), `${slug}-small`, 78);
+      }
     await save(await room({ room: 'empty', exact: true, done: 0, tilt: 0.02 }, 0), 'empty-before');
     await save(await room({ room: 'empty', exact: true, done: 1, tilt: 0.02 }, 1), 'empty-after');
     const attic = await open(900, 560, 1.6);

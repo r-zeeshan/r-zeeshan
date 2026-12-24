@@ -453,11 +453,6 @@ body:has(.site-head[data-night]) main {
     background-color 0.7s,
     border-color 0.7s;
 }
-@media (max-width: 980px) {
-  .tour.on-day .stage {
-    background-color: var(--day);
-  }
-}
 .tour.on-day .panel {
   background: var(--day);
   border-color: #f5835f;
@@ -495,35 +490,45 @@ body:has(.site-head[data-night]) main {
   opacity: 1;
 }
 
+/* wide screens show the live attic, phones a picture of it */
+.attic-pic {
+  display: none;
+}
+.stage-view {
+  position: absolute;
+  inset: 0;
+}
+
 @media (max-width: 980px) {
-  /* The house holds the top of the screen and the words pass beneath it. */
+  /* The house opens the page and scrolls away with it. A room opens on a screen of its own, below. */
+  .tour {
+    --house: min(58svh, 108vw);
+  }
   .stage {
-    height: 50svh;
-    z-index: 3;
-    /* iPhone Safari carries this colour up behind the clock, over the words that pass there */
-    background-color: var(--night);
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--house);
     border-bottom: 5px solid var(--cut);
   }
   .steps {
     margin-top: 0;
+    padding-top: var(--house);
   }
+  /* wider than the screen: the rooms count, the trees may be cut */
   .view[data-of='all'] {
-    inset: 60px 10px 0;
+    inset: 52px -70px -26px;
   }
-  .view[data-of='room'],
   .view[data-of='pick'] {
-    inset: 62px 12px 14px;
+    inset: 0;
   }
-  .step {
+  .step,
+  .step[data-kind='hero'] {
     min-height: 0;
     align-items: flex-start;
+    scroll-margin-top: 0;
   }
   .panel {
     display: none;
-  }
-  .step[data-kind='hero'] {
-    min-height: 0;
-    padding-bottom: 56px;
   }
   .step[data-kind='hero'] .t1 {
     font-size: min(8.2vw, 56px);
@@ -533,11 +538,135 @@ body:has(.site-head[data-night]) main {
     width: 100%;
     padding-block: 28px 48px;
   }
+  /* the list starts right at the top of the screen, so all eight fit */
+  .step[data-kind='rooms'] {
+    scroll-margin-top: calc(var(--bar) * -1);
+  }
   .hot span {
     display: none;
   }
-  .step {
-    scroll-margin-top: calc(50svh - var(--bar));
+  .attic-pic {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 28px;
+    border-radius: 9px;
+  }
+
+  /* One room, full screen */
+  html.held {
+    overflow: hidden;
+  }
+  .stage[data-sheet] {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    height: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    outline: 0;
+    background: var(--white);
+    color: var(--ink);
+    animation: sheet-in 0.35s var(--out);
+  }
+  .stage[data-sheet] .stage-view {
+    position: relative;
+    inset: auto;
+    aspect-ratio: 4.42 / 2.91;
+    width: 100%;
+    max-height: 56svh;
+    overflow: hidden;
+    background: var(--night);
+    border-bottom: 5px solid var(--cut);
+  }
+  .stage[data-sheet] .house-still {
+    object-fit: cover;
+    mask-image: none;
+  }
+  .sheet-bar {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px var(--gut);
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+  .sheet-bar button {
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sheet-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px 0 3px;
+    white-space: nowrap;
+  }
+  .sheet-back i {
+    width: 11px;
+    height: 11px;
+    border: solid currentColor;
+    border-width: 0 0 3px 3px;
+    transform: rotate(45deg);
+  }
+  .sheet-when {
+    display: flex;
+    border-radius: 9px;
+    box-shadow: inset 0 0 0 2px var(--on-night-2);
+  }
+  .sheet-bar .sheet-when button {
+    padding: 0 15px;
+    border-radius: 9px;
+  }
+  .sheet-bar .sheet-when [aria-pressed='true'] {
+    background: var(--on-night);
+    color: var(--ink);
+  }
+  .sheet {
+    max-width: 720px;
+    margin-inline: auto;
+    padding: 22px var(--gut) 0;
+  }
+  .tour .sheet .soft {
+    color: var(--ink-2);
+  }
+  .sheet .tale-in {
+    margin: 18px 0 8px;
+  }
+  .sheet-foot {
+    position: sticky;
+    bottom: 0;
+    margin: 6px calc(var(--gut) * -1) 0;
+    padding: 12px var(--gut) max(14px, env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, var(--white) 14px);
+  }
+  .sheet-foot .btn {
+    width: 100%;
+  }
+}
+@media (max-width: 980px) and (max-height: 480px) {
+  /* a phone on its side */
+  .view[data-of='all'] {
+    inset: 48px 0 0;
+  }
+  .sheet-foot {
+    position: static;
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
   }
 }
 
@@ -589,6 +718,47 @@ body:has(.site-head[data-night]) main {
   text-decoration-thickness: 3px;
   text-underline-offset: 6px;
 }
+/* on phones each one is a row with a picture of its room, and opens that room */
+.picks summary img {
+  display: none;
+}
+@media (max-width: 980px) and (scripting: enabled) {
+  .picks {
+    margin-top: 18px;
+    border-top: 2px solid rgb(213 217 234 / 0.28);
+  }
+  .picks details {
+    border-bottom: 2px solid rgb(213 217 234 / 0.28);
+  }
+  .picks summary {
+    min-height: 62px;
+    padding: 5px 0;
+  }
+  .picks summary::before {
+    content: none;
+  }
+  .picks summary img {
+    display: block;
+    flex: none;
+    width: 76px;
+    height: 50px;
+    border-radius: 5px;
+    object-fit: cover;
+  }
+  .picks summary::after {
+    content: '';
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin: 0 5px 0 auto;
+    border: solid currentColor;
+    border-width: 3px 3px 0 0;
+    transform: rotate(45deg);
+  }
+  .picks [open] > summary {
+    text-decoration: none;
+  }
+}
 @media (hover: hover) and (pointer: fine) {
   .picks summary:hover::before {
     background: var(--lamp);
@@ -636,15 +806,6 @@ body:has(.site-head[data-night]) main {
 .tale .switch[aria-checked='true'] i::after {
   transform: translateX(26px);
   background: var(--white);
-}
-/* on phones the button has its own line */
-@media (max-width: 639px) {
-  .tale-foot .btn {
-    margin: 8px calc(100% - 230px) 4px 0;
-  }
-  .tale .switch {
-    margin-left: 0;
-  }
 }
 /* small laptops: the three still fit on one line */
 @media (min-width: 981px) and (max-width: 1240px) {
@@ -702,7 +863,7 @@ body:has(.site-head[data-night]) main {
   }
 }
 @media (max-width: 980px) and (scripting: enabled) {
-  .picks[data-fresh] .tale {
+  .picks .tale {
     display: none;
   }
 }
