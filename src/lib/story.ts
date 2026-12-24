@@ -77,7 +77,7 @@ export const ROOMS: Room[] = [
       'Green Earth takes businesses through zero waste certification. Staff sat with each client, filled in more than 250 questions, and checked every document themselves.',
     result: 'Clients fill it in themselves, and AI checks every answer.',
     after:
-      'AI reads each answer and each document and says what is missing, before anyone at Green Earth has to look. It replaced the spreadsheets and the site visits.',
+      'AI reads each written answer and each uploaded PDF and says what is missing, before anyone at Green Earth has to look. It replaced the spreadsheets and the site visits.',
   },
   {
     slug: 'invoice-ai',

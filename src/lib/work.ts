@@ -527,11 +527,11 @@ export const caseStudies: CaseStudy[] = [
       'How I stabilized two existing apps for one client: startup, lost session state, repeated pipeline phases and silent errors in a FastAPI and React pipeline, and a production-database guard, data cleanup and reliability fixes in a Next.js app after its database was deleted and restored.',
     problem: [
       'One client in appraisal tech had two existing apps, and neither was stable. I was brought in to make them dependable rather than to build something new.',
-      'The second app was a conference speaker portal. Admin logins kept resetting and the team had a running list of bugs. A few weeks into my work on it, the production database was deleted by accident, and nothing stood between a stray command and the production database.',
+      'The second app was a conference speaker portal. Admin logins kept resetting and the team had a running list of bugs. Then its production database was deleted by accident. Nothing had stood between a stray command and the live data.',
     ],
     built: [
       'The first app was a FastAPI and React (Vite, TypeScript) appraisal pipeline the client had built. When its server restarted it lost its place, and its errors went unseen. I was hired to make it stable.',
-      'The second was a Next.js, TypeScript, Prisma and PostgreSQL app on Vercel, built by the founder. I fixed the admin logins and worked through the team\'s bug list. When its production database was deleted by accident, I traced what had happened and stayed on it with the database host\'s support until it was restored, then brought the portal back online. After that came a guard in front of the production database, cleanup of the restored data, and fixes for reliability bugs.',
+      'The second was a Next.js, TypeScript, Prisma and PostgreSQL app on Vercel, built by the founder. I fixed the admin logins and worked through the team\'s bug list. After its production database was deleted by accident, I traced what had happened and stayed on it with the database host\'s support until it was restored, then brought the portal back online. After that came a guard in front of the production database, cleanup of the restored data, and fixes for reliability bugs.',
     ],
     hardParts: [
       {
@@ -609,7 +609,7 @@ export const caseStudies: CaseStudy[] = [
       'It was slow, easy to get wrong, and it did not scale past the number of visits the team could make. They needed the client to do most of the work alone, with something checking the answers before a person had to.',
     ],
     built: [
-      'TrueCert is a certification portal. A client starts with a short discovery phase, then works through the minimum program requirements and 16 credit categories, 250+ questions in all. Each answer and each uploaded document is checked by AI, credits are calculated as they go, and a dashboard shows progress toward a certification level.',
+      'TrueCert is a certification portal. A client starts with a short discovery phase, then works through the minimum program requirements and 16 credit categories, 250+ questions in all. Each written answer and each uploaded PDF is checked by AI, credits are calculated as they go, and a dashboard shows progress toward a certification level.',
       'Green Earth staff have an admin side: they create projects, follow each client\'s progress and open a report per project.',
     ],
     madeOf:
