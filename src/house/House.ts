@@ -5,8 +5,9 @@ import {
   BoxGeometry, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, SRGBColorSpace, Texture, TextureLoader, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { pack, type Glow, type Patch, type Room } from './kit.ts';
-import { buildRoom, centreOf, D, H, MAP, RANGE, ROOM_IDS, SLAB, SPOT, standing, TOP, W, WALL, type RoomId } from './world.ts';
+import { buildRoom, centreOf, D, H, MAP, RANGE, ROOM_IDS, SLAB, SPOT, standing, SUN, TOP, W, WALL, type RoomId } from './world.ts';
 import { paint } from './screens.ts';
+import { SURFACE } from './surface.ts';
 
 export interface Shot {
   /** What to look at: a room, or the whole house. */
@@ -34,6 +35,12 @@ attribute vec3 tint; attribute vec4 glow;
 varying vec2 vUv; varying vec3 vTint; varying vec4 vGlow; varying vec3 vN;
 void main(){ vUv = uv; vTint = tint; vGlow = glow; vN = normalize(mat3(modelMatrix) * normal);
   gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.); }`;
+
+const RICH_VERT = /* glsl */ `
+attribute vec3 tint; attribute vec4 glow; attribute vec3 surf;
+varying vec2 vUv; varying vec3 vTint; varying vec4 vGlow; varying vec3 vN; varying vec3 vSurf; varying vec3 vPos;
+void main(){ vUv = uv; vTint = tint; vGlow = glow; vSurf = surf; vN = normalize(mat3(modelMatrix) * normal);
+  vec4 w = modelMatrix * vec4(position, 1.); vPos = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 
 const TONE = /* glsl */ `
 vec3 tone(vec3 c){ c = 1. - exp(-c * uExpo); c = c * c * (.32 * (3. - 2. * c)) + c * .68;
@@ -66,6 +73,40 @@ void main(){
   vec3 L = q.x * (n.x > 0. ? uProbe[0] : uProbe[1]) + q.y * (n.y > 0. ? uProbe[2] : uProbe[3]) + q.z * (n.z > 0. ? uProbe[4] : uProbe[5]);
   vec3 light = vec3(1.3,.93,.56) * L.r * uLamp + vec3(1.06,1.,.93) * L.g * uDay + vec3(.72,.9,1.18) * L.b * uScr + uNight * L.g;
   gl_FragColor = vec4(tone(vTint * light * uDim), uAlpha);
+}`;
+
+/** The same light as FRAG, on surfaces that have a grain and a shine. */
+const RICH_FRAG = /* glsl */ `
+precision highp float;
+uniform sampler2D uMap; uniform float uLamp, uDay, uScr, uExpo, uHas, uDim; uniform vec3 uNight, uFlat, uPane, uLampP, uSun;
+varying vec2 vUv; varying vec3 vTint; varying vec4 vGlow; varying vec3 vN; varying vec3 vSurf; varying vec3 vPos;
+${TONE}
+${SURFACE}
+float lm(float k){ float v = texture2D(uMap, vec2(vUv.x, (vUv.y + 2. - k) / 3.)).r; return v * v * ${RANGE.toFixed(1)}; }
+void main(){
+  vec3 L = uHas > .5 ? vec3(lm(0.), lm(1.), lm(2.)) : uFlat;
+  vec3 light = vec3(1.3, .93, .56) * L.r * uLamp + vec3(1.06, 1.0, .93) * L.g * uDay + vec3(.72, .9, 1.18) * L.b * uScr + uNight * L.g;
+  vec3 c = shade(vTint, L, light, normalize(vN), vPos, 1.);
+  c = mix(c + vGlow.rgb, uPane, vGlow.a);
+  gl_FragColor = vec4(tone(c * uDim), 1.);
+}`;
+
+/** Zeeshan walks from room to room, so the light comes from six directions, with his own shadows from me.webp. */
+const RICH_FIG_FRAG = /* glsl */ `
+precision highp float;
+uniform sampler2D uMap; uniform float uLamp, uDay, uScr, uExpo, uDim, uAlpha, uHas; uniform vec3 uNight, uLampP, uSun; uniform vec3 uProbe[6];
+varying vec2 vUv; varying vec3 vTint; varying vec3 vN; varying vec4 vGlow; varying vec3 vSurf; varying vec3 vPos;
+${TONE}
+${SURFACE}
+void main(){
+  vec3 n = normalize(vN); vec3 q = n * n;
+  vec3 L = q.x * (n.x > 0. ? uProbe[0] : uProbe[1]) + q.y * (n.y > 0. ? uProbe[2] : uProbe[3]) + q.z * (n.z > 0. ? uProbe[4] : uProbe[5]);
+  float ao = uHas > .5 ? texture2D(uMap, vUv).r : 1.; ao *= ao;
+  // turned towards the lamp or the open front, or away from it
+  float key = dot(n, normalize(uLampP - vPos)), sun = dot(n, normalize(uSun));
+  L.r *= ao * (.78 + .42 * key); L.g *= ao * (.86 + .3 * sun); L.b *= ao;
+  vec3 light = vec3(1.3,.93,.56) * L.r * uLamp + vec3(1.06,1.,.93) * L.g * uDay + vec3(.72,.9,1.18) * L.b * uScr + uNight * L.g;
+  gl_FragColor = vec4(tone(shade(vTint, L, light, n, vPos, ao) * uDim), uAlpha);
 }`;
 
 const GROUND_FRAG = /* glsl */ `
@@ -190,7 +231,7 @@ export class House {
         const g = new Group();
         const pv = m.pivots[name] ?? [0, 0, 0];
         g.position.set(...pv);
-        const mat = this.material();
+        const mat = this.material(m);
         L.mats.push(mat);
         const plain = ps.filter((p) => !p.tex);
         if (plain.length) g.add(new Mesh(this.geometry(plain, this.sizes[id], pv), mat));
@@ -232,12 +273,13 @@ export class House {
   }
   private ready = false;
 
-  private material() {
+  private material(m: Room) {
     return new ShaderMaterial({
-      vertexShader: VERT, fragmentShader: FRAG,
+      vertexShader: m.rich ? RICH_VERT : VERT, fragmentShader: m.rich ? RICH_FRAG : FRAG,
       uniforms: {
         uMap: { value: null }, uHas: { value: 0 }, uLamp: { value: 1 }, uDay: { value: 0 }, uScr: { value: 0 }, uExpo: { value: 1 }, uDim: { value: 1 },
         uNight: { value: new Color(0, 0, 0) }, uFlat: { value: new Vector3(0.3, 0.3, 0) }, uPane: { value: new Vector3() },
+        uLampP: { value: new Vector3(...(m.lamps[0]?.p ?? [0, 3, 1])) }, uSun: { value: new Vector3(...SUN) },
       },
     });
   }
@@ -249,6 +291,7 @@ export class House {
       ni += p.nu * p.nv * 6;
     }
     const [pos, nor, uv, tint, glow, idx] = [new Float32Array(nv * 3), new Float32Array(nv * 3), new Float32Array(nv * 2), new Float32Array(nv * 3), new Float32Array(nv * 4), new Uint32Array(ni)];
+    const surf = new Float32Array(nv * 3);
     let [v, i] = [0, 0];
     for (const p of ps) {
       const s = p.nu + 1;
@@ -260,17 +303,21 @@ export class House {
       for (let a = 1; a <= p.nu; a++) us.push(us[a - 1] + len((mv * s + a) * 3, (mv * s + a - 1) * 3));
       for (let b = 1; b <= p.nv; b++) vs.push(vs[b - 1] + len((b * s + mu) * 3, ((b - 1) * s + mu) * 3));
       const start = v;
+      // the grain runs along the longer side, and no two pieces are cut from the same place
+      const [gu, gv, turn] = [us[p.nu], vs[p.nv], p.mat === 2 && us[p.nu] < vs[p.nv]];
+      const cut = ((Math.round((p.P[0] + p.P[1] * 7 + p.P[2] * 13) * 97) % 53) + 53) * 0.37;
       for (let b = 0; b <= p.nv; b++)
         for (let a = 0; a <= p.nu; a++, v++) {
           const k = (b * s + a) * 3;
           for (let c = 0; c < 3; c++) {
             pos[v * 3 + c] = p.P[k + c] - pv[c];
             nor[v * 3 + c] = p.N[k + c];
-            tint[v * 3 + c] = p.color[c];
+            tint[v * 3 + c] = p.color[c] * (p.tones ? p.tones[k + c] : 1);
             glow[v * 4 + c] = p.glow ? GLOW[p.glow][c] : 0;
           }
           glow[v * 4 + 3] = p.glow === 'day' ? 1 : 0;
           const [fu, fv] = [us[a] / (us[p.nu] || 1), vs[b] / (vs[p.nv] || 1)];
+          surf.set([(turn ? fv * gv : fu * gu) + cut, (turn ? fu * gu : fv * gv) + (p.mat === 2 ? cut * 1.7 : 0), p.mat], v * 3);
           if (p.tex) uv.set([fu, fv], v * 2);
           else uv.set([(X + 0.5 + fu * (w - 1)) / size, 1 - (Y + 0.5 + fv * (h - 1)) / size], v * 2);
         }
@@ -287,6 +334,7 @@ export class House {
     g.setAttribute('uv', new BufferAttribute(uv, 2));
     g.setAttribute('tint', new BufferAttribute(tint, 3));
     g.setAttribute('glow', new BufferAttribute(glow, 4));
+    g.setAttribute('surf', new BufferAttribute(surf, 3));
     g.setIndex(new BufferAttribute(idx, 1));
     return g;
   }
@@ -322,14 +370,25 @@ export class House {
   private addZeeshan() {
     const g0 = standing();
     this.zMat = new ShaderMaterial({
-      vertexShader: VERT, fragmentShader: FIG_FRAG,
+      vertexShader: g0.rich ? RICH_VERT : VERT, fragmentShader: g0.rich ? RICH_FIG_FRAG : FIG_FRAG,
       uniforms: {
+        uMap: { value: null }, uHas: { value: 0 }, uLampP: { value: new Vector3(0, 3, 1) }, uSun: { value: new Vector3(...SUN) },
         uLamp: { value: 1 }, uDay: { value: 0 }, uScr: { value: 0 }, uExpo: { value: 1 }, uDim: { value: 1 }, uAlpha: { value: 1 }, uNight: { value: new Color(0, 0, 0) },
         uProbe: { value: Array.from({ length: 6 }, () => new Vector3(0.4, 0.4, 0.05)) },
       },
     });
-    for (const p of g0.patches) p.rect = [0, 0, 1, 1];
-    this.z.add(new Mesh(this.geometry(g0.patches, 1, [0, 0, 0]), this.zMat));
+    const size = this.sizes.me ?? 512;
+    pack(g0.patches, size);
+    this.z.add(new Mesh(this.geometry(g0.patches, size, [0, 0, 0]), this.zMat));
+    if (g0.rich && this.sizes.me)
+      new TextureLoader().loadAsync('/house/me.webp').then((t) => {
+        t.colorSpace = NoColorSpace;
+        t.minFilter = LinearFilter;
+        t.generateMipmaps = false;
+        this.zMat.uniforms.uMap.value = t;
+        this.zMat.uniforms.uHas.value = 1;
+        this.poke();
+      }, () => {});
     this.scene.add(this.z);
     const c = document.createElement('canvas');
     c.width = c.height = 64;
@@ -594,6 +653,7 @@ export class House {
       const v = home.mats[0].uniforms;
       for (const n of ['uLamp', 'uDay', 'uScr', 'uExpo', 'uDim']) u[n].value = v[n].value;
       u.uNight.value.copy(v.uNight.value);
+      u.uLampP.value.copy(v.uLampP.value);
       if (pr) pr.forEach((c, i) => u.uProbe.value[i].set(c[0], c[1], c[2]));
     }
 

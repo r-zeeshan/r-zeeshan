@@ -1,6 +1,7 @@
 // The house is made of patches: small parametric surfaces that know their size, so the same code can
 // build the mesh in the browser and lay out the light map for the baker (scripts/bake-house.mjs).
 // No dependencies: this file also runs in Node.
+import { MATS, type Mat } from './surface.ts';
 
 export type RGB = [number, number, number];
 /** What a patch gives off by itself. */
@@ -20,6 +21,10 @@ export interface Patch {
   glow?: Glow;
   /** Name of a picture shown instead of the colour. */
   tex?: string;
+  /** What it is made of (an index into MATS). */
+  mat: number;
+  /** Colour at each point, on top of `color`. */
+  tones?: Float32Array;
   /** Light map rectangle in texels, set by `pack`. */
   rect?: [number, number, number, number];
 }
@@ -62,6 +67,9 @@ export interface Look {
   tex?: string;
   /** Light map detail, 1 by default. */
   fine?: number;
+  mat?: Mat;
+  /** Changes the colour across the patch. */
+  tone?: (u: number, v: number) => RGB;
 }
 
 /** Everything in one room, in room coordinates (floor centre at 0, back wall at -z, open front at +z). */
@@ -73,6 +81,10 @@ export class Room {
   pivots: Record<string, [number, number, number]> = {};
   /** Which groups are there before the work, after it, or both. */
   when: Record<string, 'always' | 'before' | 'after'> = {};
+  /** Drawn with real materials and finer figures. */
+  rich = false;
+  /** Light map detail for everything made from now on. */
+  fine = 1;
   private m: M = ID;
   private g = 'base';
   private cl = true;
@@ -124,23 +136,27 @@ export class Room {
     const n = (nu + 1) * (nv + 1);
     const P = new Float32Array(n * 3);
     const N = new Float32Array(n * 3);
+    const tones = look.tone && this.rich ? new Float32Array(n * 3) : undefined;
     let k = 0;
     for (let j = 0; j <= nv; j++)
       for (let i = 0; i <= nu; i++, k += 3) {
         const q = f(us ? us[i] : i / nu, vs ? vs[j] : j / nv);
+        tones?.set(look.tone!(us ? us[i] : i / nu, vs ? vs[j] : j / nv), k);
         P.set(this.world(q[0], q[1], q[2]), k);
         N.set(this.turn(q[3], q[4], q[5]), k);
       }
     this.patches.push({
       nu, nv, P, N,
-      w: w * (look.fine ?? 1),
-      h: h * (look.fine ?? 1),
+      w: w * (look.fine ?? 1) * this.fine,
+      h: h * (look.fine ?? 1) * this.fine,
       color: hex(look.color ?? '#ffffff'),
       group: this.g,
       castLamp: this.cl && look.glow !== 'lamp',
       castDay: this.cd && look.glow !== 'lamp',
       glow: look.glow,
       tex: look.tex,
+      mat: MATS.indexOf(look.mat ?? 'paint'),
+      tones,
     });
   }
 
@@ -190,13 +206,14 @@ export class Room {
 
   /** Turn a profile of [radius, height] points around y. */
   lathe(x: number, y: number, z: number, prof: number[][], color: string, look: Look & { seg?: number; from?: number; to?: number; spread?: (v: number) => number } = {}) {
-    const seg = look.seg ?? 22;
+    let seg = look.seg ?? 22;
     const len = [0];
     let rmax = 0;
     for (let i = 0; i < prof.length; i++) {
       rmax = Math.max(rmax, prof[i][0]);
       if (i) len.push(len[i - 1] + Math.hypot(prof[i][0] - prof[i - 1][0], prof[i][1] - prof[i - 1][1]));
     }
+    if (this.rich) seg = Math.max(seg, Math.min(48, Math.round(12 + rmax * 160)));
     const total = len[len.length - 1];
     const nor = prof.map((_, i) => {
       const a = prof[Math.max(0, i - 1)];
@@ -204,8 +221,8 @@ export class Room {
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l];
     });
-    const a0 = look.from ?? 0;
-    const a1 = look.to ?? Math.PI * 2;
+    const a0 = look.from ?? (this.rich ? -Math.PI : 0); // the seam goes to the back
+    const a1 = look.to ?? a0 + Math.PI * 2;
     const vs = len.map((l) => l / total);
     this.patch(seg, prof.length - 1, Math.max(0.03, rmax * (a1 - a0) * 0.8), total, { ...look, color }, (u, v) => {
       const i = vs.indexOf(v);

@@ -2,13 +2,14 @@
 // Each file is three grey panels, top to bottom: the room's own lamps (with the "before" things in
 // place), daylight (with the "after" things), and the glow of the screens. The browser mixes them, so
 // a room can go from night to day without any lighting work on the visitor's machine.
+// me.webp holds the shadows Zeeshan's own figure casts on itself, since it walks from room to room.
 // Usage: node scripts/bake-house.mjs [--draft] [room ...]      Needs Node 23.6+ (it imports the .ts files).
 import { writeFile, mkdir, readFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { pack } from '../src/house/kit.ts';
-import { buildHouse, MAP, RANGE, SPOT, SUN } from '../src/house/world.ts';
+import { buildHouse, MAP, RANGE, SPOT, standing, SUN } from '../src/house/world.ts';
 
 const OUT = fileURLToPath(new URL('../public/house/', import.meta.url));
 
@@ -292,9 +293,65 @@ if (!isMainThread) {
     for (let c = 0; c < 3; c++) iOut[c] /= spp;
   };
 
+  /** Walks the texels of a patch by true surface position, not by grid column. */
+  const texels = (p, off, fn, size, start) => {
+    const [X, Y, w, h] = p.rect;
+    const [us, vs] = [new Float32Array(p.nu + 1), new Float32Array(p.nv + 1)];
+    const at = (a, b) => (b * (p.nu + 1) + a) * 3;
+    const lenOf = (o, q) => Math.hypot(p.P[o] - p.P[q], p.P[o + 1] - p.P[q + 1], p.P[o + 2] - p.P[q + 2]);
+    const mu = p.nv >> 1, mv = p.nu >> 1;
+    for (let a = 1; a <= p.nu; a++) us[a] = us[a - 1] + lenOf(at(a, mu), at(a - 1, mu));
+    for (let b = 1; b <= p.nv; b++) vs[b] = vs[b - 1] + lenOf(at(mv, b), at(mv, b - 1));
+    const find = (arr, t) => {
+      const g = t * arr[arr.length - 1];
+      let a = 0;
+      while (a < arr.length - 2 && arr[a + 1] < g) a++;
+      return [a, Math.min(1, Math.max(0, (g - arr[a]) / (arr[a + 1] - arr[a] || 1)))];
+    };
+    const V = new Float32Array(6);
+    for (let ty = 0; ty < h; ty++)
+      for (let tx = 0; tx < w; tx++) {
+        seed = (start + ty * 1299709 + tx * 15485863) | 0;
+        const [a, fu] = find(us, Math.min(0.997, Math.max(0.003, tx / (w - 1))));
+        const [b, fv] = find(vs, Math.min(0.997, Math.max(0.003, ty / (h - 1))));
+        const [q0, q1, q2, q3] = [at(a, b), at(a + 1, b), at(a, b + 1), at(a + 1, b + 1)];
+        for (let k = 0; k < 3; k++) {
+          V[k] = (p.P[q0 + k] * (1 - fu) + p.P[q1 + k] * fu) * (1 - fv) + (p.P[q2 + k] * (1 - fu) + p.P[q3 + k] * fu) * fv;
+          V[k + 3] = (p.N[q0 + k] * (1 - fu) + p.N[q1 + k] * fu) * (1 - fv) + (p.N[q2 + k] * (1 - fu) + p.N[q3 + k] * fu) * fv;
+        }
+        const l = Math.hypot(V[3], V[4], V[5]) || 1;
+        const [nx, ny, nz] = [V[3] / l, V[4] / l, V[5] / l];
+        fn((Y + ty) * size + X + tx, V[0] + nx * off, V[1] + ny * off, V[2] + nz * off, nx, ny, nz);
+      }
+  };
+
   const dOut = [0, 0, 0];
   const iOut = [0, 0, 0];
-  parentPort.on('message', ({ r, i, size, base, probe }) => {
+  let me;
+  parentPort.on('message', ({ r, i, size, base, probe, self }) => {
+    if (self) {
+      if (!me) {
+        me = standing();
+        pack(me.patches, size);
+        for (const p of me.patches) p.castDay = true;
+        me.tree = new Tree(gather([me], 'castDay'));
+      }
+      const p = me.patches[i];
+      const out = new Float32Array(sab, base, size * size);
+      const n = draft ? 48 : 128;
+      texels(p, 0.003, (o, x, y, z, nx, ny, nz) => {
+        const [r1, r2] = [rnd(), rnd()];
+        let open = 0;
+        for (let q = 0; q < n; q++) {
+          cosine(nx, ny, nz, (r1 + q * 0.7548776662466927) % 1, (r2 + q * 0.5698402909980532) % 1);
+          const h = me.tree.hit(x, y, z, dir[0], dir[1], dir[2], 0.7, false);
+          open += h < 0 ? 1 : 0.42 * (me.tree.dist / 0.7);
+        }
+        out[o] = open / n;
+      }, size, i);
+      parentPort.postMessage({ done: true });
+      return;
+    }
     const m = rooms[r];
     const outside = m.id === 'shell' || m.id === 'yard';
     const lamps = outside ? all.lamps : m.lamps;
@@ -312,38 +369,12 @@ if (!isMainThread) {
     if (!m.packed) (m.density = pack(m.patches, size)), (m.packed = true);
     const p = m.patches[i];
     const out = new Float32Array(sab, base, size * size * 6);
-    const [X, Y, w, h] = p.rect;
-    // walk the texels over the patch by true surface position, not by grid column
-    const [us, vs] = [new Float32Array(p.nu + 1), new Float32Array(p.nv + 1)];
-    const at = (a, b) => (b * (p.nu + 1) + a) * 3;
-    const lenOf = (o, q) => Math.hypot(p.P[o] - p.P[q], p.P[o + 1] - p.P[q + 1], p.P[o + 2] - p.P[q + 2]);
-    const mu = p.nv >> 1, mv = p.nu >> 1;
-    for (let a = 1; a <= p.nu; a++) us[a] = us[a - 1] + lenOf(at(a, mu), at(a - 1, mu));
-    for (let b = 1; b <= p.nv; b++) vs[b] = vs[b - 1] + lenOf(at(mv, b), at(mv, b - 1));
-    const find = (arr, t) => {
-      const g = t * arr[arr.length - 1];
-      let a = 0;
-      while (a < arr.length - 2 && arr[a + 1] < g) a++;
-      return [a, Math.min(1, Math.max(0, (g - arr[a]) / (arr[a + 1] - arr[a] || 1)))];
-    };
-    const spp = (draft ? 36 : 110) * (outside ? 0.6 : 1);
-    const V = new Float32Array(6);
-    for (let ty = 0; ty < h; ty++)
-      for (let tx = 0; tx < w; tx++) {
-        seed = (r * 7919 + i * 104729 + ty * 1299709 + tx * 15485863) | 0;
-        const [a, fu] = find(us, Math.min(0.997, Math.max(0.003, tx / (w - 1))));
-        const [b, fv] = find(vs, Math.min(0.997, Math.max(0.003, ty / (h - 1))));
-        const [q0, q1, q2, q3] = [at(a, b), at(a + 1, b), at(a, b + 1), at(a + 1, b + 1)];
-        for (let k = 0; k < 3; k++) {
-          V[k] = (p.P[q0 + k] * (1 - fu) + p.P[q1 + k] * fu) * (1 - fv) + (p.P[q2 + k] * (1 - fu) + p.P[q3 + k] * fu) * fv;
-          V[k + 3] = (p.N[q0 + k] * (1 - fu) + p.N[q1 + k] * fu) * (1 - fv) + (p.N[q2 + k] * (1 - fu) + p.N[q3 + k] * fu) * fv;
-        }
-        const l = Math.hypot(V[3], V[4], V[5]) || 1;
-        const [nx, ny, nz] = [V[3] / l, V[4] / l, V[5] / l];
-        light(V[0] + nx * EPS, V[1] + ny * EPS, V[2] + nz * EPS, nx, ny, nz, lamps, screens, spp, draft ? 10 : 24, dOut, iOut);
-        const o = ((Y + ty) * size + X + tx) * 6;
-        for (let c = 0; c < 3; c++) (out[o + c] = dOut[c]), (out[o + 3 + c] = iOut[c]);
-      }
+    const spp = (draft ? 36 : m.rich ? 150 : 110) * (outside ? 0.6 : 1);
+    const direct = draft ? 10 : m.rich ? 40 : 24;
+    texels(p, EPS, (o, x, y, z, nx, ny, nz) => {
+      light(x, y, z, nx, ny, nz, lamps, screens, spp, direct, dOut, iOut);
+      for (let c = 0; c < 3; c++) (out[o * 6 + c] = dOut[c]), (out[o * 6 + 3 + c] = iOut[c]);
+    }, size, r * 7919 + i * 104729);
     parentPort.postMessage({ done: true });
   });
   parentPort.postMessage({ ready: true });
@@ -366,6 +397,14 @@ if (!isMainThread) {
     if (SPOT[m.id]) jobs.push({ r, i: 0, size: sizes[r], base, probe: SPOT[m.id], cost: 1e6 });
     return base;
   });
+  const meSize = 640;
+  const meBase = bytes;
+  const me = !only.length || only.includes('me') ? standing() : null;
+  if (me) {
+    bytes += meSize ** 2 * 4;
+    pack(me.patches, meSize);
+    me.patches.forEach((p, i) => jobs.push({ self: true, i, size: meSize, base: meBase, cost: p.rect[2] * p.rect[3] }));
+  }
   jobs.sort((a, b) => b.cost - a.cost);
   const total = jobs.length;
   const sab = new SharedArrayBuffer(bytes);
@@ -442,6 +481,28 @@ if (!isMainThread) {
     for (let c = 0; c < 3; c++) for (let i = 0; i < size * size; i++) img[c * size * size + i] = Math.min(255, Math.round(Math.sqrt(sum[i * 3 + c] / RANGE) * 255));
     const info = await sharp(img, { raw: { width: size, height: size * 3, channels: 1 } }).webp({ quality: draft ? 82 : 86, effort: 6 }).toFile(`${OUT}${m.id}.webp`);
     console.log(m.id, size, `${(info.size / 1024).toFixed(0)} kB`);
+  }
+  if (me) {
+    const src = new Float32Array(sab, meBase, meSize * meSize);
+    const img = Buffer.alloc(meSize * meSize, 255);
+    for (const { rect: [X, Y, w, h] } of me.patches)
+      for (let y = -1; y <= h; y++)
+        for (let x = -1; x <= w; x++) {
+          const [cx, cy] = [Math.min(w - 1, Math.max(0, x)), Math.min(h - 1, Math.max(0, y))];
+          let [a, k] = [0, 0];
+          for (let j = -2; j <= 2; j++)
+            for (let i = -2; i <= 2; i++) {
+              const [u, v] = [cx + i, cy + j];
+              if (u < 0 || v < 0 || u >= w || v >= h) continue;
+              const g = Math.exp(-(i * i + j * j) / 3);
+              a += src[(Y + v) * meSize + X + u] * g;
+              k += g;
+            }
+          img[(Y + y) * meSize + X + x] = Math.min(255, Math.round(Math.sqrt(a / k) * 255));
+        }
+    light.sizes.me = meSize;
+    const info = await sharp(img, { raw: { width: meSize, height: meSize, channels: 1 } }).webp({ quality: 84, effort: 6 }).toFile(`${OUT}me.webp`);
+    console.log('me', meSize, `${(info.size / 1024).toFixed(0)} kB`);
   }
   await writeFile(`${OUT}light.json`, JSON.stringify(light));
   console.log(`${((Date.now() - t0) / 1000).toFixed(0)}s`);
