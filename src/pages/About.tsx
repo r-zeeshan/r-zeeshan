@@ -134,7 +134,7 @@ export default function About() {
             am based in Pakistan and work remotely.
           </p>
           <p className="mb-0 mt-4 max-w-[34em] text-ink-2">
-            When you work with me, I am the person who answers for what ships. If something needs a specialist I am not, I say so.
+            When you work with me, I am the person who answers for what ships.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
             <Button tone="ink" to="/work">

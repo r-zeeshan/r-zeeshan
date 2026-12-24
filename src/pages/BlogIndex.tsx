@@ -9,7 +9,7 @@ const blogGraph = {
   '@context': 'https://schema.org',
   '@type': 'Blog',
   '@id': `${absUrl('/blog')}#blog`,
-  name: 'Notes by Zeeshan Hameed',
+  name: 'Blog by Zeeshan Hameed',
   description: 'Engineering notes on building AI products that ship and keep working, by Zeeshan Hameed.',
   url: absUrl('/blog'),
   author: { '@id': `${absUrl('/')}#person` },
@@ -25,7 +25,7 @@ export default function BlogIndex() {
   return (
     <>
       <Seo
-        title="Notes | Zeeshan Hameed, AI Engineer"
+        title="Blog | Zeeshan Hameed, AI Engineer"
         description="Engineering notes by Zeeshan Hameed on clinical AI and AI agents in production: EMR integration with no API, multi-model fallback, and the parts most demos skip."
         path="/blog"
         ogImageAlt={DEFAULT_OG_ALT}
@@ -33,7 +33,7 @@ export default function BlogIndex() {
       />
 
       <div className="wrap min-h-[60vh] pb-[clamp(72px,9vw,150px)] pt-[clamp(120px,17vh,190px)]">
-        <h1 className="t1">Notes</h1>
+        <h1 className="t1">Blog</h1>
         <p className="lead mt-6 max-w-[30em] text-ink-2">
           How I solved the hard parts of products I have built, written for people who build software.
         </p>

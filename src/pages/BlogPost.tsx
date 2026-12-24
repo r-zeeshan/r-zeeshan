@@ -101,7 +101,7 @@ export default function BlogPost() {
   const work = (post.related ?? []).flatMap((slug) => getCaseStudy(slug) ?? []);
   const crumbs = breadcrumbGraph([
     { name: 'Home', path: '/' },
-    { name: 'Notes', path: '/blog' },
+    { name: 'Blog', path: '/blog' },
     { name: post.title, path },
   ]);
 

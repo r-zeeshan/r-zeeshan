@@ -161,7 +161,7 @@ export const QUESTIONS = [
   },
   {
     q: 'Who will I actually be working with?',
-    a: 'Me. You talk to the person who writes the code, and I answer for all of it. If something needs a specialist I am not, I will say so.',
+    a: 'Me. You talk to the person who writes the code, and I answer for all of it.',
     to: '/about',
     link: 'More about me',
   },

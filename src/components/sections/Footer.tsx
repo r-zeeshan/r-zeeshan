@@ -11,7 +11,7 @@ export default function Footer() {
         <span className="soft">&copy; {new Date().getFullYear()} Zeeshan Hameed</span>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
           <Link to="/work" className="nav-link">Work</Link>
-          {posts.length > 0 && <Link to="/blog" className="nav-link">Notes</Link>}
+          {posts.length > 0 && <Link to="/blog" className="nav-link">Blog</Link>}
           <Link to="/about" className="nav-link">About</Link>
           <a href={RESUME_HREF} {...ext} className="nav-link">{RESUME_LABEL}</a>
           <a href={LINKS.github} {...ext} className="nav-link">GitHub</a>
