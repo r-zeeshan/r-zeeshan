@@ -36,7 +36,7 @@ Personal portfolio for Zeeshan Hameed, an AI engineer. Positioning (Dec 17 2026)
 - EMR integration is shipped, never "in progress". Dr. AIgent writes into the clinic's EMR, which is not named (Zeeshan, Dec 17 2026); Jema AIgent writes into four Korean medicine EMRs (한의사랑, OK차트, 닥터스EMR, 한의맥) through the Windows desktop agent (Electron + C#/.NET, Windows UI Automation). Never mention the field-setup tool.
 - Medisoom may be named as the client behind Jema AIgent and Dr. AIgent (Zeeshan, Nov 29 2026). That engagement ran June 2025 to November 2026 (Dr. AIgent); Jema AIgent started November 2025: use those timelines, never "to present", and do not claim he still owns or runs the products. Never imply broad adoption.
 - No "hire me", "open to roles", "available for contract or full-time", relocation or visa wording anywhere on the site. The resume link is the only hiring signal.
-- Testimonials are real Upwork reviews. Never reword and never shorten; always show the full `text`. The current wording comes from the verified proof doc; if a client has not confirmed permission to be named, keep that quote role-only. About shows Danny L (Medisoom); the home page shows Danny L, Aaron Phillips and Tess Bartoli; each case study shows the review named by its `testimonial` field.
+- Testimonials are real Upwork reviews. Never reword and never shorten; always show the full `text`. The wording is copied character for character from Upwork (read Dec 24 2026), so its dashes stay; if a client has not confirmed permission to be named, keep that quote role-only. About shows Danny L (Medisoom); the home page shows Danny L, Aaron Phillips and Tess Bartoli; each case study shows the review named by its `testimonial` field.
 
 ## Git
 
