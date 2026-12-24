@@ -4,8 +4,8 @@
   "description": "AI engineer. I build clinical AI and AI agents, and run them in production on web, desktop, mobile and cloud.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F7F8F5",
-  "theme_color": "#F7F8F5",
+  "background_color": "#343B5E",
+  "theme_color": "#343B5E",
   "orientation": "portrait-primary",
   "icons": [
     {

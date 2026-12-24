@@ -1,7 +1,8 @@
+import { Link } from 'react-router-dom';
 import Seo from '@/components/Seo';
-import { WorkCard } from '@/components/WorkCards';
-import GetInTouch from '@/components/sections/GetInTouch';
-import { caseStudies } from '@/lib/work';
+import YourRoom from '@/components/sections/YourRoom';
+import { ROOMS } from '@/lib/story';
+import { getCaseStudy } from '@/lib/work';
 import { absUrl, breadcrumbGraph, DEFAULT_OG_ALT } from '@/lib/seo';
 
 const collectionGraph = {
@@ -30,34 +31,51 @@ export default function WorkIndex() {
           ]),
         ]}
       />
-
-      <div className="mx-auto w-full max-w-wrap px-5 pb-8 pt-6 sm:px-6 sm:pt-8">
-        <header className="max-w-3xl">
-          <h1 className="t-title m-0">Products I&apos;ve built and shipped</h1>
-          <p className="m-0 mt-5 text-[19px] leading-[1.5] text-ink-2 sm:text-[21px]">
-            Each one has a case study: the problem, what I built, the parts that were hard, and
-            where it is now.
+      <div className="on-day pb-[clamp(42px,6vw,100px)] pt-[clamp(110px,14vh,150px)]">
+        <div className="wrap">
+          <h1 className="t1 max-w-[13em]">Eight rooms, eight real projects</h1>
+          <p className="lead soft mt-6 max-w-[34em]">
+            Each one started with somebody who needed something built. Find the one that sounds like you.
           </p>
-        </header>
-
-        {/* Dr. AIgent and Jema AIgent lead, larger; the rest follow in work.ts order. */}
-        <ul className="m-0 mt-12 grid list-none gap-6 p-0 md:grid-cols-2">
-          {caseStudies.slice(0, 2).map((cs) => (
-            <li key={cs.slug} className="flex">
-              <WorkCard cs={cs} big />
-            </li>
-          ))}
-        </ul>
-        <ul className="m-0 mt-6 grid list-none gap-6 p-0 sm:grid-cols-2 min-[1001px]:grid-cols-3">
-          {caseStudies.slice(2).map((cs) => (
-            <li key={cs.slug} className="flex">
-              <WorkCard cs={cs} />
-            </li>
-          ))}
-        </ul>
+        </div>
+        <div className="mx-auto mt-[clamp(28px,3vw,48px)] w-full max-w-[1640px] px-[max(8px,calc(var(--gut)-22px))]">
+          <svg viewBox="0 0 1000 118" preserveAspectRatio="none" aria-hidden="true" className="facade-roof">
+            <path d="M735 78V14h52v88z" fill="var(--cut)" />
+            <path d="M500 0 1000 118H0z" fill="var(--cut)" />
+          </svg>
+          <div className="facade mx-[clamp(8px,1.6vw,26px)]">
+            <ul>
+              {ROOMS.map((room, i) => (
+                <li key={room.slug}>
+                  <Link to={`/work/${room.slug}`} viewTransition className="unit">
+                    <span className="unit-pic">
+                      <img src={`/house/${room.slug}-before.webp`} alt="" width={1320} height={870} loading="lazy" />
+                      <img src={`/house/${room.slug}-after.webp`} alt="" width={1320} height={870} loading={i < 3 ? undefined : 'lazy'} />
+                    </span>
+                    <span className="unit-text">
+                      <span className="unit-need text-ink-2">{room.need}</span>
+                      <span className="t3 unit-name">{getCaseStudy(room.slug)?.name}</span>
+                      <span className="unit-result">{room.result}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link to="#contact" className="unit on-night !bg-night-2">
+                  <span className="unit-pic">
+                    <img src="/house/empty-before.webp" alt="" width={1320} height={870} loading="lazy" />
+                  </span>
+                  <span className="unit-text">
+                    <span className="t3 unit-name">Yours?</span>
+                    <span className="soft">Tell me what you need and I’ll tell you how I would build it.</span>
+                  </span>
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
-
-      <GetInTouch />
+      <YourRoom />
     </>
   );
 }

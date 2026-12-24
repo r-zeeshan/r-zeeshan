@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>House studio</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: #fff8ea; }
+  body[data-sky='day'] { color: #1d2136; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #copy { position: absolute; inset: 0; font: 600 27px/1.36 'Schibsted Grotesk Variable', sans-serif; }
+  body[data-wall] #copy { width: 44%; background: #d3e3eb; border-right: 13px solid #f5835f; }
+  #who { position: absolute; left: 60px; top: 50px; display: flex; gap: 14px; align-items: center; font-size: 26px; font-weight: 700; }
+  #words { position: absolute; left: 60px; bottom: 54px; width: 460px; }
+  h1 { margin: 0; font: 400 70px/1.05 'Young Serif', serif; letter-spacing: -0.02em; text-wrap: balance; }
+  p { margin: 20px 0 0; text-wrap: balance; }
+  p:empty { display: none; }
+</style></head>
+<body><canvas id="c"></canvas>
+<div id="copy" hidden>
+  <div id="who"><svg width="50" height="50" viewBox="0 0 64 64"><path d="M32 3 61 25v36H3V25z" fill="#dd5a40" /><path d="M17 28h30v7.5L29.4 47.5H47V55H17v-7.5l17.6-12H17z" fill="#fff8ea" /></svg>Zeeshan Hameed, AI Engineer</div>
+  <div id="words"><h1></h1><p></p></div>
+</div>
+<script type="module" src="./studio.ts"></script></body></html>

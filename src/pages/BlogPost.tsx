@@ -1,7 +1,6 @@
-import { useParams } from 'react-router-dom';
-import { Button, Container } from '@/components/blueprint';
+import { Link, useParams } from 'react-router-dom';
 import Seo from '@/components/Seo';
-import GetInTouch from '@/components/sections/GetInTouch';
+import Ask from '@/components/sections/Ask';
 import NotFound from '@/pages/NotFound';
 import FlowDiagram from '@/components/ui/FlowDiagram';
 import { getPost, type BlogBlock, type BlogTable } from '@/lib/blog';
@@ -18,13 +17,13 @@ const headingId = (h: string) =>
 
 function NoteTable({ table }: { table: BlogTable }) {
   return (
-    <figure className="m-0 my-8 overflow-hidden rounded-card bg-surface shadow-card">
-      <figcaption className="px-3 pb-4 pt-5 text-[17px] font-semibold text-ink-2 sm:px-7 sm:pt-6">{table.caption}</figcaption>
-      <table className="w-full border-collapse text-left text-[15px] leading-[1.35] sm:text-[17px]">
+    <figure className="m-0 my-9 bg-white px-4 pb-3 pt-6 text-ink sm:px-8 sm:pb-5 sm:pt-8">
+      <figcaption className="t4 mb-5 px-2">{table.caption}</figcaption>
+      <table className="w-full border-collapse text-left text-[15px] leading-[1.35] sm:text-[18px]">
         <thead>
-          <tr className="bg-sunk text-ink-2">
+          <tr>
             {table.head.map((h) => (
-              <th key={h} scope="col" className="px-3 py-2.5 text-[14px] font-semibold sm:px-7 sm:text-[15px]">
+              <th key={h} scope="col" className="px-2 py-2 font-normal text-ink-2">
                 {h}
               </th>
             ))}
@@ -34,16 +33,9 @@ function NoteTable({ table }: { table: BlogTable }) {
           {table.rows.map((row, r) => {
             const flagged = table.flagged?.includes(r);
             return (
-              <tr key={row[0]} className={cn('border-t border-line', flagged && 'bg-accent-soft')}>
+              <tr key={row[0]} className="border-t-2 border-day">
                 {row.map((cell, c) => (
-                  <td
-                    key={c}
-                    className={cn(
-                      'whitespace-nowrap px-3 py-3 sm:px-7',
-                      c === 0 && 'font-semibold',
-                      flagged && c === row.length - 1 && 'font-semibold text-accent-text',
-                    )}
-                  >
+                  <td key={c} className={cn('px-2 py-3', c === 0 && 'font-semibold', flagged && c === row.length - 1 && 'font-bold text-brick')}>
                     {cell}
                   </td>
                 ))}
@@ -60,13 +52,13 @@ function Block({ block, lead, id }: { block: BlogBlock; lead: boolean; id: strin
   if (typeof block === 'string') return <p className={lead ? 'note-lead' : undefined}>{block}</p>;
   if ('h2' in block)
     return (
-      <h2 id={headingId(block.h2)} className="t-h3-lg">
+      <h2 id={headingId(block.h2)} className="t3 !text-[clamp(24px,2.1vw,34px)]">
         {block.h2}
       </h2>
     );
   if ('diagram' in block)
     return (
-      <div className="my-8">
+      <div className="!my-12 text-ink">
         <FlowDiagram diagram={block.diagram} id={id} />
       </div>
     );
@@ -125,85 +117,82 @@ export default function BlogPost() {
         jsonLd={[articleGraph, crumbs]}
       />
 
-      <article>
-        <Container className="pb-16 pt-6 md:pt-10">
-          <Button to="/blog" variant="link">
-            ← All notes
-          </Button>
-
-          <h1 className="t-display mt-6 max-w-[1080px]">{post.title}</h1>
-          <p className="mt-4 text-[15px] text-ink-2">
-            <time dateTime={post.date}>{formatDate(post.date)}</time>
-            {post.updated && post.updated !== post.date && (
-              <>
-                , updated <time dateTime={post.updated}>{formatDate(post.updated)}</time>
-              </>
-            )}
-            , {post.readingMinutes} min read
-          </p>
-
-          {post.diagram && (
-            <div className="mt-10 lg:mt-12">
-              <FlowDiagram diagram={post.diagram} id="note-diagram" />
-            </div>
+      <article className="wrap pb-[clamp(72px,9vw,150px)] pt-[clamp(110px,15vh,160px)]">
+        <Link to="/blog" viewTransition className="link">
+          All notes
+        </Link>
+        <h1 className="t2 mt-5 max-w-[17em]">{post.title}</h1>
+        <p className="mb-0 mt-6 text-ink-2">
+          <time dateTime={post.date}>{formatDate(post.date)}</time>
+          {post.updated && post.updated !== post.date && (
+            <>
+              , updated <time dateTime={post.updated}>{formatDate(post.updated)}</time>
+            </>
           )}
+          , {post.readingMinutes} min read
+        </p>
 
-          <div className="mt-10 grid gap-12 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_368px] xl:gap-24">
-            <div className="note-body">
-              {post.body.map((block, i) => (
-                <Block key={i} block={block} lead={i === 0} id={`note-diagram-${i}`} />
-              ))}
-            </div>
-
-            <aside className="flex flex-col gap-6">
-              {post.facts && (
-                <section aria-labelledby="note-work" className="rounded-sunk bg-sunk px-6 py-6 sm:px-7">
-                  <h2 id="note-work" className="m-0 text-[17px] font-bold">
-                    The work behind this note
-                  </h2>
-                  <dl className="m-0 mt-4 space-y-3 text-[16px] leading-[1.45]">
-                    <div>
-                      <dt className="text-ink-2">Client</dt>
-                      <dd className="m-0 font-medium">{post.facts.client}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-ink-2">My role</dt>
-                      <dd className="m-0 font-medium">{post.facts.role}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-ink-2">Built with</dt>
-                      <dd className="m-0 font-medium">{post.facts.stack}</dd>
-                    </div>
-                  </dl>
-                  <div className="mt-3 flex flex-col items-start">
-                    {work.map((cs) => (
-                      <Button key={cs.slug} to={`/work/${cs.slug}`} variant="link">
-                        {cs.name} case study
-                      </Button>
-                    ))}
-                  </div>
-                </section>
-              )}
-              {headings.length > 2 && (
-                <nav aria-labelledby="note-toc" className="note-toc hidden rounded-sunk bg-surface px-7 py-6 lg:sticky lg:top-6 lg:block">
-                  <h2 id="note-toc" className="m-0 mb-2 text-[17px] font-bold">
-                    On this page
-                  </h2>
-                  <ul className="m-0 list-none p-0">
-                    {headings.map((h) => (
-                      <li key={h}>
-                        <a href={`#${headingId(h)}`} className="hov:underline hov:underline-offset-4">{h}</a>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              )}
-            </aside>
+        {post.diagram && (
+          <div className="mt-14 bg-white p-[clamp(22px,3.4vw,56px)]">
+            <FlowDiagram diagram={post.diagram} id="note-diagram" ground="var(--white)" />
           </div>
-        </Container>
+        )}
+
+        <div className="mt-14 grid gap-x-[clamp(40px,7vw,130px)] gap-y-14 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="note-body">
+            {post.body.map((block, i) => (
+              <Block key={i} block={block} lead={i === 0} id={`note-diagram-${i}`} />
+            ))}
+          </div>
+
+          <aside className="flex flex-col gap-10">
+            {post.facts && (
+              <section aria-labelledby="note-work">
+                <h2 id="note-work" className="t4">
+                  The work behind this note
+                </h2>
+                <dl className="m-0 mt-5 flex flex-col gap-4 leading-[1.4]">
+                  {[
+                    ['Client', post.facts.client],
+                    ['My role', post.facts.role],
+                    ['Built with', post.facts.stack],
+                  ].map(([k, v]) => (
+                    <div key={k}>
+                      <dt className="small text-ink-2">{k}</dt>
+                      <dd className="m-0 font-semibold">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-4 flex flex-col items-start">
+                  {work.map((cs) => (
+                    <Link key={cs.slug} to={`/work/${cs.slug}`} viewTransition className="link">
+                      {cs.name} case study
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+            {headings.length > 2 && (
+              <nav aria-labelledby="note-toc" className="hidden lg:sticky lg:top-24 lg:block">
+                <h2 id="note-toc" className="t4">
+                  On this page
+                </h2>
+                <ul className="m-0 mt-3 list-none p-0">
+                  {headings.map((h) => (
+                    <li key={h}>
+                      <Link to={`#${headingId(h)}`} className="block py-2.5 leading-[1.35] text-ink-2 no-underline hov:text-ink hov:underline">
+                        {h}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+          </aside>
+        </div>
       </article>
 
-      <GetInTouch />
+      <Ask />
     </>
   );
 }

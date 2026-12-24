@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import Seo from '@/components/Seo';
-import { Button, Card, Container } from '@/components/blueprint';
+import Ask from '@/components/sections/Ask';
 import { posts } from '@/lib/blog';
 import { formatDate } from '@/lib/utils';
 import { absUrl, DEFAULT_OG_ALT } from '@/lib/seo';
@@ -22,8 +22,6 @@ const blogGraph = {
 };
 
 export default function BlogIndex() {
-  const hasPosts = posts.length > 0;
-
   return (
     <>
       <Seo
@@ -34,43 +32,32 @@ export default function BlogIndex() {
         jsonLd={blogGraph}
       />
 
-      <Container className="min-h-[70vh] pb-24 pt-10 md:pt-14">
-        <header className="max-w-3xl">
-          <h1 className="t-display">Notes</h1>
-          <p className="lead mt-5">
-            Engineering notes on building AI products that ship and keep working. The hard parts,
-            the tradeoffs, the things demos skip.
-          </p>
-        </header>
-
-        {hasPosts ? (
-          <ul className="mt-12 flex max-w-3xl flex-col gap-6">
-            {posts.map((p) => (
-              <li key={p.slug}>
-                <Card as={Link} to={`/blog/${p.slug}`} interactive padding="lg">
-                  <time dateTime={p.date} className="text-[15px] text-ink-2">
-                    {formatDate(p.date)}
-                  </time>
-                  <h2 className="t-h3 mt-1 text-[24px] group-hov:underline underline-offset-4">{p.title}</h2>
-                  <p className="mt-2 text-base leading-[1.55] text-ink-2">{p.description}</p>
-                  <span className="mt-3 block text-[15px] text-ink-2">{p.readingMinutes} min read</span>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Card padding="lg" className="mt-12 max-w-xl">
-            <p className="t-h3">Writing soon.</p>
-            <p className="mt-2 text-base leading-[1.55] text-ink-2">
-              The first posts are in the works. In the meantime, the case studies are where the
-              engineering lives.
-            </p>
-            <Button to="/work" variant="link" className="mt-3">
-              See the work →
-            </Button>
-          </Card>
-        )}
-      </Container>
+      <div className="wrap min-h-[60vh] pb-[clamp(72px,9vw,150px)] pt-[clamp(120px,17vh,190px)]">
+        <h1 className="t1">Notes</h1>
+        <p className="lead mt-6 max-w-[30em] text-ink-2">
+          How I solved the hard parts of products I have built, written for people who build software.
+        </p>
+        <ul className="m-0 mt-[clamp(48px,6vw,100px)] flex list-none flex-col gap-[clamp(44px,5vw,84px)] p-0">
+          {posts.map((p) => (
+            <li key={p.slug}>
+              <Link
+                to={`/blog/${p.slug}`}
+                viewTransition
+                className="note-row grid gap-x-[clamp(32px,5vw,96px)] gap-y-4 text-ink no-underline lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
+              >
+                <h2 className="t3">{p.title}</h2>
+                <div>
+                  <p className="m-0 text-ink-2">{p.description}</p>
+                  <p className="small mb-0 mt-4 font-semibold">
+                    <time dateTime={p.date}>{formatDate(p.date)}</time>, {p.readingMinutes} min read
+                  </p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Ask />
     </>
   );
 }

@@ -1,16 +1,14 @@
-import { useState } from 'react';
 import Seo from '@/components/Seo';
-import Hero from '@/components/sections/Hero';
-import Stages from '@/components/sections/Stages';
-import SelectedWork from '@/components/sections/SelectedWork';
-import HomeAbout from '@/components/sections/HomeAbout';
-import GetInTouch from '@/components/sections/GetInTouch';
+import HowItGoes from '@/components/sections/HowItGoes';
+import Limits from '@/components/sections/Limits';
+import Questions from '@/components/sections/Questions';
+import Reviews from '@/components/sections/Reviews';
+import Tour from '@/components/sections/Tour';
+import YourRoom from '@/components/sections/YourRoom';
 import { personGraph, DEFAULT_OG_ALT, SITE_DESCRIPTION } from '@/lib/seo';
 import { TITLE } from '@/lib/site';
 
 export default function Home() {
-  // The product shown in the work switcher. The hero's "Shipped" list sets it too.
-  const [active, setActive] = useState(0);
   return (
     <>
       <Seo
@@ -20,11 +18,12 @@ export default function Home() {
         ogImageAlt={DEFAULT_OG_ALT}
         jsonLd={personGraph()}
       />
-      <Hero onPick={setActive} />
-      <Stages />
-      <SelectedWork active={active} setActive={setActive} />
-      <HomeAbout />
-      <GetInTouch />
+      <Tour />
+      <Limits />
+      <HowItGoes />
+      <Reviews />
+      <Questions />
+      <YourRoom />
     </>
   );
 }

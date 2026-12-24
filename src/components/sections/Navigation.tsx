@@ -1,6 +1,7 @@
-import { NavLink, Link, useLocation } from 'react-router-dom';
-import { LogoMark } from '@/components/blueprint';
-import { cn } from '@/lib/utils';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import Button from '@/components/ui/Button';
+import Mark from '@/components/ui/Mark';
 import { BOOKING_LABEL, BOOKING_LINK } from '@/lib/site';
 import { posts } from '@/lib/blog';
 
@@ -11,41 +12,51 @@ const navItems = [
   { label: 'About', to: '/about' },
 ];
 
-// The mark, the links and the booking button. The name beside the mark shows on inner pages only:
-// on the home page the hero already sets the name large. Below 640px it is the mark alone.
+/** True once the reader has scrolled well into the page and turns back up. */
+function useReturning() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const go = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setOn(y < last && y > 500);
+      last = y;
+    };
+    window.addEventListener('scroll', go, { passive: true });
+    return () => window.removeEventListener('scroll', go);
+  }, []);
+  return on;
+}
+
+// Sits on top of the page's first section and comes back as a dark bar when the reader scrolls up.
+// The home page and About open at night; every other page opens by day.
 export default function Navigation() {
   const { pathname } = useLocation();
-  const home = pathname === '/';
+  const night = pathname === '/' || pathname.startsWith('/about');
+  const float = useReturning();
   return (
-    <header className="mx-auto flex min-h-[72px] w-full max-w-wrap items-center justify-between gap-x-3 px-5 py-2 sm:min-h-[80px] sm:px-6">
-      <Link to="/" aria-label="Zeeshan Hameed, home" className="flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-3 no-underline">
-        <LogoMark size={34} />
-        {!home && <span className="hidden text-[18px] font-bold leading-tight tracking-[-0.01em] sm:block">Zeeshan Hameed</span>}
-      </Link>
-      <nav aria-label="Primary" className="flex items-center gap-x-4 text-base font-medium sm:gap-x-7">
-        {navItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className={({ isActive }) =>
-              cn(
-                'inline-flex min-h-[44px] items-center text-ink-2 no-underline underline-offset-[6px] hov:text-ink hov:underline',
-                isActive && 'font-semibold text-ink underline decoration-2',
-              )
-            }
-          >
-            {item.label}
-          </NavLink>
-        ))}
-        <a
-          href={BOOKING_LINK}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="press inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full bg-ink px-4 font-semibold text-paper no-underline hov:bg-ink-2 sm:px-5"
-        >
-          {BOOKING_LABEL}
-        </a>
-      </nav>
+    <header
+      className="site-head"
+      data-night={night || float ? '' : undefined}
+      data-float={float ? '' : undefined}
+    >
+      <div className="wrap row">
+        <Link to="/" viewTransition aria-label="Zeeshan Hameed, home" className="nav-link min-w-[44px] gap-3 !no-underline">
+          <Mark size={40} />
+          <span className="hidden text-[19px] font-bold sm:block">Zeeshan Hameed</span>
+        </Link>
+        <nav aria-label="Primary">
+          {navItems.map((item) => (
+            <NavLink key={item.to} to={item.to} viewTransition className="nav-link">
+              {item.label}
+            </NavLink>
+          ))}
+          <Button size="sm" tone={night || float ? 'lamp' : 'ink'} href={BOOKING_LINK} external>
+            {BOOKING_LABEL}
+          </Button>
+        </nav>
+      </div>
     </header>
   );
 }

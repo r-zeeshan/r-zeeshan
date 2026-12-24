@@ -3,366 +3,1235 @@
 @tailwind utilities;
 
 /* ============================================
-   v3. Light, soft and rounded. Work Sans throughout, Fraunces for the home hero headline only.
-   Source of truth: docs/design/blueprint/DESIGN.md (points at docs/design/blueprint/v3/)
+   v5, the house. Read docs/design/v5/STORY.md, then docs/design/v5/DESIGN.md.
+   Night is the problem, day is the problem solved, and lamplight is the way from one to the other:
+   the yellow is only for things that act. The red is the cut edge of the house.
    ============================================ */
 
 @layer base {
   :root {
-    --bg: #F6F7FA;           /* page ground */
-    --surface: #FFFFFF;      /* cards */
-    --sunk: #EEF1F6;         /* recessed panels and chips */
-    --ink: #16294D;          /* text, dark button, dark band */
-    --ink-2: #4A5A7A;        /* body copy, secondary text */
-    --muted: #4A5A7A;        /* meta text (same as ink-2: 4.5:1 or better on every ground) */
-    --line: #E1E6EF;         /* hairlines */
-    --rule-dash: #C3CCDA;    /* decorative dividers and tracks (not text) */
-    --control-border: #7C8AA5; /* outline button edge: 3.25:1 on --bg */
-    --accent: #FF8A65;       /* buttons and progress only, never text */
-    --accent-soft: #FFE3D8;
-    --accent-text: #B23A1E;  /* the accent as text or a thin line (6:1 on white) */
-    --good: #1F7A55;
-    --good-soft: #E3F3EB;
-    --on-accent: #16294D;
+    --night: #343b5e; /* the sky before; same values as the canvas */
+    --night-2: #262c49;
+    --day: #d3e3eb; /* the sky after */
+    --white: #f8fafb;
+    --ink: #1d2136;
+    --ink-2: #434860; /* 7:1 on day */
+    --cut: #dd5a40; /* the cut edge of walls and floors */
+    --brick: #a93820; /* the same red for text, 5:1 on day */
+    --lamp: #f6c750;
+    --on-night: #fff8ea;
+    --on-night-2: #d5d9ea; /* 8:1 on night */
 
-    /* The readable accent, used for the AI step in diagrams. */
-    --note: #B23A1E;
-    --note-bg: #FFE3D8;
-
-    /* Dark contact band + footer */
-    --band-text: #F2F5FA;
-    --band-muted: #C9D3E4;
-    --band-line: #33456B;
-    --note-band: #FFB59E;
-
-    --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+    --out: cubic-bezier(0.16, 1, 0.3, 1);
+    --gut: clamp(20px, 4.4vw, 72px);
+    --bar: 76px;
   }
 
   html {
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: var(--bar);
   }
-
   body {
-    font-family: 'Work Sans', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
-    color: var(--ink);
-    background-color: var(--bg);
-    min-height: 100vh;
-    line-height: 1.6;
+    font-family: 'Schibsted Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
     font-size: 18px;
-  }
-
-  @media (max-width: 720px) {
-    body {
-      font-size: 17px;
-    }
-  }
-
-  ::selection {
-    background: var(--ink);
-    color: var(--bg);
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 3px;
-  }
-
-  /* On the dark band the focus ring turns light. */
-  .on-band :focus-visible {
-    outline-color: var(--band-text);
-  }
-}
-
-/* ============================================
-   TYPE
-   ============================================ */
-@layer components {
-  /* Fraunces 600: the home masthead and the big page titles (t-title). Nothing else. */
-  .t-hero {
-    font-family: 'Fraunces', Georgia, serif;
-    font-weight: 600;
-    font-optical-sizing: none;
-    font-variation-settings: 'opsz' 36;
-    font-size: clamp(44px, 6.2vw, 88px);
-    line-height: 1.03;
-    letter-spacing: -0.025em;
-    text-wrap: balance;
-  }
-  .t-display {
-    font-weight: 700;
-    font-size: clamp(38px, 4.4vw, 62px);
-    line-height: 1.04;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
-  }
-  .t-h2 {
-    font-weight: 700;
-    font-size: clamp(30px, 3.4vw, 46px);
-    line-height: 1.08;
-    letter-spacing: -0.028em;
-    text-wrap: balance;
-  }
-  .t-h3 {
-    font-weight: 600;
-    font-size: 21px;
-    line-height: 1.25;
-    letter-spacing: -0.015em;
-  }
-  .t-h3-lg {
-    font-weight: 700;
-    font-size: clamp(26px, 2.4vw, 32px);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-  }
-
-  .lead {
-    font-size: 21px;
-    line-height: 1.5;
-    color: var(--ink-2);
-    letter-spacing: -0.005em;
-    max-width: 38rem;
-  }
-  @media (max-width: 720px) {
-    .lead {
-      font-size: 18px;
-    }
-  }
-
-  /* Long-form body copy. */
-  .prose-body {
-    font-size: 18px;
-    line-height: 1.65;
-    color: var(--ink-2);
-    max-width: 44rem;
-  }
-  .prose-body + .prose-body {
-    margin-top: 1.1rem;
-  }
-
-  /* A note's text column (/blog/<slug>) and its "On this page" links. */
-  .note-body {
-    max-width: 50rem;
-    font-size: clamp(18px, 1.4vw, 20px);
-    line-height: 1.65;
-    color: var(--ink-2);
-  }
-  .note-body > p + p,
-  .note-body > ul,
-  .note-body > ul + p {
-    margin-top: 1.1rem;
-  }
-  .note-body > .note-lead {
-    font-size: clamp(20px, 1.6vw, 23px);
     line-height: 1.55;
     color: var(--ink);
+    background: var(--day);
+    min-height: 100vh;
+    overflow-x: clip;
   }
-  .note-body > h2 {
-    margin: 3rem 0 0.8rem;
-    color: var(--ink);
-    scroll-margin-top: 1.5rem;
-  }
-  .note-body > ul {
-    list-style: disc;
-    padding-left: 1.4rem;
-  }
-  .note-body > ul > li + li {
-    margin-top: 0.6rem;
-  }
-  .note-body figure {
-    color: var(--ink);
-  }
-  .note-toc a {
-    display: block;
-    padding: 7px 0;
-    font-size: 16px;
-    line-height: 1.4;
-    color: var(--ink-2);
-    text-decoration: none;
-  }
-
-  /* Small sans labels, section numbers, stack lines. */
-  .mono-label {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--muted);
-  }
-  .mono-label-caps {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 12px;
-    line-height: 1.5;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .eyebrow {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--ink-2);
-    letter-spacing: -0.005em;
-  }
-
-  .t-title {
-    font-family: 'Fraunces', Georgia, serif;
-    font-weight: 600;
-    font-variation-settings: 'opsz' 144;
-    font-size: clamp(44px, 6vw, 84px);
-    line-height: 1;
-    letter-spacing: -0.035em;
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: inherit;
     text-wrap: balance;
   }
-  .t-name {
-    font-family: 'Fraunces', Georgia, serif;
-    font-weight: 600;
-    font-variation-settings: 'opsz' 144;
-    font-size: clamp(52px, 7.4vw, 104px);
-    line-height: 0.98;
-    letter-spacing: -0.04em;
+  p {
+    text-wrap: pretty;
   }
-  .h-sec {
-    font-weight: 700;
-    font-size: clamp(26px, 2.6vw, 32px);
-    line-height: 1.12;
-    letter-spacing: -0.022em;
+  ::selection {
+    background: var(--lamp);
+    color: var(--ink);
   }
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .on-night :focus-visible {
+    outline-color: var(--lamp);
+  }
+}
 
-  /* Plain inline link. */
+@layer components {
+  /* Headings: Young Serif, one weight. Sizes 1 (hero) to 4 (inside a section). */
+  .t1,
+  .t2,
+  .t3,
+  .t4 {
+    font-family: 'Young Serif', Georgia, serif;
+    font-weight: 400;
+    margin: 0;
+    letter-spacing: -0.015em;
+  }
+  .t1 {
+    font-size: clamp(38px, min(5vw, 8.6svh), 84px);
+    line-height: 1.04;
+  }
+  .t2 {
+    font-size: clamp(32px, 3.9vw, 64px);
+    line-height: 1.08;
+  }
+  .t3 {
+    font-size: clamp(25px, 2.35vw, 38px);
+    line-height: 1.16;
+  }
+  .t4 {
+    font-size: clamp(20px, 1.5vw, 25px);
+    line-height: 1.24;
+    letter-spacing: -0.005em;
+  }
+  .lead {
+    font-size: clamp(19px, 1.5vw, 24px);
+    line-height: 1.5;
+    margin: 0;
+  }
+  .small {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 1640px;
+    margin-inline: auto;
+    padding-inline: var(--gut);
+  }
+  .sec {
+    padding-block: clamp(80px, 10vw, 168px);
+  }
   .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     font-weight: 600;
+    color: inherit;
     text-decoration: underline;
-    text-underline-offset: 5px;
-    text-decoration-thickness: 1.5px;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    transition: text-decoration-color 0.2s;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+  /* A button is a lit window: point at it and the light spills out. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 58px;
+    padding: 6px 28px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--lamp);
+    color: var(--ink);
+    font: inherit;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      box-shadow 0.35s var(--out),
+      transform 0.16s var(--out);
+  }
+  .btn:active {
+    transform: scale(0.975);
+  }
+  .btn-ink {
+    background: var(--ink);
+    color: var(--on-night);
+  }
+  .btn-line {
+    background: transparent;
+    color: inherit;
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+  .btn-sm {
+    min-height: 46px;
+    padding: 4px 18px;
+    font-size: 17px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover {
+      box-shadow:
+        0 0 0 5px rgb(246 199 80 / 0.34),
+        0 0 44px 6px rgb(246 199 80 / 0.42);
+    }
+    .btn-line:hover {
+      box-shadow: inset 0 0 0 2px currentColor;
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
   }
 }
 
-/* ============================================
-   MOTION (DESIGN.md §5)
-   Easing is cubic-bezier(0.23, 1, 0.32, 1). Only transform and opacity animate.
-   Pure CSS so the pre-rendered HTML is readable before hydration and without JS.
-   ============================================ */
-@keyframes enter {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: none; }
+.on-night {
+  background-color: var(--night);
+  color: var(--on-night);
 }
-@keyframes enter-fade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+.on-night .soft {
+  color: var(--on-night-2);
 }
-
-/* Hero entrance: one stagger, 40ms between items, 400ms each. Played once. */
-.enter {
-  animation: enter 400ms var(--ease-ui) both;
-  animation-delay: calc(var(--i, 0) * 40ms);
+.on-day {
+  background-color: var(--day);
+  color: var(--ink);
 }
-/* Staggered entrance for small groups. Under 900ms in total. */
-.enter-node {
-  animation: enter 400ms var(--ease-ui) both;
-  animation-delay: calc(160ms + var(--i, 0) * 50ms);
+.on-day .soft {
+  color: var(--ink-2);
+}
+.on-day .on-night .soft {
+  color: var(--on-night-2);
 }
 
-/* Press states. Buttons shrink; hover is gated by the `hov:` variant. */
-.press {
-  transition: transform 120ms var(--ease-ui);
+/* ---------- Header ---------- */
+.site-head {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 40;
+  color: var(--ink);
 }
-.press:active {
-  transform: scale(0.97);
+.site-head[data-night] {
+  color: var(--on-night);
 }
-
-/* ============================================
-   HOME HERO. The name is a masthead, the photo stands on the navy band, and the two side
-   blocks sit in the band where only the head is (the middle 30 to 70 percent of the photo's
-   width, top two thirds of its height). Every size follows the viewport so nothing overlaps
-   between 1000 and 1440px; below 1000px it stacks.
-   ============================================ */
-.hero {
-  --nf: min(160px, 11.2vw);
-  --ph: min(740px, 56vw);
-  --bw: 330px;
-  position: relative;
-  height: calc(var(--nf) * 0.92 + 16px + var(--ph));
+/* a page that starts at night is dark behind the clock too */
+body:has(.site-head[data-night]) {
+  background: var(--night);
 }
-.hero-mast {
-  position: absolute; top: 0; left: 0; right: 0; z-index: 3;
-  text-align: center; white-space: nowrap;
-  font-size: var(--nf); line-height: 0.92;
+body:has(.site-head[data-night]) main {
+  background: var(--day);
 }
-.hero-mast span { display: inline; }
-.hero-photo {
-  position: absolute; left: 50%; bottom: 0; z-index: 1;
-  translate: -50% 0; /* not transform: the entrance animation owns transform */
-  height: var(--ph); width: auto; max-width: none;
+.site-head[data-night] :focus-visible {
+  outline-color: var(--lamp);
 }
-.hero-side {
-  position: absolute; z-index: 2;
-  top: calc(var(--nf) * 0.92 + 16px + var(--ph) * 0.06);
-  width: var(--bw);
-}
-.hero-left { left: 24px; }
-.hero-right { right: 24px; }
-.ship-row { padding-top: 13px; padding-bottom: 13px; }
-@media (max-width: 1240px) { .hero { --bw: 300px; } }
-@media (max-width: 1100px) { .ship-row { padding-top: 9px; padding-bottom: 9px; } }
-@media (max-width: 999px) {
-  .hero { height: auto; display: flex; flex-direction: column; }
-  .hero-mast { position: static; white-space: normal; font-size: clamp(64px, 23.5vw, 128px); line-height: 0.88; padding: 8px 16px 0; }
-  .hero-mast span { display: block; }
-  .hero-photo { position: static; translate: none; height: auto; width: 100%; max-width: 560px; margin: 14px auto 0; }
-  .hero-side { position: static; width: auto; }
-  .hero-right { display: none; }
-}
-
-/* ============================================
-   SYSTEM DIAGRAM (case studies). Left to right, top to bottom below 820px.
-   ============================================ */
-.flow { display: flex; align-items: flex-start; }
-.flow-dn { display: flex; align-items: flex-start; flex: 1 1 0; min-width: 0; }
-.flow-cn { flex: none; width: 48px; height: 116px; display: flex; align-items: center; justify-content: center; color: var(--ink-2); }
-.flow-box { min-height: 116px; box-sizing: border-box; border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
-@media (max-width: 820px) {
-  .flow, .flow-dn { flex-direction: column; align-items: stretch; }
-  .flow-cn { width: auto; height: 40px; }
-  .flow-cn svg { transform: rotate(90deg); }
-  .flow-box { min-height: 0; }
-}
-
-/* Swipe rail on phones (home work cards). */
-.rail { scroll-snap-type: x mandatory; scrollbar-width: none; }
-.rail::-webkit-scrollbar { display: none; }
-.rail > * { scroll-snap-align: start; }
-
-/* Skip link. */
-.skip-link {
+.site-head[data-float] {
   position: fixed;
-  top: 12px;
-  left: 12px;
-  z-index: 100;
-  padding: 12px 16px;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--night-2);
+  color: var(--on-night);
+  animation: head-in 0.4s var(--out);
+}
+@keyframes head-in {
+  from {
+    transform: translateY(-100%);
+  }
+}
+.site-head .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: var(--bar);
+}
+.site-head nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 34px);
+}
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
   font-weight: 600;
-  transform: translateY(-200%);
+  text-decoration: none;
+  text-underline-offset: 7px;
+  text-decoration-thickness: 3px;
+}
+.nav-link[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-color: var(--cut);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--cut);
+  }
+}
+@media (max-width: 480px) {
+  .site-head nav {
+    gap: 13px;
+    font-size: 16.5px;
+  }
+  .site-head .btn {
+    padding: 0 13px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 374px) {
+  .site-head .row,
+  .site-head nav {
+    gap: 9px;
+  }
+  .site-head nav {
+    font-size: 15.5px;
+  }
+  .site-head .btn {
+    padding: 0 10px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 345px) {
+  /* Notes is also in the footer */
+  .site-head nav a[href='/blog'] {
+    display: none;
+  }
+}
+
+/* ---------- The house on the page ---------- */
+.tour {
+  position: relative;
+  transition: background-color 0.9s linear;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.house-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+.house-canvas[data-ready] {
+  opacity: 1;
+}
+.house-still {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  visibility: visible;
+  transition: opacity 0.6s;
+  mask-image: linear-gradient(90deg, transparent, #000 7% 93%, transparent);
+}
+/* The boxes the camera frames. The layout lives here, the canvas only reads the rectangles. */
+.view {
+  position: absolute;
+  pointer-events: none;
+  visibility: hidden;
+}
+.view[data-of='all'] {
+  left: 45%;
+  right: 1.5%;
+  top: 5%;
+  bottom: 5%;
+}
+/* one room, with its story underneath */
+.view[data-of='pick'] {
+  left: 42%;
+  right: 0;
+  top: 0;
+  bottom: clamp(330px, 38svh, 400px);
+}
+.view[data-of='room'] {
+  left: 44.5%;
+  right: 2%;
+  top: 11%;
+  bottom: 9%;
+}
+.steps {
+  position: relative;
+  margin-top: -100svh;
+  pointer-events: none;
+}
+.step {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  scroll-margin-top: calc(var(--bar) * -1);
+}
+.step-in {
+  /* up to the wall, with some air */
+  width: min(620px, calc(42vw - 56px - max(var(--gut), (100vw - 1640px) / 2 + var(--gut))));
+  padding-block: 96px 56px;
+  pointer-events: auto;
+  transition: color 0.45s;
+}
+.step-in .soft {
+  transition: color 0.45s;
+}
+.step[data-kind='hero'] .step-in {
+  width: min(42vw, 680px);
+  padding-block: 80px 20px;
+}
+.step[data-kind='hero'] .t1 {
+  font-size: min(4.6vw, 7.5svh, 84px);
+}
+@media (max-height: 780px) {
+  /* short screens: one line for each sentence, so the buttons stay in view */
+  .step[data-kind='hero'] .t1 {
+    font-size: min(3.7vw, 80px);
+  }
+}
+/* The words get a wall of their own while we are inside a room. */
+.panel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  background: var(--night);
+  border-right: 13px solid #8d3030;
+  transition:
+    transform 0.9s var(--out),
+    background-color 0.7s,
+    border-color 0.7s;
+}
+@media (max-width: 980px) {
+  .tour.on-day .stage {
+    background-color: var(--day);
+  }
+}
+.tour.on-day .panel {
+  background: var(--day);
+  border-color: #f5835f;
+}
+.panel[data-away] {
+  transform: translateX(-102%);
+}
+.hot {
+  visibility: hidden; /* until the live house says where its rooms are */
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 3px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.hot span {
+  margin: 0 0 6px 6px;
+  padding: 3px 10px 4px;
+  border-radius: 5px;
+  background: var(--lamp);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.hot:not([data-tag]) span {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.hot:hover span,
+.hot[data-on] span {
+  opacity: 1;
+}
+
+@media (max-width: 980px) {
+  /* The house holds the top of the screen and the words pass beneath it. */
+  .stage {
+    height: 50svh;
+    z-index: 3;
+    /* iPhone Safari carries this colour up behind the clock, over the words that pass there */
+    background-color: var(--night);
+    border-bottom: 5px solid var(--cut);
+  }
+  .steps {
+    margin-top: 0;
+  }
+  .view[data-of='all'] {
+    inset: 60px 10px 0;
+  }
+  .view[data-of='room'],
+  .view[data-of='pick'] {
+    inset: 62px 12px 14px;
+  }
+  .step {
+    min-height: 0;
+    align-items: flex-start;
+  }
+  .panel {
+    display: none;
+  }
+  .step[data-kind='hero'] {
+    min-height: 0;
+    padding-bottom: 56px;
+  }
+  .step[data-kind='hero'] .t1 {
+    font-size: min(8.2vw, 56px);
+  }
+  .step-in,
+  .step[data-kind='hero'] .step-in {
+    width: 100%;
+    padding-block: 28px 48px;
+  }
+  .hot span {
+    display: none;
+  }
+  .step {
+    scroll-margin-top: calc(50svh - var(--bar));
+  }
+}
+
+/* Which one sounds like you: eight sentences, one open. */
+.picks {
+  margin-top: 14px;
+}
+.picks summary,
+.asks summary {
+  list-style: none;
+  cursor: pointer;
+}
+.picks summary::-webkit-details-marker,
+.asks summary::-webkit-details-marker {
+  display: none;
+}
+.picks summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 6px 0;
+  font-size: clamp(17px, 1.32vw, 21px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+/* a window, dark until its room is the one on show */
+.picks summary::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 24px;
+  border-radius: 2px;
+  background: var(--night-2);
+  box-shadow: 0 0 0 2px currentColor;
+  transition:
+    background-color 0.25s,
+    box-shadow 0.35s;
+}
+.picks [open] > summary::before {
+  background: var(--lamp);
+  box-shadow:
+    0 0 0 2px currentColor,
+    0 0 18px 7px rgb(246 199 80 / 0.75);
+}
+.picks [open] > summary {
+  text-decoration: underline;
+  text-decoration-color: var(--cut);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .picks summary:hover::before {
+    background: var(--lamp);
+  }
+}
+.tale {
+  padding: 8px 0 22px 30px;
+}
+.tale-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px clamp(16px, 1.8vw, 28px);
+}
+.tale-in {
+  display: grid;
+  gap: 18px;
+  line-height: 1.5;
+}
+.tale-foot {
+  margin-top: 8px;
+}
+/* the booking button is the one yellow thing here, so this switch is plain */
+.tale .switch {
+  min-height: 44px;
+  margin-left: auto;
+}
+.tale .switch i {
+  width: 58px;
+  height: 32px;
+  background: none;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.tale .switch i::after {
+  width: 20px;
+  height: 20px;
+  top: 6px;
+  left: 6px;
+  background: currentColor;
+}
+.tale .switch[aria-checked='true'] i {
+  background: var(--ink);
+  box-shadow: none;
+}
+.tale .switch[aria-checked='true'] i::after {
+  transform: translateX(26px);
+  background: var(--white);
+}
+/* on phones the button has its own line */
+@media (max-width: 639px) {
+  .tale-foot .btn {
+    margin: 8px calc(100% - 230px) 4px 0;
+  }
+  .tale .switch {
+    margin-left: 0;
+  }
+}
+/* small laptops: the three still fit on one line */
+@media (min-width: 981px) and (max-width: 1240px) {
+  .tale-foot,
+  .tale-foot .btn {
+    font-size: 15.5px;
+  }
+  .tale-foot {
+    column-gap: 12px;
+  }
+  .tale-foot .btn {
+    padding-inline: 12px;
+  }
+  .tale-foot .switch {
+    gap: 8px;
+  }
+}
+@media (min-width: 981px) {
+  /* the story sits under its room */
+  .step[data-kind='rooms'] {
+    position: relative;
+    max-width: none;
+    padding-inline: max(var(--gut), calc((100vw - 1640px) / 2 + var(--gut)));
+    min-height: max(100svh, 640px);
+  }
+  .step[data-kind='rooms'] .t2 {
+    font-size: clamp(30px, min(3.3vw, 5.6svh), 54px);
+  }
+  .step[data-kind='rooms'] .step-in {
+    padding-block: 84px 24px;
+  }
+  .tale {
+    position: absolute;
+    left: 42%;
+    right: 0;
+    bottom: 0;
+    min-height: clamp(330px, 38svh, 400px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px max(var(--gut), 28px) 14px clamp(24px, 2.6vw, 44px);
+    border-top: 13px solid var(--cut);
+    background: var(--white);
+    color: var(--ink);
+    animation: tale-in 0.45s var(--out);
+  }
+  /* the panel is white by night too */
+  .tour .tale .soft {
+    color: var(--ink-2);
+  }
+  .tale-in {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(24px, 3vw, 56px);
+    font-size: clamp(16.5px, 1.2vw, 19px);
+  }
+}
+@media (max-width: 980px) and (scripting: enabled) {
+  .picks[data-fresh] .tale {
+    display: none;
+  }
+}
+@keyframes tale-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Side by side on wide screens. On phones the same things sit in a row to swipe, with the next one
+   showing at the edge, so nothing is cut and the page stays short. */
+@media (max-width: 767px) {
+  .swipe {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gut);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .swipe:not(.wrap) {
+    margin-inline: calc(var(--gut) * -1);
+    padding-inline: var(--gut);
+  }
+  .swipe > * {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 767px) {
+  .stairs.swipe {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    padding-bottom: 40px;
+  }
+  .stairs.swipe > li {
+    flex-basis: 80%;
+    margin-left: 0;
+  }
+  .review p {
+    font-size: 16px;
+  }
+}
+
+/* What the software refuses to do. */
+.limits {
+  list-style: none;
+  margin: clamp(28px, 3.4vw, 60px) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 30px clamp(28px, 3vw, 56px);
+}
+.stair-title {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (max-width: 1023px) {
+  .stair-title {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 14px;
+  }
+}
+.limits li {
+  border-top: 5px solid var(--cut);
+  padding-top: 18px;
+}
+@media (max-width: 767px) {
+  .limits.swipe {
+    display: flex;
+    gap: 22px;
+  }
+  .limits.swipe > * {
+    flex-basis: 78%;
+  }
+  .limits li {
+    padding-top: 14px;
+  }
+  .limits .t3 {
+    font-size: 21px;
+  }
+  .limits p {
+    margin-top: 6px;
+  }
+}
+@media (min-width: 768px) {
+  .limits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .limits {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .limits[data-cols='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Questions: one line each until opened. */
+.asks details {
+  border-top: 2px solid color-mix(in srgb, var(--ink) 26%, transparent);
+}
+.asks details:last-child {
+  border-bottom: 2px solid color-mix(in srgb, var(--ink) 26%, transparent);
+}
+.asks summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 62px;
+  padding: 12px 0;
+}
+.asks summary::after {
+  content: '';
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background:
+    linear-gradient(currentColor, currentColor) 50% / 100% 3px no-repeat,
+    linear-gradient(currentColor, currentColor) 50% / 3px 100% no-repeat;
+}
+.asks [open] > summary::after {
+  background: linear-gradient(currentColor, currentColor) 50% / 100% 3px no-repeat;
+}
+@media (hover: hover) and (pointer: fine) {
+  .asks summary:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--cut);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+  }
+}
+
+/* ---------- How it goes: a staircase ---------- */
+.stairs {
+  list-style: none;
+  margin-bottom: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+.stairs li {
+  background: var(--white);
+  border-top: 9px solid var(--cut);
+  padding: 22px 24px 30px;
+}
+@media (min-width: 1024px) {
+  .stairs {
+    grid-template-columns: repeat(4, 1fr);
+    align-items: end;
+  }
+  .stairs li {
+    padding: 24px clamp(16px, 1.6vw, 28px) 30px;
+    min-height: calc(236px + var(--i) * 60px);
+  }
+}
+@media (max-width: 1023px) {
+  .stairs li {
+    padding: 16px 20px 20px;
+    margin-left: calc((3 - var(--i)) * clamp(8px, 3vw, 40px));
+  }
+}
+
+/* ---------- The empty room ---------- */
+.field {
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 22px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 21px;
+  font-weight: 500;
+}
+.field::placeholder {
+  color: #666b80;
+  opacity: 1;
+}
+.field:focus-visible {
+  outline: 4px solid var(--lamp);
+  outline-offset: 3px;
+  border-radius: 9px;
+}
+
+.your-room {
+  scroll-margin-top: calc(var(--bar) * -1);
+  position: relative;
+  overflow: hidden;
+  min-height: min(100svh, 820px);
+  display: flex;
+  align-items: center;
+}
+.your-copy {
+  width: min(42vw, 640px);
+  padding-block: 88px;
+}
+.view[data-of='yours'] {
+  left: 47%;
+  right: 1.5%;
+  top: 9%;
+  bottom: 9%;
+}
+@media (max-width: 860px) {
+  .your-room {
+    display: block;
+  }
+  .your-copy {
+    width: 100%;
+    padding-block: calc(58vw + 44px) 40px;
+  }
+  .view[data-of='yours'] {
+    inset: 22px 14px auto;
+    height: 58vw;
+  }
+}
+
+/* A window with the light on, for the portrait. */
+.lit-window {
+  position: relative;
+  align-self: end;
+  width: 100%;
+  max-width: 620px;
+  margin-inline: auto;
+  overflow: hidden;
+  border: clamp(8px, 0.9vw, 14px) solid var(--cut);
+  border-bottom: 0;
+  background: var(--lamp);
+}
+.lit-window img {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding-top: 7%;
+}
+
+/* ---------- The house as a page of rooms (/work) ---------- */
+.facade {
+  background: var(--cut);
+}
+.facade-roof {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.facade ul {
+  list-style: none;
+  margin: 0;
+  padding: clamp(5px, 0.7vw, 11px);
+  display: grid;
+  gap: clamp(5px, 0.7vw, 11px);
+}
+@media (min-width: 760px) {
+  .facade ul {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 760px) and (max-width: 1099px) {
+  .facade li:last-child {
+    grid-column: 1 / -1;
+  }
+  .facade li:last-child .unit {
+    flex-direction: row;
+    align-items: center;
+  }
+  .facade li:last-child .unit-pic {
+    flex: 0 0 50%;
+  }
+}
+@media (min-width: 1100px) {
+  .facade ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.unit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--white);
+  color: var(--ink);
+  text-decoration: none;
+}
+.unit-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(18px, 1.8vw, 30px);
+}
+@media (max-width: 759px) {
+  /* a row each, so eight projects fit in about two screens */
+  .unit {
+    flex-direction: row;
+  }
+  .unit .unit-pic {
+    flex: 0 0 38%;
+    aspect-ratio: auto;
+    min-height: 132px;
+  }
+  .unit-text {
+    gap: 5px;
+    padding: 13px 14px;
+    font-size: 16px;
+    line-height: 1.35;
+    justify-content: center;
+  }
+  .unit-text .t3 {
+    font-size: 21px;
+  }
+  .unit-need ~ .unit-result {
+    display: none;
+  }
+  .unit-need {
+    order: 1;
+  }
+}
+.unit.on-night {
+  color: var(--on-night);
+}
+.unit-pic {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 440 / 290;
+  background: var(--night-2);
+}
+.unit-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.unit-pic img + img {
+  transition: opacity 0.5s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .facade:has(.unit:hover) .unit:not(:hover) .unit-pic img + img {
+    opacity: 0;
+  }
+  .unit:hover .unit-name {
+    text-decoration: underline;
+    text-decoration-color: var(--cut);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+  }
+}
+
+/* ---------- A room on its case study: the light switch ---------- */
+.room-pic {
+  position: relative;
+  aspect-ratio: 440 / 290;
+  background: var(--night-2);
+  border: clamp(7px, 0.8vw, 13px) solid var(--cut);
+}
+.room-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.room-pic img + img {
+  transition: opacity 0.7s;
+}
+.room-pic[data-off] img + img {
+  opacity: 0;
+}
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.switch i {
+  position: relative;
+  width: 66px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--night-2);
+  transition:
+    background-color 0.3s,
+    box-shadow 0.4s;
+}
+.switch i::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--white);
+  transition: transform 0.3s var(--out);
+}
+.switch[aria-checked='true'] i {
+  background: var(--lamp);
+  box-shadow: 0 0 26px 4px rgb(246 199 80 / 0.6);
+}
+.switch[aria-checked='true'] i::after {
+  transform: translateX(30px);
+  background: var(--ink);
+}
+
+/* ---------- Reviews ---------- */
+.review {
+  padding-left: 20px;
+  border-left: 5px solid var(--cut);
+}
+
+/* ---------- Case study diagram ---------- */
+.flow {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.flow li {
+  position: relative;
+  padding: 58px 22px 0 0;
+}
+.flow li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18px;
+  height: 4px;
+  background: var(--ink);
+}
+.flow li:last-child::before {
+  display: none;
+}
+.flow li[data-plus]::before {
+  display: none;
+}
+.flow li:has(+ li[data-plus])::before {
+  background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 16px);
+}
+.flow .win {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  background: var(--ink);
+  box-shadow: 0 0 0 7px var(--flow-ground, var(--day));
+}
+.flow li[data-ai] .win {
+  background: var(--lamp);
+  border: 6px solid var(--ink);
+}
+.flow li[data-alert] .win {
+  background: var(--cut);
+  border: 6px solid var(--ink);
+}
+@media (max-width: 860px) {
+  .flow {
+    grid-auto-flow: row;
+  }
+  .flow li {
+    padding: 5px 0 20px 58px;
+    min-height: 62px;
+  }
+  .flow li::before {
+    top: 0;
+    bottom: 0;
+    right: auto;
+    left: 18px;
+    width: 4px;
+    height: auto;
+  }
+  .flow li:has(+ li[data-plus])::before {
+    background: repeating-linear-gradient(180deg, var(--ink) 0 6px, transparent 6px 16px);
+  }
+}
+
+/* on phones the two ways to get in touch share one line */
+@media (max-width: 639px) {
+  .reach .btn {
+    min-height: 52px;
+    padding-inline: 16px;
+    font-size: 17px;
+  }
+  .swipe > .review,
+  .swipe:has(> * .review) > * {
+    flex-basis: 89%;
+  }
+}
+
+/* on phones a long list of hard parts starts with four */
+.hard-more {
+  display: none;
+}
+@media (max-width: 767px) and (scripting: enabled) {
+  .hard[data-short] [data-extra] {
+    display: none;
+  }
+  .hard-more {
+    display: inline-flex;
+    align-self: flex-start;
+  }
+}
+
+/* ---------- Notes ---------- */
+.note-body {
+  max-width: 41rem;
+  font-size: clamp(18px, 1.35vw, 21px);
+  line-height: 1.62;
+  color: var(--ink-2);
+}
+.note-body > * + * {
+  margin-top: 1.1rem;
+}
+.note-body > .note-lead {
+  font-size: clamp(21px, 1.8vw, 27px);
+  line-height: 1.4;
+  color: var(--ink);
+}
+.note-body > h2 {
+  margin: 3.4rem 0 0.9rem;
+  color: var(--ink);
+  scroll-margin-top: 6rem;
+}
+.note-body > ul {
+  list-style: none;
+  padding: 0;
+}
+.note-body > ul > li {
+  position: relative;
+  padding-left: 1.7rem;
+}
+.note-body > ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.48em;
+  width: 0.66em;
+  height: 0.66em;
+  border-radius: 2px;
+  background: var(--cut);
+}
+.note-body > ul > li + li {
+  margin-top: 0.7rem;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 60;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: var(--lamp);
+  color: var(--ink);
+  font-weight: 700;
 }
 .skip-link:focus {
-  transform: none;
+  top: 12px;
 }
 
-/* Reduced motion: no movement, only opacity at 150ms. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .enter,
-  .enter-node {
-    animation: enter-fade 150ms linear both;
-    animation-delay: 0ms;
-  }
-  .press {
-    transition: none;
-  }
-  .press:active {
-    transform: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -72,6 +72,7 @@ npm run lint
 npm run build    # prerender + sitemap into dist/
 ```
 
-Share images are generated with `node scripts/generate-og.mjs`.
+The house is drawn with three.js from code in `src/house`, with its light baked by `npm run bake:house`. `npm run render:house` draws the stills, share images and icons.
+Design notes: `docs/design/v5`.
 
 Contact: zeeshan@auxonai.com

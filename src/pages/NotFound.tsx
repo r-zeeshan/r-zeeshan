@@ -1,26 +1,27 @@
-import { Link } from 'react-router-dom';
 import Seo from '@/components/Seo';
-import { ArrowRight } from '@/components/ui/Icons';
+import Button from '@/components/ui/Button';
 
-const NotFound = () => (
-  <div className="mx-auto min-h-[60vh] w-full max-w-wrap px-5 pb-24 pt-14 sm:px-6 sm:pt-[72px]">
-    <Seo title="Page not found | Zeeshan Hameed" description="This page does not exist." path="/404" noindex />
-    <p className="m-0 text-[15px] font-semibold text-ink-2">404</p>
-    <h1 className="t-title m-0 mt-2">Page not found</h1>
-    <p className="m-0 mt-4 text-[20px] leading-[1.5] text-ink-2">That address does not lead anywhere on this site.</p>
-    <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-      <Link
-        to="/work"
-        className="press inline-flex min-h-[56px] items-center gap-2 rounded-full bg-ink px-7 text-[18px] font-semibold text-paper no-underline hov:bg-ink-2"
-      >
-        See the work
-        <ArrowRight />
-      </Link>
-      <Link to="/" className="inline-flex min-h-[44px] items-center font-semibold">
-        Home
-      </Link>
-    </div>
-  </div>
-);
-
-export default NotFound;
+export default function NotFound() {
+  return (
+    <section className="on-day">
+      <Seo title="Page not found | Zeeshan Hameed" description="This page does not exist." path="/404" noindex />
+      <div className="wrap grid min-h-[90svh] items-center gap-x-[clamp(32px,4.5vw,88px)] gap-y-10 pb-16 pt-[120px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div>
+          <h1 className="t1">There is nothing in this room</h1>
+          <p className="lead soft mt-5">No page lives at this address. Here is the way back.</p>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <Button tone="ink" to="/">
+              Go to the home page
+            </Button>
+            <Button tone="line" to="/work">
+              See the work
+            </Button>
+          </div>
+        </div>
+        <div className="room-pic">
+          <img src="/house/empty-before.webp" alt="" width={1320} height={870} />
+        </div>
+      </div>
+    </section>
+  );
+}

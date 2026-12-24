@@ -1,26 +1,17 @@
-import { useEffect } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, ScrollRestoration } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 import Navigation from '@/components/sections/Navigation';
 import Footer from '@/components/sections/Footer';
 
-/** Resets scroll to top on client-side route changes (hash links still work). */
-function ScrollToTop() {
-  const { pathname, hash } = useLocation();
-  useEffect(() => {
-    if (hash) return;
-    window.scrollTo(0, 0);
-  }, [pathname, hash]);
-  return null;
-}
-
 export default function RootLayout() {
   return (
-    <div className="relative min-h-screen">
+    <div className="relative">
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <ScrollToTop />
+      {/* New pages open at the top, Back returns to where the reader was. Needs instant scrolling:
+          do not add scroll-behavior: smooth to the html element. */}
+      <ScrollRestoration />
       <Navigation />
       <main id="main" tabIndex={-1} className="outline-none">
         <Outlet />

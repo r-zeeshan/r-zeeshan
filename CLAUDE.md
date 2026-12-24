@@ -4,36 +4,39 @@ Personal portfolio for Zeeshan Hameed, an AI engineer. Positioning (Dec 17 2026)
 
 ## Design authority
 
-**The v3 design is the single source of truth for the UI. It supersedes Blueprint.** Read `docs/design/blueprint/v3/HANDOFF-r-zeeshan.md` first, then `docs/design/blueprint/v3/v3.css` (tokens and component styles) and the target screens in `docs/design/blueprint/v3/screens/` (`RZ-desktop.png` 1440 and `RZ-phone.png` 390). `docs/design/blueprint/DESIGN.md` points here and keeps the older Blueprint rules as history.
+**`docs/design/v5/STORY.md` (what the site says) and `docs/design/v5/DESIGN.md` (how it looks, "the house") are the source of truth for the UI on this branch.** `docs/design/blueprint/` is history. The pin wall version (v4) lives on the branch `redesign/v4`.
 
-- Light, soft and rounded: `--bg #F6F7FA`, white cards with a soft shadow, recessed `--sunk` panels, `--ink #16294D`. The accent `#FF8A65` is for buttons and progress only; accent text uses `#B23A1E`.
-- Work Sans for all UI text. Fraunces (600) only for the home masthead (`.t-hero`), the case study names (`.t-name`) and the page titles (`.t-title`). No emojis, no em or en dashes in copy.
-- Logo mark: `docs/design/blueprint/assets/zeeshan-logo-z.svg`.
-- Every page was redrawn on Nov 30 2026 from the approved Design canvas "r-zeeshan.dev redesign" (Compact home artboards plus the "Inner pages" page). The Blueprint pieces are gone: no Caveat notes, no square 2px ink boxes, no numbered section headers. Case study diagrams are drawn by `src/components/ui/FlowDiagram.tsx` (rounded boxes, the AI step tinted, left to right and top to bottom below 820px).
+- One signature element: a cutaway miniature house in 3D (three.js, baked light, `src/house/`). Everything around it is flat and quiet.
+- The client is the main character. Home page copy is for someone who does not write code; technical detail belongs in the case studies.
+- Night is the problem, day is the problem solved. Lamp yellow is only for things that act, red is the cut edge of the house. Young Serif for headings, Schibsted Grotesk for text, self-hosted. No emojis, no em or en dashes in copy.
+- Logo mark: a house with the Z (`src/components/ui/Mark.tsx`, `public/favicon.svg`).
 
 ### Where things live
 
-- Tokens: CSS variables in `src/index.css`, exposed as Tailwind colours in `tailwind.config.ts` (`bg-paper`, `bg-surface`, `bg-sunk`, `text-ink`, `text-ink-2`, `border-line`, `bg-accent`, `text-accent-text`, `bg-band`, `shadow-card`...). Use `hov:` instead of `hover:` so every hover is gated behind `(hover: hover) and (pointer: fine)`.
-- Shared components: `src/components/blueprint/` (`Button`, `Card`, `Logo`, `Container`), `src/components/ui/` (`FlowDiagram` and `MiniDiagram`, `Icons`, `useLocalTime`), `src/components/Quote.tsx` (a review, always in full). Home sections are in `src/components/sections/` (`Hero`, `Stages`, `SelectedWork`, `HomeAbout`, `GetInTouch`). Home-only copy (hero lines, switcher titles, the four stages, stack chips) lives in `src/lib/home.ts`.
-- Case study diagrams are data: the `diagram` field of each entry in `src/lib/work.ts`. Nodes must be backed by that case study's text. At most one node is `ai`.
-- Notes (`src/lib/blog.ts`, page `src/pages/BlogPost.tsx`, layout approved Dec 22 2026): every post has a `facts` card and an automatic "On this page" list. `diagram` puts a full-width flow under the title when the whole post is about one flow; `{ diagram }` and `{ table }` blocks go inside the body. The client is named in `facts` only where the post already names it.
-- The home hero (`.hero` in `src/index.css`) sizes the name, photo (`public/profile-cutout.webp`, cut out from the 877px headshot) and side blocks from the viewport so nothing overlaps between 1000 and 1440px; below 1000px it stacks and the Shipped card is hidden. Center the photo with `translate`, never `transform` (the entrance animation owns `transform`).
-- Motion is CSS (`.enter`, `.enter-node`, `.press` in `src/index.css`) so the pre-rendered HTML is readable without JS. Only transform and opacity animate; easing is `cubic-bezier(0.23, 1, 0.32, 1)`; never `ease-in`, never `transition: all`. There is no JS animation library; reduced motion is handled in CSS.
+- Tokens and all component styles: `src/index.css`, exposed as Tailwind colours in `tailwind.config.ts`. Use `hov:` instead of `hover:` so every hover is gated behind `(hover: hover) and (pointer: fine)`.
+- `src/house/`: `world.ts` (the rooms), `people.ts` (the figures), `kit.ts` (geometry), `House.ts` (renderer), `screens.ts` (pictures on screens), `HouseView.tsx` (React wrapper), `sky.ts` (the two sky colours, also in `index.css`).
+- Home page story: `src/lib/story.ts` (`ROOMS`, `LIMITS`, `STEPS`, `QUESTIONS`). Keep every line true to `src/lib/work.ts` and the reviews.
+- Sections in `src/components/sections/`: `Tour` (hero, the pick-a-room screen, attic, over one sticky canvas), `Limits` (what the software refuses to do), `HowItGoes`, `Reviews`, `Questions`, `YourRoom` (the empty room, on Home and Work: the visitor's words on the wall, then a call or an email), `Ask` (the short contact block that ends every other page).
+- Case study diagrams are data: the `diagram` field of each entry in `src/lib/work.ts`, drawn by `src/components/ui/FlowDiagram.tsx`. Nodes must be backed by that case study's text. At most one node is `ai`.
+- Notes (`src/lib/blog.ts`, page `src/pages/BlogPost.tsx`): every post has `facts` and an automatic "On this page" list. `diagram` puts a full-width flow under the title when the whole post is about one flow; `{ diagram }` and `{ table }` blocks go inside the body. The client is named in `facts` only where the post already names it.
+- Motion is CSS, plus the house itself. The pre-rendered HTML must be readable without JS. There is no JS animation library; reduced motion is handled in CSS and in the engine.
+- Page scroll is handled by `<ScrollRestoration />`: no `scroll-behavior: smooth` on `html`, and in-page links are `<Link to="#id">`.
 
 ### Rules that are easy to break
 
-- Text contrast at least 4.5:1. Do not lighten `--muted` or `--ink-2`.
-- Touch targets at least 44px; visible `:focus-visible` outline (2px `--ink`, light on the dark card).
-- Diagrams are decorative: `aria-hidden`. The home hero is a headline plus the profile photo (a `<figure>` with a real `<figcaption>`).
+- Keep pages short (Zeeshan, Dec 24 2026). Never make a visitor scroll through every room: a new home section replaces one, and detail goes behind a click or into a case study.
+- Text contrast at least 4.5:1. Do not lighten `--ink-2`, `--brick` or `--on-night-2`; never use `--cut` for text.
+- Touch targets at least 44px; visible `:focus-visible` outline (3px `--ink`, lamp yellow at night).
+- The house is decorative: `aria-hidden`. What it shows must also be in the text beside it.
 - No price, discount, "founding" or spots wording anywhere on the site. The free-demo link to auxonai.com/launch was removed on Nov 30 2026 (Zeeshan). Every booking link is `BOOKING_LINK` (the discovery call); the contact block button reads `BOOKING_CALL_LABEL` ("Book a 30-minute call"), and the live Pakistan time appears only in that block.
-- No invented numbers, user counts or client metrics. The Upwork line in the hero comes from the verified Upwork profile (`UPWORK_PROOF` in `src/lib/site.ts`). No ad-style cover images with baked-in text.
+- No invented numbers, user counts or client metrics. The Upwork line in the hero comes from the live Upwork profile, last read Dec 24 2026 (`UPWORK_PROOF` in `src/lib/site.ts`). No ad-style cover images with baked-in text.
 - The "Notes" (`/blog`) route stays, but it is hidden from the nav until `src/lib/blog.ts` has a post.
 - Case study screenshots (`screenshots` in `src/lib/work.ts`, files in `public/screens/`) are real captures of the product with fictional or demo data only. Never show real patient, doctor or client data; check each image before adding it.
-- Home work-switcher titles and hero lines live in `src/lib/home.ts` (`FEATURED`, order Dr. AIgent, Jema AIgent, Slack agents, DietTalk, since Dec 17 2026; "Also shipped" is four cards in two columns, CuePilates first; a featured project without a screenshot shows its `MiniDiagram`); each must restate what that case study says. DietTalk stays in the past tense with its exact wording and "2025 to 2026".
+- Each room in `src/lib/story.ts` must restate what its case study says (order: Dr. AIgent, Jema AIgent, Slack agents, DietTalk, CuePilates, Production rescue, TrueCert, Invoice AI). The empty room must never imply limited places. DietTalk stays in the past tense with its exact wording and "2025 to 2026".
 - EMR integration is shipped, never "in progress". Dr. AIgent writes into the clinic's EMR, which is not named (Zeeshan, Dec 17 2026); Jema AIgent writes into four Korean medicine EMRs (한의사랑, OK차트, 닥터스EMR, 한의맥) through the Windows desktop agent (Electron + C#/.NET, Windows UI Automation). Never mention the field-setup tool.
 - Medisoom may be named as the client behind Jema AIgent and Dr. AIgent (Zeeshan, Nov 29 2026). That engagement ran June 2025 to November 2026 (Dr. AIgent); Jema AIgent started November 2025: use those timelines, never "to present", and do not claim he still owns or runs the products. Never imply broad adoption.
 - No "hire me", "open to roles", "available for contract or full-time", relocation or visa wording anywhere on the site. The resume link is the only hiring signal.
-- Testimonials are real Upwork reviews. Never reword and never shorten; always show the full `text`. The current wording comes from the verified proof doc; if a client has not confirmed permission to be named, keep that quote role-only. The home page and About show Danny L (Medisoom); each case study shows the review named by its `testimonial` field.
+- Testimonials are real Upwork reviews. Never reword and never shorten; always show the full `text`. The current wording comes from the verified proof doc; if a client has not confirmed permission to be named, keep that quote role-only. About shows Danny L (Medisoom); the home page shows Danny L, Aaron Phillips and Tess Bartoli; each case study shows the review named by its `testimonial` field.
 
 ## Git
 
@@ -42,5 +45,5 @@ No Claude or Anthropic attribution in commits or PRs: no `Co-Authored-By: Claude
 ## Commands
 
 - `npm run dev` / `npm run build` (SSG + sitemap) / `npm run lint`
-- `node scripts/generate-icons.mjs`: favicons, app icons and `public/og-image.png` from the Z mark.
-- `node scripts/generate-og.mjs`: `public/og/work-*.png`, drawn from the diagrams in `src/lib/work.ts` (these share images still use the older Blueprint drawing; redraw them to match FlowDiagram when they are next touched). Fonts are bundled in `scripts/fonts` and rendered to outlines, so nothing needs to be installed. Needs Node 23.6+ (it imports `work.ts`).
+- `npm run bake:house [-- --draft] [-- room]`: bakes the light of the house into `public/house`. Needed after any change to `world.ts`, `people.ts` or `kit.ts`. Needs Node 23.6+.
+- `npm run render:house`: draws the stills (`public/house`), share images (`public/og-image.png`, `public/og`) and icons with the site's own renderer. Takes `stills`, `og` or `icons` to do one part. Needs Google Chrome.

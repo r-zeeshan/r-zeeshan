@@ -41,8 +41,8 @@ export const LINKS = {
 export const CONTACT_HREF = `mailto:${LINKS.email}`;
 
 // Upwork proof shown in the hero, linking to the profile. Source: personal-ai
-// upwork/profiles/zeeshan.md, connector read 2026-11-16. Update the numbers only from the live profile.
-export const UPWORK_PROOF = 'Top Rated Plus, 21 jobs, 16 reviews';
+// upwork/profiles/zeeshan.md, connector read 2026-12-24. Update the numbers only from the live profile.
+export const UPWORK_PROOF = 'Top Rated Plus, 22 jobs, 17 reviews';
 
 // Credibility line shown under the hero. Only claims that can be backed up.
 export const CREDENTIALS = [
