@@ -1,5 +1,5 @@
-// The finer people: the same poses, round heads and dot eyes as people.ts, but with fingers, creased clothes,
-// combed hair and proper shoes. Used where the room is `rich` (see kit.ts).
+// The people of the house, like the ones in a stop-motion film: round heads and dot eyes, with fingers, creased
+// clothes, combed hair and proper shoes.
 import { hex, type RGB, type Room } from './kit.ts';
 import { add, bend, cross, dot, limb, mix, sheet, smooth, sub, tube, unit, type Person, type Pose, type Tube, type V3 } from './people.ts';
 import type { Mat } from './surface.ts';
@@ -21,9 +21,9 @@ export function figure(m: Room, k: Person, q: Pose) {
   m.fine = 1.7;
   const s = (k.s ?? 1) * 1.09;
   const put = (p: number[][], c: string, mat: Mat, o: Tube = {}) =>
-    tube(m, p.map((v) => v.map((x) => x * s)), c, { ...o, mat, lift: o.lift && o.lift * s, floor: o.floor && o.floor * s, fold: o.fold && ((v, a, n) => o.fold!(v, a, n) * s) });
+    tube(m, p.map((v) => v.map((x) => x * s)), c, { ...o, mat, seg: Math.max(8, Math.round((o.seg ?? 16) * 0.8)), rows: Math.max(3, Math.round((o.rows ?? 12) * 0.86)), lift: o.lift && o.lift * s, floor: o.floor && o.floor * s, fold: o.fold && ((v, a, n) => o.fold!(v, a, n) * s) });
   const sit = q.seat !== undefined;
-  const hip = sit ? q.seat! / s + 0.075 : 0.83;
+  const hip = sit ? q.seat! / s + 0.075 : q.kneel ? 0.45 : 0.83;
   const back = sit ? -0.06 : 0;
   const lean = q.lean ?? 0.05;
   const wide = k.slight ? 0.9 : 1;
@@ -35,10 +35,10 @@ export function figure(m: Room, k: Person, q: Pose) {
   for (const [i, e] of ([1, -1] as const).entries()) {
     const top: V3 = [e * 0.074, hip - 0.005, back + 0.01];
     const f = q.feet?.[i] ?? (sit ? [e * 0.1, 0, 0.33] : [e * 0.085, 0, i ? 0.03 : -0.02]);
-    const [knee, ank] = bend(top, [f[0], 0.085, f[2]], 0.385, 0.38, [e * 0.12, 0, 1]);
+    const [knee, ank]: V3[] = q.kneel ? [[e * 0.1, 0.078, 0.07], [e * 0.095, 0.064, -0.29]] : bend(top, [f[0], 0.085, f[2]], 0.385, 0.38, [e * 0.12, 0, 1]);
     const inner = unit(sub(mix(top, ank, 0.5), knee));
     put(limb(top, knee, ank, [sit ? 0.084 : 0.079, sit ? 0.068 : 0.064, 0.06]), k.legs, 'cloth', {
-      seg: 30, rows: 60, side: [-1, 0, 0], round: [true, false], hem: [false, true],
+      seg: 30, rows: 60, side: [-1, 0, 0], round: [true, false], hem: [false, true], floor: 0.004,
       fold: (v, a, n) => {
         const behind = smooth(-0.3, 0.8, dot(n, inner));
         return (sit ? 0.0062 : 0.0026) * bell(v, 0.5, 0.13) * (0.25 + 0.75 * behind) * ridge(v * 84 + 1.4 * Math.sin(a + i))
@@ -50,7 +50,7 @@ export function figure(m: Room, k: Person, q: Pose) {
       put([[...add(top, [e * 0.004, 0.004, -0.03]), 0.098], [...mix(top, knee, 0.4), 0.094], [...add(mix(top, knee, 0.74), [0, -0.002, 0]), 0.092]], k.top, topMat, {
         seg: 30, rows: 30, side: [-1, 0, 0], round: [true, false], hem: [false, true], fold: (v, a) => 0.0034 * ring(a, 2, v * 5 + i) * smooth(0, 0.5, v) + 0.003 * bell(v, 0.12, 0.16) * ridge(v * 46 + a),
       });
-    shoe(m, k, s, ank, e);
+    shoe(m, k, s, ank, e, q.kneel);
   }
 
   /* body */
@@ -70,7 +70,7 @@ export function figure(m: Room, k: Person, q: Pose) {
     put(trunk, color, mat, { seg: 12, rows: 14, side: X, part: [from, to], lift, thick: true, fold: bodyFold, arc: (v) => [a0 - bow * v, a1 - bow * v] });
   if (knit && !sit) piece(0, 0.07, -Math.PI, Math.PI, 0.005);
   const neck = spine(0.44);
-  put([[...neck, 0.055], [...add(neck, [0, 0.12, 0.006]), 0.052]], k.skin, 'skin', { seg: 24, rows: 6, round: [false, false] });
+  put([[...neck, 0.055], [...add(neck, q.asleep ? [0.02, 0.05, 0.12] : [0, 0.12, 0.006]), 0.052]], k.skin, 'skin', { seg: 24, rows: 6, round: [false, false] });
 
   if (k.shirt) {
     const low = sit ? 0.36 : 0.42;
@@ -128,8 +128,8 @@ export function figure(m: Room, k: Person, q: Pose) {
   }
 
   const [hy, hp, hr] = q.head ?? [0, 0, 0];
-  const hc = add(neck, [0, 0.12 + HEAD * 0.86, 0.018]);
-  m.at(hc[0] * s, hc[1] * s, hc[2] * s, hy, () => head(m, k, s), hp, hr);
+  const hc = add(neck, q.asleep ? [0.05, 0.05, 0.24] : [0, 0.12 + HEAD * 0.86, 0.018]);
+  m.at(hc[0] * s, hc[1] * s, hc[2] * s, hy, () => head(m, k, s, q.asleep), hp, hr);
   m.fine = keep;
 }
 
@@ -174,18 +174,19 @@ function collar(m: Room, s: number, neck: V3, color: string) {
 }
 
 /** A low shoe with a sole, a tongue and laces. */
-function shoe(m: Room, k: Person, s: number, ank: V3, e: number) {
+function shoe(m: Room, k: Person, s: number, ank: V3, e: number, kneel = false) {
   const L = 0.232;
   const light = hex(k.shoes)[1] > 0.3;
   const wid = (t: number) => (0.0385 + 0.0125 * smooth(0.3, 0.72, t)) * (k.slight ? 0.93 : 1) * Math.max(0, 1 - Math.abs(2 * t - 1) ** 3.4) ** 0.42;
-  m.at(ank[0] * s, 0, ank[2] * s, e * 0.2, () => {
+  // on their knees the shoe lies on its laces, with the sole up
+  m.at(ank[0] * s, kneel ? (ank[1] + 0.062) * s : 0, ank[2] * s, e * 0.2, () => {
     const at = (x: number, y: number, t: number): V3 => [x * s, y * s, (-0.066 + t * L) * s];
     const high = (t: number) => (0.036 + 0.05 * (1 - smooth(0.3, 0.68, t))) * Math.max(0, 1 - Math.abs(2 * t - 1) ** 5) ** 0.4;
     const upper = (t: number, a: number, lift = 0): V3 => {
       const [c, n] = [Math.cos(a), Math.sin(a)];
       return at(Math.sign(c) * Math.abs(c) ** 0.8 * (wid(t) + lift), 0.018 + (high(t) + lift) * Math.max(0, n) ** 0.85, t);
     };
-    const P = [...Array(33)].map((_, j) => [...Array(25)].map((_, i) => upper(0.004 + 0.992 * (0.5 - 0.5 * Math.cos((j / 32) * Math.PI)), (i / 24) * Math.PI)));
+    const P = [...Array(33)].map((_, j) => [...Array(25)].map((_, i) => upper(0.0002 + 0.9996 * (0.5 - 0.5 * Math.cos((j / 32) * Math.PI)), (i / 24) * Math.PI)));
     sheet(m, P, { color: k.shoes, mat: 'leather' }, false);
     const sole = [[1.0, 0.0], [1.07, 0.004], [1.09, 0.012], [1.06, 0.0215], [0.9, 0.0225], [0.45, 0.0225]].map(([w, y]) => [...Array(65)].map((_, i) => {
       const a = -Math.PI + (i / 64) * Math.PI * 2;
@@ -194,10 +195,10 @@ function shoe(m: Room, k: Person, s: number, ank: V3, e: number) {
     }));
     sheet(m, sole, { color: light ? '#fbf8f1' : '#17161b', mat: 'plastic' }, true);
     for (const t of [0.45, 0.52, 0.59]) tube(m, [0.32, 0.42, 0.5, 0.58, 0.68].map((a, i) => [...upper(t + (i % 2) * 0.004, a * Math.PI, 0.002), 0.0032 * s]), light ? '#ffffff' : '#3a3742', { seg: 7, rows: 10, mat: 'cloth' });
-  });
+  }, kneel ? Math.PI - 0.16 : 0);
 }
 
-function head(m: Room, k: Person, s: number) {
+function head(m: Room, k: Person, s: number, asleep = false) {
   const R = HEAD * s;
   const skin = hex(k.skin);
   const face = (yaw: number, pitch: number, lift = 0): V3 => {
@@ -214,7 +215,7 @@ function head(m: Room, k: Person, s: number) {
     return nose + 0.006 * bell(w, 0.115, 0.055) * bell(p, -0.165, 0.055) - 0.0038 * bell(w, 0.37, 0.15) * bell(p, 0.09, 0.13)
       + 0.0035 * bell(w, 0.6, 0.24) * bell(p, -0.28, 0.2) + 0.003 * bell(w, 0.36, 0.2) * bell(p, 0.31, 0.07) + 0.0035 * bell(w, 0, 0.25) * bell(p, -0.86, 0.16);
   };
-  const [nu, nv] = [84, 60];
+  const [nu, nv] = [68, 48];
   const yawOf = (u: number) => { const t = 2 * u - 1; return Math.PI * (0.5 * t + 0.5 * t ** 3); };
   const pitchOf = (v: number) => -Math.PI / 2 + 0.002 + v * (Math.PI - 0.004);
   sheet(m, [...Array(nv + 1)].map((_, j) => [...Array(nu + 1)].map((_, i) => face(yawOf(i / nu), pitchOf(j / nv), form(yawOf(i / nu), pitchOf(j / nv))))), {
@@ -226,8 +227,11 @@ function head(m: Room, k: Person, s: number) {
   }, true);
   const line = (p: V3[], r: number[], c: string, mat: Mat, seg = 10) => tube(m, p.map((v, i) => [...v, r[i] * s]), c, { seg, rows: p.length * 5, mat });
   for (const e of [-1, 1]) {
-    m.ball(...face(e * 0.37, 0.06, -0.0095), 0.0195 * s, '#17120f', { seg: 24, mat: 'eye' });
-    m.ball(...face(e * 0.37 - 0.035, 0.105, 0.0072), 0.0036 * s, '#ffffff', { seg: 10, mat: 'paper' });
+    if (asleep) line([-0.13, -0.06, 0, 0.06, 0.13].map((a) => face(e * 0.37 + a, 0.03 + 2.2 * a * a, 0.0005)), [0.002, 0.0042, 0.005, 0.0042, 0.002], '#17120f', 'hair');
+    else {
+      m.ball(...face(e * 0.37, 0.06, -0.0095), 0.0195 * s, '#17120f', { seg: 24, mat: 'eye' });
+      m.ball(...face(e * 0.37 - 0.035, 0.105, 0.0072), 0.0036 * s, '#ffffff', { seg: 10, mat: 'paper' });
+    }
     line([face(e * 0.21, 0.325, 0.003), face(e * 0.3, 0.352, 0.0055), face(e * 0.42, 0.355, 0.005), face(e * 0.55, 0.305, 0.001)], k.slight ? [0.0032, 0.0052, 0.0046, 0.0018] : [0.0045, 0.0072, 0.006, 0.0022], k.hair, 'hair');
     ear(e);
   }
@@ -263,7 +267,7 @@ function head(m: Room, k: Person, s: number) {
     shell(-1.46, 1.46, () => -1.3, (t) => {
       const w = Math.abs(t);
       return -0.7 + 0.27 * smooth(0.18, 0.4, w) - 0.1 * smooth(0.45, 0.75, w) + 0.54 * smooth(0.75, 1.36, w);
-    }, 0.0075, k.beard, 'hair', 96, 24, [0, 0.8]);
+    }, 0.0075, k.beard, 'hair', 80, 18, [0, 0.8]);
     shell(-0.44, 0.44, (t) => -0.425 - 0.42 * t * t, (t) => -0.285 - 0.8 * t * t, 0.0085, k.beard, 'hair', 40, 12, [0, 0.6]);
     shell(-0.25, 0.25, (t) => -0.595 + 1.9 * t * t, (t) => -0.49 + 0.2 * t * t, 0.0038, '#fdf8f0', 'ceramic', 24, 8);
     line([-0.24, -0.12, 0, 0.12, 0.24].map((a) => face(a, -0.625 + 1.9 * a * a, 0.003)), [0.002, 0.0048, 0.0058, 0.0048, 0.002], '#b5675a', 'skin');
@@ -285,7 +289,7 @@ function head(m: Room, k: Person, s: number) {
       return add(add([0, 0, 0], pole, Math.cos(t)), add([0, 0, 0], add([Math.sin(b), 0, 0], Z, Math.cos(b))), Math.sin(t));
     };
     const under = (d: V3) => Math.asin(Math.max(-1, Math.min(1, d[1]))) - low(Math.atan2(d[0], d[2]));
-    const [nu, nv] = [140, 34];
+    const [nu, nv] = [118, 26];
     const P: V3[][] = [...Array(nv + 1)].map(() => []);
     for (let i = 0; i <= nu; i++) {
       const a = -Math.PI + (i / nu) * Math.PI * 2;
@@ -329,6 +333,28 @@ function head(m: Room, k: Person, s: number) {
       lift: (d) => 0.013 + 0.022 * top(d) + 0.022 * top(d, 0.4, 0.75) * smooth(0, 0.7, d[2]),
       groove: (d) => 0.0014 + 0.0026 * top(d, 0.3, 0.8),
     });
+  } else if (k.style === 'long') {
+    // parted a little off the middle, combed down over the ears to the shoulders
+    comb({ front: 0.64, side: -0.22, nape: -0.55, pole: 1.12, twist: 0.1, locks: 13, soft: 0.3, lift: (d) => 0.016 + 0.012 * top(d), groove: () => 0.0019 });
+    const [n, open, rows] = [46, 1.12, 30];
+    const P = [...Array(rows + 1)].map((_, j) => {
+      const v = j / rows;
+      const thick = (0.034 * Math.min(1, Math.sin(Math.min(1, v * 6) * (Math.PI / 2))) + 0.001) * s;
+      const out = R * (1.075 + 0.13 * Math.sin(Math.min(1, v * 1.25) * Math.PI * 0.8) - 0.1 * smooth(0.22, 0, v) - 0.17 * smooth(0.62, 1, v));
+      const row = [...Array(n * 2)].map((_, i): V3 => {
+        const inner = i >= n;
+        const t = inner ? (2 * n - 1 - i) / (n - 1) : i / (n - 1);
+        const a = open + t * (Math.PI * 2 - open * 2);
+        // locks of uneven length that sway a little on the way down
+        const w = out - (inner ? thick : 0) + (inner ? 0 : 0.0034 * s * ring(a, 9, 1.4 * Math.sin(v * 3.2)) * smooth(0, 0.12, v));
+        return [Math.sin(a) * w, (-1.5 + 1.85 * v + 0.035 * ring(a, 5, 0) * (1 - v) ** 3) * R, Math.cos(a) * w * 0.98 - 0.008 * s];
+      });
+      return [...row, row[0]];
+    });
+    sheet(m, P, { color: k.hair, mat: 'hair' }, true);
+    const lock = (p: number[][], r: number[]) => tube(m, p.map(([a, b, l], i) => [...face(a, b, l), r[i] * s]), k.hair, { seg: 16, rows: 26, mat: 'hair' });
+    lock([[0.08, 0.76, 0.008], [0.5, 0.62, 0.014], [0.95, 0.35, 0.013], [1.27, -0.05, 0.01], [1.36, -0.5, 0.012]], [0.01, 0.018, 0.021, 0.018, 0.01]);
+    lock([[-0.02, 0.78, 0.008], [-0.45, 0.66, 0.013], [-0.95, 0.38, 0.013], [-1.27, -0.05, 0.01], [-1.36, -0.5, 0.012]], [0.009, 0.017, 0.021, 0.018, 0.01]);
   } else {
     // pulled back into a bun
     comb({ front: 0.62, side: 0.1, nape: -0.42, pole: 0.5, locks: 17, soft: 0.35, lift: (d) => 0.013 + 0.007 * top(d), groove: () => 0.0017 });

@@ -2,7 +2,7 @@
 // is empty. The furniture restates the case study: see docs/design/v5/DESIGN.md before adding any.
 import { Room, type Look } from './kit.ts';
 import { figure } from './figure.ts';
-import { human, type Person, type Pose } from './people.ts';
+import type { Person, Pose } from './people.ts';
 
 export const W = 4.4; // room width, inside
 export const H = 2.9; // room height, inside
@@ -30,7 +30,9 @@ export function centreOf(id: RoomId): [number, number] {
 }
 const roomAt = (id: RoomId) => {
   const [x, y] = centreOf(id);
-  return new Room(id, x, y - H / 2);
+  const m = new Room(id, x, y - H / 2);
+  m.rich = true;
+  return m;
 };
 
 /* ---------- Furniture ---------- */
@@ -40,7 +42,7 @@ const DARKWOOD = '#6b4530';
 const PAPER = '#f7f4ec';
 const INK = '#2b2a33';
 
-function walls(m: Room, wall: string, floor: string[], opt: { low?: string; ceil?: string; tiles?: boolean } = {}) {
+function walls(m: Room, wall: string, floor: string[], opt: { low?: string; panel?: 'wood' | 'paint'; ceil?: string; tiles?: boolean } = {}) {
   const e = 0.004;
   const [x, z] = [W / 2 - e, D / 2];
   const bk = -z + e;
@@ -59,10 +61,10 @@ function walls(m: Room, wall: string, floor: string[], opt: { low?: string; ceil
   m.quad([-x, H - e, bk], [2 * x, 0, 0], [0, 0, D], { color: opt.ceil ?? '#f3efe6', mat: 'plaster' });
   const low = opt.low;
   if (low) {
-    m.box(0, 0, bk + 0.02, 2 * x, 1.0, 0.04, low, { mat: 'wood', skip: 'kblr' });
-    m.box(-x + 0.02, 0, 0, 0.04, 1.0, D, low, { mat: 'wood', skip: 'lbk' });
-    m.box(x - 0.02, 0, 0, 0.04, 1.0, D, low, { mat: 'wood', skip: 'rbk' });
-    m.box(0, 1.0, bk + 0.035, 2 * x, 0.05, 0.07, low, { mat: 'wood', skip: 'klr' });
+    m.box(0, 0, bk + 0.02, 2 * x, 1.0, 0.04, low, { mat: opt.panel ?? 'paint', skip: 'kblr' });
+    m.box(-x + 0.02, 0, 0, 0.04, 1.0, D, low, { mat: opt.panel ?? 'paint', skip: 'lbk' });
+    m.box(x - 0.02, 0, 0, 0.04, 1.0, D, low, { mat: opt.panel ?? 'paint', skip: 'rbk' });
+    m.box(0, 1.0, bk + 0.035, 2 * x, 0.05, 0.07, low, { mat: opt.panel ?? 'paint', skip: 'klr' });
   } else m.box(0, 0, bk + 0.02, 2 * x, 0.14, 0.04, '#f3efe6', { skip: 'kblr' });
 }
 
@@ -107,29 +109,29 @@ function monitor(m: Room, x: number, y: number, z: number, ry: number, w: number
 
 function plant(m: Room, x: number, y: number, z: number, s: number, pot = '#d9694a', leaf = '#4f7d4b') {
   m.at(x, y, z, 0, () => {
-    m.cyl(0, 0, 0, 0.13 * s, 0.24 * s, pot, { top: 0.17 * s, seg: 14 });
+    m.cyl(0, 0, 0, 0.13 * s, 0.24 * s, pot, { top: 0.17 * s, seg: 14, mat: 'ceramic' });
     const blobs = [[0, 0.5, 0, 0.2], [0.13, 0.42, 0.06, 0.14], [-0.13, 0.44, 0.02, 0.15], [0.03, 0.72, -0.02, 0.15], [-0.05, 0.38, 0.12, 0.12]];
-    for (const [a, b, c, r] of blobs) m.ball(a * s, b * s, c * s, r * s, leaf, { seg: 12 });
+    for (const [a, b, c, r] of blobs) m.ball(a * s, b * s, c * s, r * s, leaf, { seg: 12, mat: 'plastic' });
   });
 }
 
 function tallPlant(m: Room, x: number, z: number, s = 1, pot = '#e9e4d8') {
   m.at(x, 0, z, 0, () => {
-    m.cyl(0, 0, 0, 0.17 * s, 0.32 * s, pot, { top: 0.22 * s, seg: 16 });
+    m.cyl(0, 0, 0, 0.17 * s, 0.32 * s, pot, { top: 0.22 * s, seg: 16, mat: 'ceramic' });
     for (let i = 0; i < 9; i++) {
       const a = i * 2.4;
       const h = 0.75 + (i % 4) * 0.19;
       m.at(Math.sin(a) * 0.05, 0.3 * s, Math.cos(a) * 0.05, a, () => {
-        m.lathe(0, 0, 0, [[0.012, 0], [0.012, h * s * 0.55], [0.09 * s, h * s * 0.75], [0.05 * s, h * s * 0.95], [0.001, h * s * 1.05]], i % 3 ? '#4c7a50' : '#6b9a5b', { seg: 7 });
+        m.lathe(0, 0, 0, [[0.012, 0], [0.012, h * s * 0.55], [0.09 * s, h * s * 0.75], [0.05 * s, h * s * 0.95], [0.001, h * s * 1.05]], i % 3 ? '#4c7a50' : '#6b9a5b', { seg: 7, mat: 'plastic' });
       }, 0.22 + (i % 3) * 0.13);
     }
   });
 }
 
 function pendant(m: Room, x: number, z: number, color: string, power = 7, y = 2.05, r = 0.3) {
-  m.cyl(x, y + 0.2, z, 0.012, H - y - 0.2, INK, { seg: 6 });
+  m.cyl(x, y + 0.2, z, 0.012, H - y - 0.2, INK, { seg: 6, mat: 'metal' });
   m.lathe(x, y, z, [[r, 0], [r * 0.92, 0.06], [r * 0.5, 0.19], [0.05, 0.24], [0.001, 0.25]], color, { seg: 26, mat: 'ceramic' });
-  m.lathe(x, y + 0.002, z, [[0.04, 0.2], [r * 0.46, 0.17], [r * 0.88, 0.05], [r * 0.98, 0]], '#fff6e4', { seg: 26 });
+  m.lathe(x, y + 0.002, z, [[0.04, 0.2], [r * 0.46, 0.17], [r * 0.88, 0.05], [r * 0.98, 0]], '#fff6e4', { seg: 26, mat: 'ceramic' });
   m.ball(x, y + 0.05, z, 0.085, '#fff1cf', { glow: 'lamp', seg: 14 });
   m.lamp(x, y + 0.03, z, 0.1, power);
 }
@@ -147,11 +149,11 @@ function books(m: Room, x: number, y: number, z: number, w: number, seed: number
 }
 
 function shelf(m: Room, x: number, y: number, w: number, color = WOOD, z = -D / 2 + 0.16) {
-  m.box(x, y, z, w, 0.05, 0.28, color, { r: 0.01 });
+  m.box(x, y, z, w, 0.05, 0.28, color, { r: 0.01, mat: 'wood' });
 }
 
 function frame(m: Room, x: number, y: number, w: number, h: number, tex: string, color = DARKWOOD) {
-  m.box(x, y, -D / 2 + 0.035, w + 0.1, h + 0.1, 0.05, color, { skip: 'k' });
+  m.box(x, y, -D / 2 + 0.035, w + 0.1, h + 0.1, 0.05, color, { skip: 'k', mat: 'wood' });
   m.quad([x - w / 2, y + 0.05, -D / 2 + 0.064], [w, 0, 0], [0, h, 0], { tex });
 }
 
@@ -169,12 +171,12 @@ function papers(m: Room, x: number, y: number, z: number, h: number, seed: numbe
 
 const who = (m: Room, x: number, z: number, ry: number, p: Person, q: Pose, y = 0, extra?: () => void) =>
   m.at(x, y, z, ry, () => {
-    (m.rich ? figure : human)(m, p, q);
+    figure(m, p, q);
     extra?.();
   });
 /** A sheet of paper or a phone in someone's hands. */
 const hold = (m: Room, x: number, y: number, z: number, w: number, h: number, tip: number, color = PAPER, d = 0.012) =>
-  m.at(x, y, z, 0, () => m.box(0, -h / 2, 0, w, h, d, color, { r: Math.min(0.006, d / 2.1) }), tip);
+  m.at(x, y, z, 0, () => m.box(0, -h / 2, 0, w, h, d, color, { r: Math.min(0.006, d / 2.1), mat: 'paper' }), tip);
 
 /** Height of a chair for people with legs. */
 const SEAT = 0.47;
@@ -189,11 +191,11 @@ function studio() {
   pendant(m, -0.28, 0.0, '#f2ead8', 6.5);
   // reformers
   const reformer = (x: number, z: number) => {
-    m.box(x, 0.2, z, 0.62, 0.07, 1.75, '#e8dcc6', { r: 0.02 });
-    m.box(x, 0.27, z - 0.12, 0.54, 0.1, 0.95, '#5d7a5c', { r: 0.04 });
-    m.box(x, 0.27, z - 0.72, 0.5, 0.16, 0.2, '#5d7a5c', { r: 0.05 });
-    for (const a of [-0.25, 0.25]) for (const b of [-0.8, 0.8]) m.box(x + a, 0, z + b, 0.07, 0.2, 0.07, '#cdb894', { skip: 'tb' });
-    m.box(x, 0.27, z + 0.78, 0.6, 0.15, 0.05, '#cdb894');
+    m.box(x, 0.2, z, 0.62, 0.07, 1.75, '#e8dcc6', { r: 0.02, mat: 'wood' });
+    m.box(x, 0.27, z - 0.12, 0.54, 0.1, 0.95, '#5d7a5c', { r: 0.04, mat: 'leather' });
+    m.box(x, 0.27, z - 0.72, 0.5, 0.16, 0.2, '#5d7a5c', { r: 0.05, mat: 'leather' });
+    for (const a of [-0.25, 0.25]) for (const b of [-0.8, 0.8]) m.box(x + a, 0, z + b, 0.07, 0.2, 0.07, '#cdb894', { skip: 'tb', mat: 'wood' });
+    m.box(x, 0.27, z + 0.78, 0.6, 0.15, 0.05, '#cdb894', { mat: 'wood' });
   };
   reformer(-1.35, 0.45);
   reformer(-0.35, 0.45);
@@ -212,12 +214,12 @@ function studio() {
   // before: a wall of handwritten plans
   m.group('notes', 'before', [1.0, 1.4, -1.7], () => {
     for (let i = 0; i < 11; i++)
-      m.at(0.45 + (i % 4) * 0.36, 1.2 + Math.floor(i / 4) * 0.42, -D / 2 + 0.03, 0, () => m.box(0, 0, 0, 0.27, 0.34, 0.012, ['#fbf3cf', '#f6f1e6', '#f3d9c8'][i % 3], { r: 0.003, skip: 'k' }), 0, ((i * 7) % 5) * 0.045 - 0.09);
+      m.at(0.45 + (i % 4) * 0.36, 1.2 + Math.floor(i / 4) * 0.42, -D / 2 + 0.03, 0, () => m.box(0, 0, 0, 0.27, 0.34, 0.012, ['#fbf3cf', '#f6f1e6', '#f3d9c8'][i % 3], { r: 0.003, skip: 'k', mat: 'paper' }), 0, ((i * 7) % 5) * 0.045 - 0.09);
   });
   m.group('floornotes', 'before', [1.5, 0, 0.9], () => {
-    for (let i = 0; i < 7; i++) m.at(1.35 + ((i * 5) % 7) * 0.1, 0.006, 0.75 + ((i * 3) % 5) * 0.17, i * 1.1, () => m.box(0, 0, 0, 0.25, 0.012, 0.33, '#f8f1dc', { r: 0.003, skip: 'b' }));
+    for (let i = 0; i < 7; i++) m.at(1.35 + ((i * 5) % 7) * 0.1, 0.006, 0.75 + ((i * 3) % 5) * 0.17, i * 1.1, () => m.box(0, 0, 0, 0.25, 0.012, 0.33, '#f8f1dc', { r: 0.003, skip: 'b', mat: 'paper' }));
   });
-  for (const [x, c] of [[0, '#d98f73'], [1, '#8ea67c'], [2, '#e0b04b']] as const) m.at(1.98, 0.13 + x * 0.24, -1.45, 0, () => m.lathe(0, 0, 0, [[0.001, -0.5], [0.11, -0.49], [0.11, 0.49], [0.001, 0.5]], c, { seg: 14 }), Math.PI / 2);
+  for (const [x, c] of [[0, '#d98f73'], [1, '#8ea67c'], [2, '#e0b04b']] as const) m.at(1.98, 0.13 + x * 0.24, -1.45, 0, () => m.lathe(0, 0, 0, [[0.001, -0.5], [0.11, -0.49], [0.11, 0.49], [0.001, 0.5]], c, { seg: 14, mat: 'cloth' }), Math.PI / 2);
   tallPlant(m, -1.95, -1.4, 1.05);
   return m;
 }
@@ -230,20 +232,20 @@ function clinic() {
   // the doctor's desk, screen turned so we can read it
   table(m, -0.85, -0.55, 1.9, 0.8, 0.82, '#e9dcc7', '#c9b897');
   monitor(m, -1.05, 0.82, -0.72, 0.16, 1.12, 0.84, 'dr-aigent', 0.9);
-  m.box(-0.95, 0.82, -0.3, 0.52, 0.025, 0.17, '#f1f1ee', { r: 0.008 });
-  m.box(-0.15, 0.82, -0.45, 0.13, 0.05, 0.13, '#f4b942', { r: 0.02 }); // the recorder
+  m.box(-0.95, 0.82, -0.3, 0.52, 0.025, 0.17, '#f1f1ee', { r: 0.008, mat: 'plastic' });
+  m.box(-0.15, 0.82, -0.45, 0.13, 0.05, 0.13, '#f4b942', { r: 0.02, mat: 'plastic' }); // the recorder
   m.group('chair', 'always', [-0.1, 0, 0.45], () => chair(m, -0.1, 0.45, 1.1, '#4c62c9', SEAT));
-  m.group('doctor', 'always', [-0.1, 0, 0.45], () => m.at(-0.1, 0, 0.45, 1.1, () => human(m, {
+  m.group('doctor', 'always', [-0.1, 0, 0.45], () => m.at(-0.1, 0, 0.45, 1.1, () => figure(m, {
     skin: '#edc6a4', hair: '#1d1a1f', style: 'short', top: '#fbfbf8', shirt: '#7f9bd0', coat: true, legs: '#4a5670', shoes: '#33303a',
   }, { seat: SEAT, lean: 0.1, head: [0.1, 0.06, 0.04], hands: [[0.13, 0.62, 0.23], [-0.2, 0.76, 0.3]], fingers: [[-0.4, -0.15, 1], [0.35, 0.35, 1]] })));
   chair(m, 1.15, 0.55, -1.35, '#c98d62', SEAT);
-  m.at(1.15, 0, 0.55, -1.35, () => human(m, {
+  m.at(1.15, 0, 0.55, -1.35, () => figure(m, {
     skin: '#e9bd98', hair: '#5d5856', style: 'bun', top: '#d0705a', legs: '#6a5568', shoes: '#efe6d6', slight: true, s: 0.95,
   }, { seat: SEAT, lean: 0.06, head: [-0.12, 0.03, -0.06], hands: [[0.05, 0.62, 0.24], [-0.05, 0.63, 0.22]], fingers: [[-1, -0.1, 0.5], [1, -0.1, 0.5]] }));
   // couch
-  m.box(1.2, 0, -1.25, 1.65, 0.42, 0.68, '#e5e2da', { r: 0.02 });
-  m.box(1.2, 0.42, -1.25, 1.65, 0.12, 0.68, '#4c62c9', { r: 0.05 });
-  m.box(1.85, 0.54, -1.25, 0.32, 0.1, 0.5, '#fbfbf8', { r: 0.045 });
+  m.box(1.2, 0, -1.25, 1.65, 0.42, 0.68, '#e5e2da', { r: 0.02, mat: 'paint' });
+  m.box(1.2, 0.42, -1.25, 1.65, 0.12, 0.68, '#4c62c9', { r: 0.05, mat: 'leather' });
+  m.box(1.85, 0.54, -1.25, 0.32, 0.1, 0.5, '#fbfbf8', { r: 0.045, mat: 'cloth' });
   frame(m, -1.72, 1.55, 0.5, 0.66, 'chart', '#f7f4ec');
   m.group('stacks', 'before', [-1.6, 0, 0.5], () => {
     papers(m, -1.75, 0.0, 0.35, 0.9, 3);
@@ -260,7 +262,7 @@ function office() {
   pendant(m, 0.1, 0.1, '#2f6b52', 6.5);
   table(m, 0.35, -0.45, 2.1, 0.85, 0.82, '#a4663f', '#83502f');
   monitor(m, 0.35, 0.82, -0.62, 0, 1.2, 0.76, 'truecert', 0.9);
-  m.box(0.35, 0.82, -0.2, 0.5, 0.025, 0.16, '#f1f1ee', { r: 0.008 });
+  m.box(0.35, 0.82, -0.2, 0.5, 0.025, 0.16, '#f1f1ee', { r: 0.008, mat: 'plastic' });
   chair(m, 1.05, 0.5, -0.95, '#2f6b52', SEAT);
   const staff: Person = { skin: '#e8bd9b', hair: '#8b6a4a', style: 'short', top: '#7c9a6b', shirt: '#f7f4ec', legs: '#4a4a52', shoes: '#6b4530' };
   m.group('who-busy', 'before', [1.05, 0, 0.5], () => who(m, 1.05, 0.5, -0.95, staff, {
@@ -268,7 +270,7 @@ function office() {
   }, 0, () => hold(m, 0, 0.86, 0.35, 0.3, 0.38, -0.5)));
   m.group('who-calm', 'after', [1.05, 0, 0.5], () => who(m, 1.05, 0.5, -0.95, staff, {
     seat: SEAT, lean: -0.03, head: [-0.25, 0, 0.06], hands: [[0.13, 0.62, 0.24], [-0.1, 0.72, 0.25]], fingers: [[-0.4, -0.15, 1], [0.8, 0.1, 0.5]],
-  }, 0, () => m.cyl(-0.02, 0.72, 0.33, 0.045, 0.1, '#e2543a', { seg: 14 })));
+  }, 0, () => m.cyl(-0.02, 0.72, 0.33, 0.045, 0.1, '#e2543a', { seg: 14, mat: 'ceramic' })));
   // before: the process on paper
   m.group('stacks', 'before', [0, 0, 0.6], () => {
     papers(m, -1.85, 0, -0.2, 2.1, 1);
@@ -282,22 +284,22 @@ function office() {
   });
   m.group('award', 'after', [1.5, 2.2, -1.7], () => frame(m, 1.5, 1.92, 0.72, 0.56, 'award', '#a4663f'));
   m.group('tidy', 'after', [-1.6, 0, 0.2], () => {
-    m.box(-1.62, 0, 0.2, 0.95, 0.09, 0.95, '#2f6b52', { r: 0.04 });
-    m.box(-1.62, 0.09, 0.2, 0.9, 0.34, 0.86, '#3b8265', { r: 0.1 });
-    m.box(-1.62, 0.3, -0.17, 0.9, 0.55, 0.2, '#3b8265', { r: 0.09 });
+    m.box(-1.62, 0, 0.2, 0.95, 0.09, 0.95, '#2f6b52', { r: 0.04, mat: 'wood' });
+    m.box(-1.62, 0.09, 0.2, 0.9, 0.34, 0.86, '#3b8265', { r: 0.1, mat: 'cloth' });
+    m.box(-1.62, 0.3, -0.17, 0.9, 0.55, 0.2, '#3b8265', { r: 0.09, mat: 'cloth' });
     // the client fills it in themselves
     who(m, -1.55, 0.24, 0.42, { skin: '#c98f68', hair: '#2a1f1c', style: 'long', top: '#d98c5f', legs: '#3d4a63', shoes: '#efe6d6', slight: true, s: 0.94 }, {
       seat: 0.44, lean: 0.1, head: [0, 0.3, 0], hands: [[0.1, 0.63, 0.27], [-0.1, 0.63, 0.27]], fingers: [[-0.2, -0.1, 1], [0.2, -0.1, 1]],
     }, 0, () => {
-      m.box(0, 0.605, 0.32, 0.4, 0.022, 0.27, '#c9ced8', { r: 0.008 });
-      m.at(0, 0.62, 0.45, 0, () => m.box(0, 0, 0, 0.4, 0.27, 0.016, '#c9ced8', { r: 0.007 }), 0.28);
+      m.box(0, 0.605, 0.32, 0.4, 0.022, 0.27, '#c9ced8', { r: 0.008, mat: 'metal' });
+      m.at(0, 0.62, 0.45, 0, () => m.box(0, 0, 0, 0.4, 0.27, 0.016, '#c9ced8', { r: 0.007, mat: 'metal' }), 0.28);
     });
     tallPlant(m, 1.85, 0.75, 0.95, '#d9694a');
   });
   // recycling bins
   for (const [i, c] of (['#3b82b0', '#e0b04b', '#4f9a63'] as const).entries()) {
-    m.box(1.2 + i * 0.36, 0, -1.5, 0.31, 0.52, 0.34, c, { r: 0.03 });
-    m.box(1.2 + i * 0.36, 0.53, -1.5, 0.34, 0.06, 0.37, c, { r: 0.02 });
+    m.box(1.2 + i * 0.36, 0, -1.5, 0.31, 0.52, 0.34, c, { r: 0.03, mat: 'plastic' });
+    m.box(1.2 + i * 0.36, 0.53, -1.5, 0.34, 0.06, 0.37, c, { r: 0.02, mat: 'plastic' });
   }
   return m;
 }
@@ -309,9 +311,9 @@ function machineRoom() {
   // racks
   for (let i = 0; i < 3; i++) {
     const x = -1.62 + i * 0.86;
-    m.box(x, 0, -1.3, 0.78, 2.15, 0.75, '#2d2c36', { r: 0.02 });
+    m.box(x, 0, -1.3, 0.78, 2.15, 0.75, '#2d2c36', { r: 0.02, mat: 'metal' });
     for (let j = 0; j < 6; j++) {
-      m.box(x, 0.16 + j * 0.32, -0.92, 0.66, 0.25, 0.04, '#464453', { r: 0.012, skip: 'k' });
+      m.box(x, 0.16 + j * 0.32, -0.92, 0.66, 0.25, 0.04, '#464453', { r: 0.012, skip: 'k', mat: 'plastic' });
       for (let l = 0; l < 3; l++) {
         const bad = (i * 6 + j + l) % 4 === 1;
         m.group(bad ? 'badlights' : 'lights', bad ? 'before' : 'always', [0, 0, 0], () => m.box(x - 0.24 + l * 0.09, 0.26 + j * 0.32, -0.893, 0.045, 0.045, 0.02, bad ? '#ff5a3c' : '#78e08f', { glow: bad ? 'bad' : 'good', skip: 'k', r: 0.004 }));
@@ -323,22 +325,22 @@ function machineRoom() {
   m.box(1.35, 0, -0.55, 1.15, 0.16, 1.15, '#5d4c5a', { r: 0.03 });
   m.group('database', 'after', [1.35, 0.16, -0.55], () => {
     for (let i = 0; i < 3; i++) {
-      m.cyl(1.35, 0.17 + i * 0.36, -0.55, 0.42, 0.32, '#f0c24b', { seg: 34 });
-      m.cyl(1.35, 0.485 + i * 0.36, -0.55, 0.38, 0.05, '#a8822a', { seg: 30 });
+      m.cyl(1.35, 0.17 + i * 0.36, -0.55, 0.42, 0.32, '#f0c24b', { seg: 34, mat: 'metal' });
+      m.cyl(1.35, 0.485 + i * 0.36, -0.55, 0.38, 0.05, '#a8822a', { seg: 30, mat: 'metal' });
     }
   });
   // the hole where it was
   m.group('hole', 'before', [1.35, 0.16, -0.55], () => {
     m.cyl(1.35, 0.161, -0.55, 0.42, 0.012, '#2a222b', { seg: 30 });
-    for (let i = 0; i < 6; i++) m.at(1.35 + Math.sin(i * 1.9) * 0.62, 0.02, -0.3 + Math.cos(i * 1.9) * 0.55, i, () => m.box(0, 0, 0, 0.2, 0.05, 0.13, '#f0c24b', { r: 0.01 }));
+    for (let i = 0; i < 6; i++) m.at(1.35 + Math.sin(i * 1.9) * 0.62, 0.02, -0.3 + Math.cos(i * 1.9) * 0.55, i, () => m.box(0, 0, 0, 0.2, 0.05, 0.13, '#f0c24b', { r: 0.01, mat: 'metal' }));
   });
   // the guard: a barrier in front of it
   m.group('guard', 'after', [0.72, 0, 0.3], () => {
     for (const x of [0.72, 1.98]) {
-      m.cyl(x, 0, 0.3, 0.06, 0.86, '#f7f4ec', { seg: 12 });
-      m.cyl(x, 0, 0.3, 0.14, 0.05, INK, { seg: 14 });
+      m.cyl(x, 0, 0.3, 0.06, 0.86, '#f7f4ec', { seg: 12, mat: 'plastic' });
+      m.cyl(x, 0, 0.3, 0.14, 0.05, INK, { seg: 14, mat: 'plastic' });
     }
-    for (let i = 0; i < 6; i++) m.box(0.84 + i * 0.204, 0.62, 0.3, 0.2, 0.13, 0.06, i % 2 ? '#f7f4ec' : '#e2543a', { r: 0.008 });
+    for (let i = 0; i < 6; i++) m.box(0.84 + i * 0.204, 0.62, 0.3, 0.2, 0.13, 0.06, i % 2 ? '#f7f4ec' : '#e2543a', { r: 0.008, mat: 'plastic' });
   });
   const founder: Person = { skin: '#f0c9ab', hair: '#a8743d', style: 'short', top: '#c9a14a', shirt: '#f7f4ec', legs: '#46506b', shoes: '#efe6d6' };
   m.group('who-stuck', 'before', [-0.75, 0, 0.55], () => who(m, -0.95, 0.55, 0.9, founder, {
@@ -347,14 +349,13 @@ function machineRoom() {
   m.group('who-glad', 'after', [-0.75, 0, 0.55], () => who(m, -0.98, 0.55, 0.65, founder, {
     lean: 0, head: [0.2, -0.05, -0.05], hands: [[0.36, 1.12, 0.26], [-0.23, 0.8, 0.05]], fingers: [[0.5, 0.75, 0.4], [0.05, -1, 0.1]], elbows: [[0.6, -1, 0], [-0.5, -0.4, -1]],
   }));
-  m.box(-1.75, 0, 0.6, 0.5, 0.42, 0.42, '#a77b52', { r: 0.01 });
+  m.box(-1.75, 0, 0.6, 0.5, 0.42, 0.42, '#a77b52', { r: 0.01, mat: 'paper' });
   return m;
 }
 
 function herbal() {
   const m = roomAt('jema');
-  m.rich = true;
-  walls(m, '#e7c9a4', ['#8d5a3c', '#83523a', '#986444'], { low: '#b97b52' });
+  walls(m, '#e7c9a4', ['#8d5a3c', '#83523a', '#986444'], { low: '#b97b52', panel: 'wood' });
   // the medicine cabinet: a wall of small drawers
   m.box(-0.75, 0, -1.52, 2.7, 2.3, 0.44, '#7a3f28', { r: 0.02, mat: 'wood' });
   for (let i = 0; i < 9; i++)
@@ -403,31 +404,31 @@ function agents() {
   pendant(m, 0.2, 0.35, '#f0c24b', 6.5);
   // two agents. Before, nothing holds them. After, each works in its own container.
   const robot = (x: number, body: string, seed: number) => {
-    m.box(x, 0, -0.95, 1.05, 0.12, 1.0, '#4b3a57', { r: 0.02 });
+    m.box(x, 0, -0.95, 1.05, 0.12, 1.0, '#4b3a57', { r: 0.02, mat: 'metal' });
     m.group(`cage${seed}`, 'after', [x, 0.12, -0.95], () => {
-      for (const a of [-0.49, 0.49]) for (const b of [-0.46, 0.46]) m.box(x + a, 0.12, -0.95 + b, 0.045, 1.75, 0.045, '#4b3a57', { skip: 'tb', r: 0.008 });
-      m.box(x, 1.87, -0.95, 1.05, 0.08, 1.0, '#4b3a57', { r: 0.02 });
+      for (const a of [-0.49, 0.49]) for (const b of [-0.46, 0.46]) m.box(x + a, 0.12, -0.95 + b, 0.045, 1.75, 0.045, '#4b3a57', { skip: 'tb', r: 0.008, mat: 'metal' });
+      m.box(x, 1.87, -0.95, 1.05, 0.08, 1.0, '#4b3a57', { r: 0.02, mat: 'metal' });
     });
     m.at(x, 0.12, -0.95, 0.12, () => {
-      m.box(0, 0.1, 0, 0.5, 0.56, 0.36, body, { r: 0.08 });
-      m.box(0, 0.72, 0, 0.58, 0.42, 0.42, '#f7f4ec', { r: 0.1 });
-      m.box(0, 0.8, 0.2, 0.42, 0.24, 0.03, '#2b2a33', { r: 0.012 });
+      m.box(0, 0.1, 0, 0.5, 0.56, 0.36, body, { r: 0.08, mat: 'plastic' });
+      m.box(0, 0.72, 0, 0.58, 0.42, 0.42, '#f7f4ec', { r: 0.1, mat: 'plastic' });
+      m.box(0, 0.8, 0.2, 0.42, 0.24, 0.03, '#2b2a33', { r: 0.012, mat: 'plastic' });
       for (const e of [-0.1, 0.1]) {
         m.group('goodeyes', 'after', [0, 0, 0], () => m.box(e, 0.87, 0.21, 0.06, 0.1, 0.02, '#78e08f', { glow: 'good', r: 0.006, skip: 'k' }));
         m.group('badeyes', 'before', [0, 0, 0], () => m.box(e, 0.87, 0.21, 0.06, 0.1, 0.02, '#ff5a3c', { glow: 'bad', r: 0.006, skip: 'k' }));
       }
-      m.cyl(0, 1.14, 0, 0.015, 0.16, INK, { seg: 6 });
-      m.ball(0, 1.33, 0, 0.045, '#f0c24b', { seg: 10 });
-      m.box(-0.15, 0, 0, 0.13, 0.1, 0.24, INK, { r: 0.02 });
-      m.box(0.15, 0, 0, 0.13, 0.1, 0.24, INK, { r: 0.02 });
+      m.cyl(0, 1.14, 0, 0.015, 0.16, INK, { seg: 6, mat: 'plastic' });
+      m.ball(0, 1.33, 0, 0.045, '#f0c24b', { seg: 10, mat: 'metal' });
+      m.box(-0.15, 0, 0, 0.13, 0.1, 0.24, INK, { r: 0.02, mat: 'plastic' });
+      m.box(0.15, 0, 0, 0.13, 0.1, 0.24, INK, { r: 0.02, mat: 'plastic' });
     });
   };
   robot(-1.55, '#6fb0d8', 1);
   robot(-0.46, '#e27a5c', 2);
   // the person who approves: asleep while the work waits, then at the button
   table(m, 1.35, 0.2, 1.3, 0.72, 0.78, '#f0e6d6', '#b9a98f');
-  m.cyl(1.02, 0.78, 0.1, 0.14, 0.045, INK, { seg: 20 });
-  m.cyl(1.02, 0.825, 0.1, 0.105, 0.065, '#4fae6a', { seg: 20 });
+  m.cyl(1.02, 0.78, 0.1, 0.14, 0.045, INK, { seg: 20, mat: 'plastic' });
+  m.cyl(1.02, 0.825, 0.1, 0.105, 0.065, '#4fae6a', { seg: 20, mat: 'plastic' });
   monitor(m, 1.72, 0.78, 0.22, -0.35, 0.46, 0.34, 'slack', 0.4);
   const lead: Person = { skin: '#b67c55', hair: '#241c1c', style: 'long', top: '#8c4a6b', legs: '#3b3f52', shoes: '#efe6d6', slight: true, s: 0.96 };
   m.group('who-asleep', 'before', [1.3, 0, -0.35], () => {
@@ -452,20 +453,20 @@ function kitchen() {
   windowPane(m, -0.15, 1.4, 1.05, 1.0);
   pendant(m, -0.1, 0.4, '#e0743c', 6.5);
   // the patient's side: counter and fridge
-  m.box(-0.2, 0, -1.42, 1.7, 0.85, 0.62, '#7fa08c', { r: 0.015 });
-  m.box(-0.2, 0.85, -1.4, 1.76, 0.06, 0.68, '#f3ece0', { r: 0.015 });
+  m.box(-0.2, 0, -1.42, 1.7, 0.85, 0.62, '#7fa08c', { r: 0.015, mat: 'paint' });
+  m.box(-0.2, 0.85, -1.4, 1.76, 0.06, 0.68, '#f3ece0', { r: 0.015, mat: 'ceramic' });
   for (let i = 0; i < 3; i++) {
     m.box(-0.75 + i * 0.55, 0.1, -1.1, 0.5, 0.66, 0.03, '#8db09b', { r: 0.012, skip: 'k' });
-    m.box(-0.58 + i * 0.55, 0.62, -1.075, 0.03, 0.1, 0.03, '#e8c15a', { r: 0.008 });
+    m.box(-0.58 + i * 0.55, 0.62, -1.075, 0.03, 0.1, 0.03, '#e8c15a', { r: 0.008, mat: 'metal' });
   }
-  m.box(-1.6, 0, -1.35, 0.85, 1.95, 0.75, '#e0743c', { r: 0.08 });
+  m.box(-1.6, 0, -1.35, 0.85, 1.95, 0.75, '#e0743c', { r: 0.08, mat: 'plastic' });
   m.box(-1.6, 1.28, -0.965, 0.8, 0.015, 0.02, '#a94f22', { r: 0.004 });
-  m.box(-1.28, 1.38, -0.95, 0.04, 0.3, 0.05, '#f3ece0', { r: 0.015 });
-  m.box(-1.28, 0.8, -0.95, 0.04, 0.38, 0.05, '#f3ece0', { r: 0.015 });
-  m.cyl(-0.62, 0, 0.42, 0.26, 0.05, '#b98352', { seg: 20 });
-  m.cyl(-0.62, 0.05, 0.42, 0.055, 0.62, '#b98352', { seg: 12 });
-  m.cyl(-0.62, 0.67, 0.42, 0.52, 0.055, '#d5a06e', { seg: 36 });
-  m.cyl(-0.72, 0.725, 0.42, 0.19, 0.028, '#fbfbf8', { seg: 24 });
+  m.box(-1.28, 1.38, -0.95, 0.04, 0.3, 0.05, '#f3ece0', { r: 0.015, mat: 'ceramic' });
+  m.box(-1.28, 0.8, -0.95, 0.04, 0.38, 0.05, '#f3ece0', { r: 0.015, mat: 'ceramic' });
+  m.cyl(-0.62, 0, 0.42, 0.26, 0.05, '#b98352', { seg: 20, mat: 'wood' });
+  m.cyl(-0.62, 0.05, 0.42, 0.055, 0.62, '#b98352', { seg: 12, mat: 'wood' });
+  m.cyl(-0.62, 0.67, 0.42, 0.52, 0.055, '#d5a06e', { seg: 36, mat: 'wood' });
+  m.cyl(-0.72, 0.725, 0.42, 0.19, 0.028, '#fbfbf8', { seg: 24, mat: 'ceramic' });
   for (const [x, z, c] of [[-0.78, 0.38, '#6fa35a'], [-0.67, 0.47, '#d9534a'], [-0.68, 0.35, '#f0c24b'], [-0.78, 0.49, '#e9e0c9']] as const) m.ball(x, 0.775, z, 0.055, c, { seg: 10 });
   chair(m, -1.4, 0.42, 1.35, '#7fa08c', SEAT);
   const patient: Person = { skin: '#c98f68', hair: '#2a1f1c', style: 'short', top: '#4f7fa3', legs: '#4c4238', shoes: '#efe6d6' };
@@ -474,8 +475,8 @@ function kitchen() {
     seat: SEAT, lean: 0.2, head: [0, 0.3, 0], hands: [[0.14, 0.7, 0.33], [-0.1, 0.71, 0.33]], fingers: [[-0.5, -0.1, 0.8], [0.35, -0.3, 0.8]],
   }));
   m.group('diary', 'before', [-0.6, 0.72, 0.5], () => {
-    m.at(-0.92, 0.725, 0.55, 1.2, () => m.box(0, 0, 0, 0.2, 0.012, 0.27, '#fbf3cf', { r: 0.004 }));
-    m.at(-0.4, 0.725, 0.55, 0.5, () => m.box(0, 0, 0, 0.2, 0.012, 0.27, PAPER, { r: 0.004 }));
+    m.at(-0.92, 0.725, 0.55, 1.2, () => m.box(0, 0, 0, 0.2, 0.012, 0.27, '#fbf3cf', { r: 0.004, mat: 'paper' }));
+    m.at(-0.4, 0.725, 0.55, 0.5, () => m.box(0, 0, 0, 0.2, 0.012, 0.27, PAPER, { r: 0.004, mat: 'paper' }));
     papers(m, 1.2, 0.78, -0.2, 0.4, 3);
     papers(m, 1.75, 0.78, -0.05, 0.6, 8);
     for (let i = 0; i < 4; i++) m.box(-1.83 + (i % 2) * 0.24, 1.36 + Math.floor(i / 2) * 0.26, -0.965, 0.16, 0.2, 0.012, ['#fbf3cf', PAPER, '#f3d9c8', '#fbf3cf'][i], { r: 0.003, skip: 'k' });
@@ -485,9 +486,9 @@ function kitchen() {
     seat: SEAT, lean: 0.06, head: [0, 0.22, 0], hands: [[0.07, 0.9, 0.31], [-0.07, 0.9, 0.31]], fingers: [[-0.35, 0.7, 0.4], [0.35, 0.7, 0.4]],
   }, 0, () => hold(m, 0, 1.08, 0.39, 0.13, 0.25, -0.5, '#26262d', 0.018)));
   m.group('phone', 'after', [-0.3, 0.725, 0.5], () => m.at(-0.36, 0.725, 0.5, 0.05, () => {
-    m.box(0, 0.0, -0.02, 0.29, 0.53, 0.03, '#26262d', { r: 0.028 });
+    m.box(0, 0.0, -0.02, 0.29, 0.53, 0.03, '#26262d', { r: 0.028, mat: 'plastic' });
     m.screen(0, 0.265, 0.001, 0.25, 0.47, { tex: 'diettalk' }, 0.4);
-    m.box(0, 0, -0.08, 0.1, 0.18, 0.05, '#26262d', { r: 0.01 });
+    m.box(0, 0, -0.08, 0.1, 0.18, 0.05, '#26262d', { r: 0.01, mat: 'plastic' });
   }, -0.2));
   // the doctor's side: a desk, and the same record on it
   table(m, 1.5, -0.25, 1.15, 0.7, 0.78, '#e9dcc7', '#c9b897');
@@ -507,18 +508,18 @@ function postRoom() {
   walls(m, '#a9cbc6', ['#c99e6f', '#bf9364', '#d2a97b'], { low: '#5f9791' });
   pendant(m, -0.2, 0.2, '#f7f4ec', 6.5);
   // pigeonholes, one per vendor
-  m.box(-1.1, 1.05, -1.6, 1.75, 1.45, 0.34, '#e9dcc0', { r: 0.015 });
+  m.box(-1.1, 1.05, -1.6, 1.75, 1.45, 0.34, '#e9dcc0', { r: 0.015, mat: 'wood' });
   for (let i = 0; i < 5; i++)
     for (let j = 0; j < 4; j++) {
-      m.box(-1.77 + i * 0.335, 1.11 + j * 0.35, -1.435, 0.295, 0.3, 0.02, '#8b7350', { r: 0.004, skip: 'k' });
-      if ((i * 3 + j * 5) % 4) m.box(-1.77 + i * 0.335, 1.12 + j * 0.35, -1.42, 0.2, 0.08 + ((i + j) % 3) * 0.05, 0.03, PAPER, { r: 0.004, skip: 'k' });
+      m.box(-1.77 + i * 0.335, 1.11 + j * 0.35, -1.435, 0.295, 0.3, 0.02, '#8b7350', { r: 0.004, skip: 'k', mat: 'wood' });
+      if ((i * 3 + j * 5) % 4) m.box(-1.77 + i * 0.335, 1.12 + j * 0.35, -1.42, 0.2, 0.08 + ((i + j) % 3) * 0.05, 0.03, PAPER, { r: 0.004, skip: 'k', mat: 'paper' });
     }
   // the reader: paper in, rows out
-  m.box(0.2, 0, -0.75, 1.5, 0.75, 0.85, '#d9694a', { r: 0.06 });
-  m.box(0.2, 0.75, -0.75, 0.85, 0.3, 0.6, '#f7f4ec', { r: 0.05 });
+  m.box(0.2, 0, -0.75, 1.5, 0.75, 0.85, '#d9694a', { r: 0.06, mat: 'plastic' });
+  m.box(0.2, 0.75, -0.75, 0.85, 0.3, 0.6, '#f7f4ec', { r: 0.05, mat: 'plastic' });
   m.box(0.2, 0.83, -0.44, 0.62, 0.035, 0.03, INK, { r: 0.008 });
-  m.at(0.2, 1.05, -0.8, 0, () => m.box(0, 0, 0, 0.42, 0.5, 0.012, PAPER, { r: 0.003 }), -0.25);
-  m.at(0.2, 0.84, -0.3, 0, () => m.box(0, 0, 0, 0.42, 0.012, 0.3, PAPER, { r: 0.003 }), 0.12);
+  m.at(0.2, 1.05, -0.8, 0, () => m.box(0, 0, 0, 0.42, 0.5, 0.012, PAPER, { r: 0.003, mat: 'paper' }), -0.25);
+  m.at(0.2, 0.84, -0.3, 0, () => m.box(0, 0, 0, 0.42, 0.012, 0.3, PAPER, { r: 0.003, mat: 'paper' }), 0.12);
   monitor(m, 1.35, 1.2, -1.7, 0, 1.3, 0.85, 'invoice', 0.9, false);
   papers(m, -1.55, 0, -0.75, 0.8, 3);
   papers(m, -1.0, 0, -0.95, 0.5, 6);
@@ -551,82 +552,83 @@ function emptyRoom() {
   m.quad([-0.38, 0.98, -D / 2 + 0.012], [2.45, 0, 0], [0, 1.55, 0], { tex: 'words' });
   // ready to start: a ladder, a pot of paint, a rolled plan
   m.at(-1.75, 0, 0.35, 0.35, () => {
-    for (const a of [-0.2, 0.2]) m.box(a, 0, 0, 0.05, 1.7, 0.06, WOOD, { r: 0.01 });
-    for (let i = 0; i < 5; i++) m.box(0, 0.25 + i * 0.3, 0, 0.38, 0.045, 0.05, WOOD, { r: 0.01 });
+    for (const a of [-0.2, 0.2]) m.box(a, 0, 0, 0.05, 1.7, 0.06, WOOD, { r: 0.01, mat: 'wood' });
+    for (let i = 0; i < 5; i++) m.box(0, 0.25 + i * 0.3, 0, 0.38, 0.045, 0.05, WOOD, { r: 0.01, mat: 'wood' });
   }, -0.2);
-  m.cyl(-1.2, 0, 0.95, 0.14, 0.24, '#f7f4ec', { seg: 18 });
+  m.cyl(-1.2, 0, 0.95, 0.14, 0.24, '#f7f4ec', { seg: 18, mat: 'metal' });
   m.cyl(-1.2, 0.225, 0.95, 0.12, 0.02, '#f0c24b', { seg: 18 });
-  m.box(1.45, 0, 0.2, 0.62, 0.5, 0.5, '#c79a63', { r: 0.012 });
-  m.box(1.45, 0.5, 0.2, 0.12, 0.004, 0.5, '#e9dcc0', { r: 0.001 });
-  m.box(1.3, 0.5, 0.18, 0.42, 0.34, 0.38, '#d2a874', { r: 0.012 });
+  m.box(1.45, 0, 0.2, 0.62, 0.5, 0.5, '#c79a63', { r: 0.012, mat: 'paper' });
+  m.box(1.45, 0.5, 0.2, 0.12, 0.004, 0.5, '#e9dcc0', { r: 0.001, mat: 'paper' });
+  m.box(1.3, 0.5, 0.18, 0.42, 0.34, 0.38, '#d2a874', { r: 0.012, mat: 'paper' });
   return m;
 }
 
 function attic() {
   const m = new Room('attic', 0, TOP);
+  m.rich = true;
   const e = 0.004;
   const [hw, rise] = [FULL / 2, 3.75];
   // floor boards, back gable, the two slopes from inside
-  for (let i = 0; i < 9; i++) m.quad([-hw, e, -D / 2 + ((i + 1) * D) / 9], [hw * 2, 0, 0], [0, 0, -D / 9], { color: ['#b07c52', '#a87349', '#ba875c'][(i * 5) % 3] });
-  m.patch(24, 1, hw * 2, rise, { color: '#e8d5b5' }, (u, v) => {
+  for (let i = 0; i < 9; i++) m.quad([-hw, e, -D / 2 + ((i + 1) * D) / 9], [hw * 2, 0, 0], [0, 0, -D / 9], { color: ['#b07c52', '#a87349', '#ba875c'][(i * 5) % 3], mat: 'wood' });
+  m.patch(24, 1, hw * 2, rise, { color: '#e8d5b5', mat: 'plaster' }, (u, v) => {
     const x = -hw + u * hw * 2;
     return [x, v * rise * (1 - Math.abs(x) / hw), -D / 2 + e, 0, 0, 1];
   });
   const L = Math.hypot(hw, rise);
-  m.quad([-hw, 0, D / 2], [0, 0, -D], [hw, rise, 0], { color: '#dcc29b' });
-  m.quad([0, rise, D / 2], [0, 0, -D], [hw, -rise, 0], { color: '#dcc29b' });
+  m.quad([-hw, 0, D / 2], [0, 0, -D], [hw, rise, 0], { color: '#dcc29b', mat: 'wood' });
+  m.quad([0, rise, D / 2], [0, 0, -D], [hw, -rise, 0], { color: '#dcc29b', mat: 'wood' });
   // rafters
   for (let i = 0; i < 4; i++) {
     const z = -1.35 + i * 0.95;
-    for (const s of [-1, 1]) m.at((s * hw) / 2, rise / 2, z, 0, () => m.box(0, -0.12, 0, L, 0.12, 0.1, '#9a6a43', { r: 0.01 }), 0, -s * Math.atan2(rise, hw));
+    for (const s of [-1, 1]) m.at((s * hw) / 2, rise / 2, z, 0, () => m.box(0, -0.12, 0, L, 0.12, 0.1, '#9a6a43', { r: 0.01, mat: 'wood' }), 0, -s * Math.atan2(rise, hw));
   }
   // the round window
   m.at(0, 2.35, -D / 2 + 0.03, 0, () => {
     m.lathe(0, 0, 0, [[0.52, 0], [0.0001, 0]], '#dcecf5', { glow: 'day', seg: 32 });
-    m.lathe(0, 0, 0, [[0.62, 0], [0.62, 0.08], [0.5, 0.08], [0.5, 0]], '#f7f4ec', { seg: 32 });
-    m.box(0, 0, 0, 1.0, 0.04, 0.04, '#f7f4ec');
-    m.box(0, 0, 0, 0.04, 0.04, 1.0, '#f7f4ec');
+    m.lathe(0, 0, 0, [[0.62, 0], [0.62, 0.08], [0.5, 0.08], [0.5, 0]], '#f7f4ec', { seg: 32, mat: 'cloth' });
+    m.box(0, 0, 0, 1.0, 0.04, 0.04, '#f7f4ec', { mat: 'cloth' });
+    m.box(0, 0, 0, 0.04, 0.04, 1.0, '#f7f4ec', { mat: 'cloth' });
   }, Math.PI / 2);
   // his desk
   table(m, 0.15, -0.6, 2.7, 0.9, 0.82, '#c98d57', '#8a5a37');
   monitor(m, -0.42, 0.82, -0.78, 0.12, 1.02, 0.64, 'code', 0.7);
   monitor(m, 0.72, 0.82, -0.78, -0.14, 1.02, 0.64, 'status', 0.7);
-  m.box(0.12, 0.82, -0.32, 0.54, 0.025, 0.17, '#f1f1ee', { r: 0.008 });
-  m.cyl(-0.95, 0.82, -0.35, 0.06, 0.11, '#e2543a', { seg: 14 });
+  m.box(0.12, 0.82, -0.32, 0.54, 0.025, 0.17, '#f1f1ee', { r: 0.008, mat: 'plastic' });
+  m.cyl(-0.95, 0.82, -0.35, 0.06, 0.11, '#e2543a', { seg: 14, mat: 'ceramic' });
   // desk lamp
   m.at(1.36, 0.82, -0.62, 0, () => {
-    m.cyl(0, 0, 0, 0.11, 0.03, INK, { seg: 16 });
-    m.cyl(0, 0.03, 0, 0.014, 0.55, INK, { seg: 6 });
-    m.lathe(0, 0.5, 0.0, [[0.19, 0], [0.08, 0.17], [0.001, 0.18]], '#e2543a', { seg: 22 });
+    m.cyl(0, 0, 0, 0.11, 0.03, INK, { seg: 16, mat: 'metal' });
+    m.cyl(0, 0.03, 0, 0.014, 0.55, INK, { seg: 6, mat: 'metal' });
+    m.lathe(0, 0.5, 0.0, [[0.19, 0], [0.08, 0.17], [0.001, 0.18]], '#e2543a', { seg: 22, mat: 'ceramic' });
     m.ball(0, 0.53, 0, 0.055, '#fff1cf', { glow: 'lamp', seg: 12 });
     m.lamp(0, 0.5, 0, 0.07, 2.6);
   });
   pendant(m, -0.95, 1.05, '#2f6b52', 6.5, 2.05);
   chair(m, 0.15, 0.4, 0.3, '#2f6b52', SEAT);
-  m.group('me', 'always', [0.15, 0, 0.4], () => m.at(0.15, 0, 0.4, 0.3, () => human(m, ME, {
+  m.group('me', 'always', [0.15, 0, 0.4], () => m.at(0.15, 0, 0.4, 0.3, () => figure(m, ME, {
     seat: SEAT, lean: 0.04, head: [-0.2, -0.04, 0.05], hands: [[0.095, 0.605, 0.2], [-0.095, 0.605, 0.22]], fingers: [[-0.12, -0.12, 1], [0.12, -0.12, 1]],
   })));
   // he stays: a bed, a kettle, coats by the stairs
-  m.box(3.15, 0, -0.75, 1.15, 0.3, 1.9, '#8a5a37', { r: 0.02 });
-  m.box(3.15, 0.3, -0.75, 1.1, 0.2, 1.84, '#f7f4ec', { r: 0.07 });
-  m.box(3.15, 0.36, -0.35, 1.16, 0.17, 1.15, '#c9573f', { r: 0.07 });
-  m.box(3.15, 0.48, -1.4, 0.8, 0.16, 0.4, '#fbfbf8', { r: 0.07 });
-  m.box(2.2, 0, -1.4, 0.45, 0.5, 0.45, '#8a5a37', { r: 0.015 });
+  m.box(3.15, 0, -0.75, 1.15, 0.3, 1.9, '#8a5a37', { r: 0.02, mat: 'wood' });
+  m.box(3.15, 0.3, -0.75, 1.1, 0.2, 1.84, '#f7f4ec', { r: 0.07, mat: 'cloth' });
+  m.box(3.15, 0.36, -0.35, 1.16, 0.17, 1.15, '#c9573f', { r: 0.07, mat: 'knit' });
+  m.box(3.15, 0.48, -1.4, 0.8, 0.16, 0.4, '#fbfbf8', { r: 0.07, mat: 'cloth' });
+  m.box(2.2, 0, -1.4, 0.45, 0.5, 0.45, '#8a5a37', { r: 0.015, mat: 'wood' });
   books(m, 2.2, 0.5, -1.4, 0.3, 3);
   // bookcase
-  m.box(-2.35, 0, -1.55, 1.7, 1.5, 0.08, '#8a5a37', { skip: 'k' });
-  for (let i = 0; i < 4; i++) m.box(-2.35, i * 0.48, -1.4, 1.7, 0.05, 0.34, '#a06c43', { r: 0.008 });
-  for (const s of [-1, 1]) m.box(-2.35 + s * 0.83, 0, -1.4, 0.05, 1.5, 0.34, '#a06c43', { r: 0.008 });
+  m.box(-2.35, 0, -1.55, 1.7, 1.5, 0.08, '#8a5a37', { skip: 'k', mat: 'wood' });
+  for (let i = 0; i < 4; i++) m.box(-2.35, i * 0.48, -1.4, 1.7, 0.05, 0.34, '#a06c43', { r: 0.008, mat: 'wood' });
+  for (const s of [-1, 1]) m.box(-2.35 + s * 0.83, 0, -1.4, 0.05, 1.5, 0.34, '#a06c43', { r: 0.008, mat: 'wood' });
   for (let i = 0; i < 3; i++) {
     books(m, -2.7, 0.05 + i * 0.48, -1.38, 0.72, i * 5 + 1);
     books(m, -1.92, 0.05 + i * 0.48, -1.38, 0.5 - i * 0.1, i * 3 + 2);
   }
   plant(m, -2.8, 1.49, -1.38, 0.7);
   // boxes under the slope, a rug
-  m.cyl(0.15, 0.006, 0.55, 1.15, 0.014, '#e7b84a', { seg: 48 });
-  m.cyl(0.15, 0.018, 0.55, 0.85, 0.008, '#d0705a', { seg: 48 });
-  m.box(-4.0, 0, -0.8, 0.7, 0.6, 0.6, '#c79a63', { r: 0.012 });
-  m.box(-4.0, 0.6, -0.8, 0.5, 0.35, 0.45, '#b98a55', { r: 0.012 });
+  m.cyl(0.15, 0.006, 0.55, 1.15, 0.014, '#e7b84a', { seg: 48, mat: 'knit' });
+  m.cyl(0.15, 0.018, 0.55, 0.85, 0.008, '#d0705a', { seg: 48, mat: 'knit' });
+  m.box(-4.0, 0, -0.8, 0.7, 0.6, 0.6, '#c79a63', { r: 0.012, mat: 'paper' });
+  m.box(-4.0, 0.6, -0.8, 0.5, 0.35, 0.45, '#b98a55', { r: 0.012, mat: 'paper' });
   tallPlant(m, -3.25, 0.4, 0.8);
   return m;
 }
@@ -693,10 +695,10 @@ const BUILD: Record<RoomId, () => Room> = {
 export const buildRoom = (id: RoomId) => BUILD[id]();
 export const buildHouse = () => ROOM_IDS.map(buildRoom);
 
-/** Light map sizes, in texels. The four rooms of the tour and the attic get the most. */
+/** Light map sizes, in texels. The browser reads the baked size from light.json. */
 export const MAP: Record<RoomId, number> = {
-  'dr-aigent': 832, jema: 1152, 'slack-agents': 832, diettalk: 832, empty: 832, attic: 832,
-  cuepilates: 704, 'production-rescue': 704, truecert: 704, 'invoice-ai': 704, shell: 832, yard: 640,
+  'dr-aigent': 1024, jema: 1152, 'slack-agents': 1024, diettalk: 1088, empty: 832, attic: 1088,
+  cuepilates: 1024, 'production-rescue': 1024, truecert: 1088, 'invoice-ai': 1024, shell: 832, yard: 640,
 };
 
 /** Zeeshan on their feet, talking with one hand. */

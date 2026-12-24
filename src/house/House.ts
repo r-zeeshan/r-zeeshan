@@ -30,16 +30,19 @@ export interface Box {
   h: number;
 }
 
+/** The brightest glow. It is stored as a share of this. */
+const GLOW_MAX = 6;
+
 const VERT = /* glsl */ `
 attribute vec3 tint; attribute vec4 glow;
 varying vec2 vUv; varying vec3 vTint; varying vec4 vGlow; varying vec3 vN;
-void main(){ vUv = uv; vTint = tint; vGlow = glow; vN = normalize(mat3(modelMatrix) * normal);
+void main(){ vUv = uv; vTint = tint; vGlow = glow * vec4(vec3(${GLOW_MAX.toFixed(1)}), 1.); vN = normalize(mat3(modelMatrix) * normal);
   gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.); }`;
 
 const RICH_VERT = /* glsl */ `
 attribute vec3 tint; attribute vec4 glow; attribute vec3 surf;
 varying vec2 vUv; varying vec3 vTint; varying vec4 vGlow; varying vec3 vN; varying vec3 vSurf; varying vec3 vPos;
-void main(){ vUv = uv; vTint = tint; vGlow = glow; vSurf = surf; vN = normalize(mat3(modelMatrix) * normal);
+void main(){ vUv = uv; vTint = tint; vGlow = glow * vec4(vec3(${GLOW_MAX.toFixed(1)}), 1.); vSurf = surf; vN = normalize(mat3(modelMatrix) * normal);
   vec4 w = modelMatrix * vec4(position, 1.); vPos = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 
 const TONE = /* glsl */ `
@@ -61,18 +64,6 @@ void main(){
   // lamps and lights shine; windows show the sky
   c = mix(c + vGlow.rgb, uPane, vGlow.a);
   gl_FragColor = vec4(tone(c * uDim), 1.);
-}`;
-
-const FIG_FRAG = /* glsl */ `
-precision highp float;
-uniform float uLamp, uDay, uScr, uExpo, uDim, uAlpha; uniform vec3 uNight; uniform vec3 uProbe[6];
-varying vec3 vTint; varying vec3 vN; varying vec4 vGlow;
-${TONE}
-void main(){
-  vec3 n = normalize(vN); vec3 q = n * n;
-  vec3 L = q.x * (n.x > 0. ? uProbe[0] : uProbe[1]) + q.y * (n.y > 0. ? uProbe[2] : uProbe[3]) + q.z * (n.z > 0. ? uProbe[4] : uProbe[5]);
-  vec3 light = vec3(1.3,.93,.56) * L.r * uLamp + vec3(1.06,1.,.93) * L.g * uDay + vec3(.72,.9,1.18) * L.b * uScr + uNight * L.g;
-  gl_FragColor = vec4(tone(vTint * light * uDim), uAlpha);
 }`;
 
 /** The same light as FRAG, on surfaces that have a grain and a shine. */
@@ -135,6 +126,7 @@ const clamp = (v: number) => Math.max(0, Math.min(1, v));
 interface Live {
   id: RoomId;
   mats: ShaderMaterial[];
+  shapes: BufferGeometry[];
   screens: MeshBasicMaterial[];
   windows: ShaderMaterial[];
   parts: Record<string, Group>;
@@ -166,6 +158,7 @@ export class House {
   private live = new Map<RoomId, Live>();
   private z = new Group();
   private zMat!: ShaderMaterial;
+  private zBody!: BufferGeometry;
   private zAt: RoomId = 'attic';
   private zFrom: RoomId = 'attic';
   private zT = 1;
@@ -219,7 +212,7 @@ export class House {
       pack(m.patches, this.sizes[id]);
       const blank = new Texture();
       const map: { t: Texture } = { t: blank };
-      const L: Live = { id, mats: [], screens: [], windows: [], parts: {}, pivots: m.pivots, when: m.when, now: 0, goal: 0, swap: 0 };
+      const L: Live = { id, mats: [], shapes: [], screens: [], windows: [], parts: {}, pivots: m.pivots, when: m.when, now: 0, goal: 0, swap: 0 };
       const byGroup = new Map<string, Patch[]>();
       let list = m.patches;
       if (id === 'yard') {
@@ -234,7 +227,11 @@ export class House {
         const mat = this.material(m);
         L.mats.push(mat);
         const plain = ps.filter((p) => !p.tex);
-        if (plain.length) g.add(new Mesh(this.geometry(plain, this.sizes[id], pv), mat));
+        if (plain.length) {
+          const shape = this.geometry(plain, this.sizes[id], pv);
+          L.shapes.push(shape);
+          g.add(new Mesh(shape, mat));
+        }
         for (const p of ps.filter((q) => q.tex)) {
           const t = p.tex === 'words' ? this.words : paint(p.tex!, '');
           const lit = p.tex !== 'words' && !['award', 'chart', 'rules'].includes(p.tex!);
@@ -290,7 +287,12 @@ export class House {
       nv += (p.nu + 1) * (p.nv + 1);
       ni += p.nu * p.nv * 6;
     }
-    const [pos, nor, uv, tint, glow, idx] = [new Float32Array(nv * 3), new Float32Array(nv * 3), new Float32Array(nv * 2), new Float32Array(nv * 3), new Float32Array(nv * 4), new Uint32Array(ni)];
+    // small number types where the eye can't tell: this is most of what a phone has to hold
+    const [pos, nor, uv, tint, glow] = [new Float32Array(nv * 3), new Int16Array(nv * 4), new Uint16Array(nv * 2), new Uint16Array(nv * 4), new Uint8Array(nv * 4)];
+    const idx = new Uint32Array(ni);
+    // the same shapes with every second row and column left out, for when they are small on screen
+    const far: number[] = [];
+    const put16 = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 65535);
     const surf = new Float32Array(nv * 3);
     let [v, i] = [0, 0];
     for (const p of ps) {
@@ -311,15 +313,15 @@ export class House {
           const k = (b * s + a) * 3;
           for (let c = 0; c < 3; c++) {
             pos[v * 3 + c] = p.P[k + c] - pv[c];
-            nor[v * 3 + c] = p.N[k + c];
-            tint[v * 3 + c] = p.color[c] * (p.tones ? p.tones[k + c] : 1);
-            glow[v * 4 + c] = p.glow ? GLOW[p.glow][c] : 0;
+            nor[v * 4 + c] = Math.round(p.N[k + c] * 32767);
+            tint[v * 4 + c] = put16(p.color[c] * (p.tones ? p.tones[k + c] : 1));
+            glow[v * 4 + c] = p.glow ? Math.round((GLOW[p.glow][c] / GLOW_MAX) * 255) : 0;
           }
-          glow[v * 4 + 3] = p.glow === 'day' ? 1 : 0;
+          glow[v * 4 + 3] = p.glow === 'day' ? 255 : 0;
           const [fu, fv] = [us[a] / (us[p.nu] || 1), vs[b] / (vs[p.nv] || 1)];
           surf.set([(turn ? fv * gv : fu * gu) + cut, (turn ? fu * gu : fv * gv) + (p.mat === 2 ? cut * 1.7 : 0), p.mat], v * 3);
-          if (p.tex) uv.set([fu, fv], v * 2);
-          else uv.set([(X + 0.5 + fu * (w - 1)) / size, 1 - (Y + 0.5 + fv * (h - 1)) / size], v * 2);
+          if (p.tex) uv.set([put16(fu), put16(fv)], v * 2);
+          else uv.set([put16((X + 0.5 + fu * (w - 1)) / size), put16(1 - (Y + 0.5 + fv * (h - 1)) / size)], v * 2);
         }
       for (let b = 0; b < p.nv; b++)
         for (let a = 0; a < p.nu; a++) {
@@ -327,15 +329,27 @@ export class House {
           idx.set([q, q + 1, q + s + 1, q, q + s + 1, q + s], i);
           i += 6;
         }
+      const [ju, jv] = [p.nu > 7 ? 2 : 1, p.nv > 7 ? 2 : 1];
+      for (let b = 0; b < p.nv; b += jv)
+        for (let a = 0; a < p.nu; a += ju) {
+          const [b1, a1] = [Math.min(p.nv, b + jv), Math.min(p.nu, a + ju)];
+          const [q0, q1, q2, q3] = [start + b * s + a, start + b * s + a1, start + b1 * s + a1, start + b1 * s + a];
+          far.push(q0, q1, q2, q0, q2, q3);
+        }
     }
+    const both = new Uint32Array(ni + far.length);
+    both.set(idx);
+    both.set(far, ni);
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(pos, 3));
-    g.setAttribute('normal', new BufferAttribute(nor, 3));
-    g.setAttribute('uv', new BufferAttribute(uv, 2));
-    g.setAttribute('tint', new BufferAttribute(tint, 3));
-    g.setAttribute('glow', new BufferAttribute(glow, 4));
+    g.setAttribute('normal', new BufferAttribute(nor, 4, true));
+    g.setAttribute('uv', new BufferAttribute(uv, 2, true));
+    g.setAttribute('tint', new BufferAttribute(tint, 4, true));
+    g.setAttribute('glow', new BufferAttribute(glow, 4, true));
     g.setAttribute('surf', new BufferAttribute(surf, 3));
-    g.setIndex(new BufferAttribute(idx, 1));
+    g.setIndex(new BufferAttribute(both, 1));
+    g.setDrawRange(0, ni);
+    g.userData = { near: ni, far: far.length };
     return g;
   }
 
@@ -370,7 +384,7 @@ export class House {
   private addZeeshan() {
     const g0 = standing();
     this.zMat = new ShaderMaterial({
-      vertexShader: g0.rich ? RICH_VERT : VERT, fragmentShader: g0.rich ? RICH_FIG_FRAG : FIG_FRAG,
+      vertexShader: RICH_VERT, fragmentShader: RICH_FIG_FRAG,
       uniforms: {
         uMap: { value: null }, uHas: { value: 0 }, uLampP: { value: new Vector3(0, 3, 1) }, uSun: { value: new Vector3(...SUN) },
         uLamp: { value: 1 }, uDay: { value: 0 }, uScr: { value: 0 }, uExpo: { value: 1 }, uDim: { value: 1 }, uAlpha: { value: 1 }, uNight: { value: new Color(0, 0, 0) },
@@ -379,8 +393,10 @@ export class House {
     });
     const size = this.sizes.me ?? 512;
     pack(g0.patches, size);
-    this.z.add(new Mesh(this.geometry(g0.patches, size, [0, 0, 0]), this.zMat));
-    if (g0.rich && this.sizes.me)
+    const body = new Mesh(this.geometry(g0.patches, size, [0, 0, 0]), this.zMat);
+    this.z.add(body);
+    this.zBody = body.geometry;
+    if (this.sizes.me)
       new TextureLoader().loadAsync('/house/me.webp').then((t) => {
         t.colorSpace = NoColorSpace;
         t.minFilter = LinearFilter;
@@ -545,6 +561,10 @@ export class House {
     this.cam.setViewOffset(this.w, this.h, (0.5 - L.cx) * this.w, (0.5 - L.cy) * this.h, this.w, this.h);
     this.first = false;
 
+    // full detail only for the room the camera is at, and only when it is large enough to see
+    const big = (this.h * this.r.getPixelRatio()) / (2 * L.half) > 110;
+    const detail = (g: BufferGeometry, full: boolean) => (full ? g.setDrawRange(0, g.userData.near) : g.setDrawRange(g.userData.near, g.userData.far));
+
     /* rooms */
     const sky = this.sky.now;
     const target = this.shot.room;
@@ -552,6 +572,11 @@ export class House {
       const R = this.live.get(id);
       if (!R) continue;
       const outside = id === 'shell' || id === 'yard';
+      if (!outside) {
+        const [x, y] = centreOf(id);
+        const full = big && Math.hypot(x - L.x, y - L.y) < 3;
+        for (const g of R.shapes) detail(g, full);
+      }
       // unlit rooms go dark while another room is the subject
       const goal = outside ? sky : all ? 1 : id === target ? this.shot.done ?? 1 : R.goal;
       R.goal = goal;
@@ -646,6 +671,7 @@ export class House {
     this.z.visible = this.zAt !== 'attic' && this.live.has(this.zAt);
     this.blob.visible = this.zAt !== 'attic' && this.z.visible;
     this.blob.scale.setScalar(1 - hop * 0.8);
+    detail(this.zBody, big);
     const home = this.live.get(this.zAt);
     const pr = this.probes[this.zAt];
     if (home) {
