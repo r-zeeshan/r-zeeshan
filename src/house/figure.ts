@@ -29,7 +29,7 @@ export function figure(m: Room, k: Person, q: Pose) {
   const wide = k.slight ? 0.9 : 1;
   const spine = (h: number): V3 => [0, hip + h * Math.cos(lean), back + h * Math.sin(lean)];
   const knit = !k.coat && !k.shirt;
-  const topMat: Mat = knit ? 'knit' : 'cloth';
+  const topMat: Mat = knit && !k.sport ? 'knit' : 'cloth';
 
   /* legs and shoes */
   for (const [i, e] of ([1, -1] as const).entries()) {
@@ -68,7 +68,6 @@ export function figure(m: Room, k: Person, q: Pose) {
   put(trunk, k.top, topMat, { seg: 52, rows: 60, side: X, round: [sit, false], hem: [!sit, true], fold: bodyFold });
   const piece = (from: number, to: number, a0: number, a1: number, lift: number, color = k.top, mat: Mat = topMat, bow = 0) =>
     put(trunk, color, mat, { seg: 12, rows: 14, side: X, part: [from, to], lift, thick: true, fold: bodyFold, arc: (v) => [a0 - bow * v, a1 - bow * v] });
-  if (knit && !sit) piece(0, 0.07, -Math.PI, Math.PI, 0.005);
   const neck = spine(0.44);
   put([[...neck, 0.055], [...add(neck, q.asleep ? [0.02, 0.05, 0.12] : [0, 0.12, 0.006]), 0.052]], k.skin, 'skin', { seg: 24, rows: 6, round: [false, false] });
 
@@ -95,11 +94,11 @@ export function figure(m: Room, k: Person, q: Pose) {
     }
     collar(m, s, neck, k.shirt);
   } else {
-    // a rolled, ribbed collar
-    m.at(neck[0] * s, (neck[1] + 0.036) * s, neck[2] * s, 0, () => m.lathe(0, 0, 0, [...Array(17)].map((_, i) => {
+    // a rolled, ribbed collar, or a flat neckline for sport
+    m.at(neck[0] * s, (neck[1] + (k.sport ? 0.012 : 0.036)) * s, neck[2] * s, 0, () => m.lathe(0, 0, 0, [...Array(17)].map((_, i) => {
       const t = (i / 16) * Math.PI * 2;
-      return [(0.0635 + Math.cos(t) * 0.0145) * s, Math.sin(t) * 0.033 * s];
-    }), k.top, { seg: 40, mat: 'knit' }), 0.1);
+      return k.sport ? [(0.066 + Math.cos(t) * 0.009) * s, Math.sin(t) * 0.013 * s] : [(0.0635 + Math.cos(t) * 0.0145) * s, Math.sin(t) * 0.033 * s];
+    }), k.top, { seg: 40, mat: topMat }), 0.1);
   }
   if (k.coat) {
     const y = neck[1];

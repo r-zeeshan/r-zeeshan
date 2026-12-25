@@ -236,7 +236,7 @@ export class House {
           const t = p.tex === 'words' ? this.words : paint(p.tex!, '');
           const lit = p.tex !== 'words' && !['award', 'chart', 'rules'].includes(p.tex!);
           const mm = new MeshBasicMaterial({ map: t, transparent: p.tex === 'words', side: DoubleSide });
-          mm.userData = { lit, words: p.tex === 'words' };
+          mm.userData = { lit, words: p.tex === 'words', before: m.when[name] === 'before' };
           L.screens.push(mm);
           g.add(new Mesh(this.geometry([p], 1, pv), mm));
         }
@@ -614,6 +614,7 @@ export class House {
       const lit = clamp(R.now * 1.4 - 0.2);
       for (const s of R.screens) {
         if (s.userData.words) s.opacity = clamp(R.now * 1.4 - 0.2);
+        else if (s.userData.before) s.color.setScalar(0.8); // what was on the screen before the work
         else if (s.userData.lit) s.color.setScalar(id === 'attic' ? 0.95 : 0.13 + 0.82 * lit);
         else s.color.setScalar(0.25 + 0.6 * day * (all ? 0.7 : 1));
       }

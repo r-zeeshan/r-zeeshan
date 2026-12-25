@@ -369,8 +369,8 @@ if (!isMainThread) {
     if (!m.packed) (m.density = pack(m.patches, size)), (m.packed = true);
     const p = m.patches[i];
     const out = new Float32Array(sab, base, size * size * 6);
-    const spp = (draft ? 36 : m.rich ? 150 : 110) * (outside ? 0.6 : 1);
-    const direct = draft ? 10 : m.rich ? 40 : 24;
+    const spp = (draft ? 36 : m.rich ? 120 : 110) * (outside ? 0.6 : 1);
+    const direct = draft ? 10 : m.rich ? 34 : 24;
     texels(p, EPS, (o, x, y, z, nx, ny, nz) => {
       light(x, y, z, nx, ny, nz, lamps, screens, spp, direct, dOut, iOut);
       for (let c = 0; c < 3; c++) (out[o * 6 + c] = dOut[c]), (out[o * 6 + 3 + c] = iOut[c]);

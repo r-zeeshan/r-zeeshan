@@ -10,7 +10,7 @@ const SHOTS: Record<string, string> = {
 };
 const SIZE: Record<string, [number, number]> = {
   'dr-aigent': [1024, 768], jema: [1024, 768], cuepilates: [1024, 650], portal: [1024, 648], diettalk: [420, 790], truecert: [820, 520], code: [820, 514], status: [820, 514],
-  slack: [512, 374], rules: [640, 390], award: [560, 436], chart: [400, 528], invoice: [900, 588], words: [1410, 870],
+  slack: [512, 374], rules: [640, 390], award: [560, 436], chart: [400, 528], invoice: [900, 588], emr: [800, 620], 'emr-empty': [800, 620], sheet: [900, 588], down: [760, 440], guard: [760, 440], report: [420, 790], words: [1410, 870],
 };
 const F = "'Schibsted Grotesk Variable', 'Helvetica Neue', Arial, sans-serif";
 const S = "'Young Serif', Georgia, serif";
@@ -63,6 +63,70 @@ export function paint(name: string, text: string, reuse?: CanvasTexture): Canvas
       bar(x + 16, y + 20, 150 + ((i * 53) % 110), 11, '#c2d1c5');
       bar(x + 326, y + 12, 27, 27, '#4f9a63');
     }
+  } else if (name === 'emr' || name === 'emr-empty') {
+    // a clinic's records program, the kind that has no way in for other software: no real product, no names
+    const done = name === 'emr';
+    bar(0, 0, w, h, '#d9dde3', 0);
+    bar(0, 0, w, 46, '#44546e', 0);
+    say('Patient chart', 20, 32, 24, '#fff');
+    for (let i = 0; i < 3; i++) bar(w - 38 * (i + 1), 13, 22, 20, '#8b9ab3', 3);
+    for (let i = 0; i < 8; i++) bar(16 + i * 74, 58, 64, 30, '#eef0f3', 3);
+    bar(16, 102, 190, h - 118, '#fff', 0);
+    for (let i = 0; i < 11; i++) {
+      if (i === 2) bar(16, 112 + i * 44, 190, 38, '#c5d6f3', 0);
+      bar(30, 125 + i * 44, 84 + ((i * 37) % 60), 11, i === 2 ? '#2d4a80' : '#9aa3b0', 2);
+    }
+    bar(220, 102, w - 236, h - 118, '#fff', 0);
+    for (let i = 0; i < 5; i++) bar(242, 128 + i * 32, 250 + ((i * 97) % 240), 11, '#a4acb8', 2);
+    if (done) {
+      bar(232, 304, w - 260, 210, '#e2f3e5', 6);
+      say('Note added', 252, 344, 27, '#22663a');
+      for (let i = 0; i < 4; i++) bar(252, 368 + i * 34, 270 + ((i * 83) % 200), 13, '#4a8a5e', 2);
+      bar(232, 534, 300, 48, '#2f8a4c', 6);
+      say('Same patient', 288, 567, 24, '#fff');
+      g.strokeStyle = '#fff';
+      g.lineWidth = 6;
+      g.beginPath();
+      g.moveTo(250, 558);
+      g.lineTo(260, 569);
+      g.lineTo(277, 546);
+      g.stroke();
+    } else bar(244, 304, 4, 34, '#2b2a33', 0);
+  } else if (name === 'sheet') {
+    // the spreadsheet everything used to live in
+    bar(0, 0, w, h, '#fff', 0);
+    bar(0, 0, w, 54, '#3d7a55', 0);
+    bar(0, 54, w, 38, '#e6eae6', 0);
+    for (let i = 0; i < 14; i++)
+      for (let j = 0; j < 7; j++) {
+        const [x, y] = [j * 130, 92 + i * 36];
+        g.strokeStyle = '#ccd3cc';
+        g.lineWidth = 2;
+        g.strokeRect(x, y, 130, 36);
+        if ((i * 5 + j * 3) % 7 === 2) bar(x + 2, y + 2, 126, 32, (i + j) % 2 ? '#f6d9b8' : '#f7c9bd', 0);
+        if ((i * 3 + j * 7) % 5) bar(x + 12, y + 13, 40 + ((i * 31 + j * 17) % 62), 10, '#8d968f', 2);
+      }
+  } else if (name === 'down' || name === 'guard') {
+    const bad = name === 'down';
+    bar(0, 0, w, h, bad ? '#3a1b1c' : '#17281f', 0);
+    bar(44, 58, 66, 66, bad ? '#ff5a3c' : '#4fd07a', 33);
+    say(bad ? 'Offline' : 'Online', 140, 112, 62, bad ? '#ffc9bc' : '#d5f7de', `400 62px ${S}`);
+    say(bad ? 'Database not found' : 'Delete everything?', 44, 226, 44, bad ? '#ff9b85' : '#9fb8a8');
+    if (bad) for (let i = 0; i < 3; i++) bar(44, 278 + i * 44, 330 + ((i * 131) % 260), 16, '#7a3b36', 4);
+    else {
+      bar(44, 270, w - 88, 110, '#4fd07a', 14);
+      say('Refused. Live data.', 78, 342, 50, '#10301c');
+    }
+  } else if (name === 'report') {
+    // the patient's own copy, sent as a message
+    bar(0, 0, w, h, '#cfe0ea', 0);
+    bar(0, 0, w, 84, '#b9cfdc', 0);
+    say('Your clinic', 30, 56, 34, '#22303a');
+    bar(24, 116, w - 72, 470, '#fff', 22);
+    say('Your report', 50, 182, 42, '#5d2f1c', `400 42px ${S}`);
+    for (let i = 0; i < 5; i++) bar(50, 214 + i * 38, 190 + ((i * 67) % 100), 14, '#b9aca2');
+    bar(50, 420, w - 124, 132, '#f3e4d2', 14);
+    for (let i = 0; i < 4; i++) bar(72 + i * 64, 450, 44, 72, ['#a9633c', '#7d9a5a', '#c9573f', '#c9a24a'][i], 10);
   } else if (name === 'invoice') {
     bar(0, 0, w, h, '#fbfaf6', 0);
     say('Vendor', 32, 58, 26, '#5b6b6a');

@@ -25,6 +25,8 @@ export interface Person {
   top: string;
   /** What shows at the collar of an open jacket or coat. */
   shirt?: string;
+  /** A thin, plain top for sport instead of a knitted one. */
+  sport?: boolean;
   /** A doctor's coat: longer, with a stethoscope. */
   coat?: boolean;
   legs: string;

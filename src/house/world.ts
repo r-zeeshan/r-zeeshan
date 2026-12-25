@@ -178,6 +178,18 @@ const who = (m: Room, x: number, z: number, ry: number, p: Person, q: Pose, y = 
 const hold = (m: Room, x: number, y: number, z: number, w: number, h: number, tip: number, color = PAPER, d = 0.012) =>
   m.at(x, y, z, 0, () => m.box(0, -h / 2, 0, w, h, d, color, { r: Math.min(0.006, d / 2.1), mat: 'paper' }), tip);
 
+/** A picture over a monitor that is only there before the work: what was used then. */
+const old = (m: Room, x: number, y: number, z: number, ry: number, w: number, h: number, tex?: string) =>
+  m.group(`old${tex ?? ''}`, 'before', [x, y, z], () => m.at(x, y, z, ry, () => m.quad([-w / 2, 0.19, 0.008], [w, 0, 0], [0, h, 0], tex ? { tex } : { color: '#23242c', mat: 'plastic' })), false);
+
+/** A phone on a small stand, large enough to read from the front of the room. */
+const phone = (m: Room, x: number, y: number, z: number, ry: number, tex: string) =>
+  m.at(x, y, z, ry, () => {
+    m.box(0, 0, -0.02, 0.29, 0.53, 0.03, '#26262d', { r: 0.028, mat: 'plastic' });
+    m.screen(0, 0.265, 0.001, 0.25, 0.47, { tex }, 0.4);
+    m.box(0, 0, -0.08, 0.1, 0.18, 0.05, '#26262d', { r: 0.01, mat: 'plastic' });
+  }, -0.2);
+
 /** Height of a chair for people with legs. */
 const SEAT = 0.47;
 export const ME: Person = { skin: '#d9a57e', hair: '#2a2120', style: 'swept', beard: '#3f2e26', top: '#3b4252', shirt: '#b9d3ee', legs: '#6b6f7c', shoes: '#efe6d6' };
@@ -191,9 +203,20 @@ function studio() {
   pendant(m, -0.28, 0.0, '#f2ead8', 6.5);
   // reformers
   const reformer = (x: number, z: number) => {
-    m.box(x, 0.2, z, 0.62, 0.07, 1.75, '#e8dcc6', { r: 0.02, mat: 'wood' });
-    m.box(x, 0.27, z - 0.12, 0.54, 0.1, 0.95, '#5d7a5c', { r: 0.04, mat: 'leather' });
-    m.box(x, 0.27, z - 0.72, 0.5, 0.16, 0.2, '#5d7a5c', { r: 0.05, mat: 'leather' });
+    // a frame with two rails, a carriage that slides on them, shoulder rests, springs, a foot bar and straps
+    for (const a of [-0.29, 0.29]) m.box(x + a, 0.18, z, 0.07, 0.12, 1.75, '#e8dcc6', { r: 0.015, mat: 'wood' });
+    m.box(x, 0.18, z - 0.84, 0.64, 0.12, 0.07, '#e8dcc6', { r: 0.015, mat: 'wood' });
+    m.box(x, 0.27, z - 0.17, 0.5, 0.1, 0.92, '#5d7a5c', { r: 0.04, mat: 'leather' });
+    m.box(x, 0.31, z - 0.72, 0.3, 0.08, 0.2, '#5d7a5c', { r: 0.035, mat: 'leather' });
+    for (const a of [-0.17, 0.17]) m.box(x + a, 0.36, z - 0.58, 0.1, 0.13, 0.07, '#2f3440', { r: 0.03, mat: 'leather' });
+    for (const a of [-0.15, -0.05, 0.05, 0.15]) m.at(x + a, 0.25, z + 0.28, 0, () => m.cyl(0, 0, 0, 0.017, 0.46, '#c9ced8', { seg: 10, mat: 'metal' }), Math.PI / 2);
+    for (const a of [-0.27, 0.27]) {
+      m.cyl(x + a, 0.3, z + 0.66, 0.018, 0.3, '#c9ced8', { seg: 12, mat: 'metal' });
+      m.cyl(x + a, 0.3, z - 0.82, 0.018, 0.36, '#c9ced8', { seg: 12, mat: 'metal' });
+      m.ball(x + a, 0.67, z - 0.82, 0.035, '#2f3440', { seg: 14, mat: 'plastic' });
+      m.at(x + a, 0.65, z - 0.82, 0, () => m.cyl(0, 0, 0, 0.007, 0.42, '#d98f73', { seg: 8, mat: 'cloth' }), 2.35);
+    }
+    m.at(x - 0.29, 0.6, z + 0.66, 0, () => m.cyl(0, 0, 0, 0.03, 0.58, '#2f3440', { seg: 16, mat: 'leather' }), 0, -Math.PI / 2);
     for (const a of [-0.25, 0.25]) for (const b of [-0.8, 0.8]) m.box(x + a, 0, z + b, 0.07, 0.2, 0.07, '#cdb894', { skip: 'tb', mat: 'wood' });
     m.box(x, 0.27, z + 0.78, 0.6, 0.15, 0.05, '#cdb894', { mat: 'wood' });
   };
@@ -202,11 +225,11 @@ function studio() {
   // class: only once there is an app to run it
   m.group('who-class', 'after', [-0.85, 0, 0.4], () => {
     const up: Pose = { kneel: true, lean: 0.02, head: [0, -0.1, 0], hands: [[0.27, 1.19, 0.05], [-0.27, 1.19, 0.05]], fingers: [[0.25, 1, 0], [-0.25, 1, 0]], elbows: [[1, 0, 0.2], [-1, 0, 0.2]] };
-    who(m, -1.35, 0.3, 0.28, { skin: '#e6b792', hair: '#6b3f28', style: 'bun', top: '#d98f73', legs: '#4c4a5c', shoes: '#f3e6d6', slight: true, s: 0.86 }, up, 0.37);
-    who(m, -0.35, 0.3, 0.2, { skin: '#8a5a3c', hair: '#1f1a1a', style: 'bun', top: '#6f86a8', legs: '#33384a', shoes: '#f3e6d6', slight: true, s: 0.86 }, up, 0.37);
+    who(m, -1.35, 0.3, 0.28, { skin: '#e6b792', hair: '#6b3f28', style: 'bun', top: '#d98f73', legs: '#4c4a5c', shoes: '#f3e6d6', slight: true, sport: true, s: 0.86 }, up, 0.37);
+    who(m, -0.35, 0.3, 0.2, { skin: '#8a5a3c', hair: '#1f1a1a', style: 'bun', top: '#6f86a8', legs: '#33384a', shoes: '#f3e6d6', slight: true, sport: true, s: 0.86 }, up, 0.37);
   });
   // the teacher
-  who(m, 0.95, 0.35, -0.75, { skin: '#edc3a3', hair: '#7a4a2a', style: 'long', top: '#3f5a45', legs: '#2f3440', shoes: '#f3e6d6', slight: true, s: 0.94 }, {
+  who(m, 0.95, 0.35, -0.75, { skin: '#edc3a3', hair: '#7a4a2a', style: 'long', top: '#3f5a45', legs: '#2f3440', shoes: '#f3e6d6', slight: true, sport: true, s: 0.94 }, {
     lean: 0.03, head: [0.12, 0, -0.04], hands: [[0.17, 0.93, 0.16], [-0.38, 1.36, 0.22]], fingers: [[-0.8, 0.1, 0.4], [-0.5, 0.7, 0.5]], elbows: [[1, -0.2, -0.5], [-0.6, -1, 0]],
   });
   // the player on the wall
@@ -231,26 +254,32 @@ function clinic() {
   pendant(m, -0.2, 0.2, '#4c62c9', 6.5);
   // the doctor's desk, screen turned so we can read it
   table(m, -0.85, -0.55, 1.9, 0.8, 0.82, '#e9dcc7', '#c9b897');
-  monitor(m, -1.05, 0.82, -0.72, 0.16, 1.12, 0.84, 'dr-aigent', 0.9);
-  m.box(-0.95, 0.82, -0.3, 0.52, 0.025, 0.17, '#f1f1ee', { r: 0.008, mat: 'plastic' });
-  m.box(-0.15, 0.82, -0.45, 0.13, 0.05, 0.13, '#f4b942', { r: 0.02, mat: 'plastic' }); // the recorder
-  m.group('chair', 'always', [-0.1, 0, 0.45], () => chair(m, -0.1, 0.45, 1.1, '#4c62c9', SEAT));
-  m.group('doctor', 'always', [-0.1, 0, 0.45], () => m.at(-0.1, 0, 0.45, 1.1, () => figure(m, {
+  monitor(m, -1.36, 0.82, -0.66, 0.2, 0.9, 0.675, 'dr-aigent', 0.8);
+  // the clinic's own records program: the note arrives in it by itself
+  monitor(m, -0.43, 0.82, -0.72, 0.02, 0.84, 0.65, 'emr', 0.6);
+  old(m, -0.43, 0.82, -0.72, 0.02, 0.84, 0.65, 'emr-empty');
+  m.box(-0.62, 0.82, -0.3, 0.48, 0.025, 0.16, '#f1f1ee', { r: 0.008, mat: 'plastic' });
+  // the microphone that listens to the visit
+  m.cyl(-1.12, 0.82, -0.28, 0.075, 0.02, INK, { seg: 20, mat: 'plastic' });
+  m.cyl(-1.12, 0.84, -0.28, 0.009, 0.13, '#c9ced8', { seg: 8, mat: 'metal' });
+  m.ball(-1.12, 1.0, -0.28, 0.042, '#f4b942', { seg: 18, squash: 1.35, mat: 'plastic' });
+  m.group('chair', 'always', [0.17, 0, 0.45], () => chair(m, 0.17, 0.45, 1.1, '#4c62c9', SEAT));
+  m.group('doctor', 'always', [0.17, 0, 0.45], () => m.at(0.17, 0, 0.45, 1.1, () => figure(m, {
     skin: '#edc6a4', hair: '#1d1a1f', style: 'short', top: '#fbfbf8', shirt: '#7f9bd0', coat: true, legs: '#4a5670', shoes: '#33303a',
-  }, { seat: SEAT, lean: 0.1, head: [0.1, 0.06, 0.04], hands: [[0.13, 0.62, 0.23], [-0.2, 0.76, 0.3]], fingers: [[-0.4, -0.15, 1], [0.35, 0.35, 1]] })));
-  chair(m, 1.15, 0.55, -1.35, '#c98d62', SEAT);
-  m.at(1.15, 0, 0.55, -1.35, () => figure(m, {
+  }, { seat: SEAT, lean: 0.1, head: [0.1, 0.06, 0.04], hands: [[0.13, 0.62, 0.23], [-0.2, 0.76, 0.3]], fingers: [[-0.4, -0.15, 1], [0.35, 0.35, 1]] })), false);
+  chair(m, 1.32, 0.55, -1.35, '#c98d62', SEAT);
+  m.at(1.32, 0, 0.55, -1.35, () => figure(m, {
     skin: '#e9bd98', hair: '#5d5856', style: 'bun', top: '#d0705a', legs: '#6a5568', shoes: '#efe6d6', slight: true, s: 0.95,
   }, { seat: SEAT, lean: 0.06, head: [-0.12, 0.03, -0.06], hands: [[0.05, 0.62, 0.24], [-0.05, 0.63, 0.22]], fingers: [[-1, -0.1, 0.5], [1, -0.1, 0.5]] }));
   // couch
   m.box(1.2, 0, -1.25, 1.65, 0.42, 0.68, '#e5e2da', { r: 0.02, mat: 'paint' });
   m.box(1.2, 0.42, -1.25, 1.65, 0.12, 0.68, '#4c62c9', { r: 0.05, mat: 'leather' });
   m.box(1.85, 0.54, -1.25, 0.32, 0.1, 0.5, '#fbfbf8', { r: 0.045, mat: 'cloth' });
-  frame(m, -1.72, 1.55, 0.5, 0.66, 'chart', '#f7f4ec');
+  frame(m, 0.28, 1.72, 0.42, 0.555, 'chart', '#f7f4ec');
   m.group('stacks', 'before', [-1.6, 0, 0.5], () => {
     papers(m, -1.75, 0.0, 0.35, 0.9, 3);
     papers(m, -1.7, 0.0, 0.85, 0.5, 8);
-    papers(m, -0.15, 0.82, -0.78, 0.4, 5);
+    papers(m, -1.55, 0.0, 1.0, 0.3, 5);
   });
   return m;
 }
@@ -262,6 +291,7 @@ function office() {
   pendant(m, 0.1, 0.1, '#2f6b52', 6.5);
   table(m, 0.35, -0.45, 2.1, 0.85, 0.82, '#a4663f', '#83502f');
   monitor(m, 0.35, 0.82, -0.62, 0, 1.2, 0.76, 'truecert', 0.9);
+  old(m, 0.35, 0.82, -0.62, 0, 1.2, 0.76, 'sheet');
   m.box(0.35, 0.82, -0.2, 0.5, 0.025, 0.16, '#f1f1ee', { r: 0.008, mat: 'plastic' });
   chair(m, 1.05, 0.5, -0.95, '#2f6b52', SEAT);
   const staff: Person = { skin: '#e8bd9b', hair: '#8b6a4a', style: 'short', top: '#7c9a6b', shirt: '#f7f4ec', legs: '#4a4a52', shoes: '#6b4530' };
@@ -284,23 +314,27 @@ function office() {
   });
   m.group('award', 'after', [1.5, 2.2, -1.7], () => frame(m, 1.5, 1.92, 0.72, 0.56, 'award', '#a4663f'));
   m.group('tidy', 'after', [-1.6, 0, 0.2], () => {
-    m.box(-1.62, 0, 0.2, 0.95, 0.09, 0.95, '#2f6b52', { r: 0.04, mat: 'wood' });
-    m.box(-1.62, 0.09, 0.2, 0.9, 0.34, 0.86, '#3b8265', { r: 0.1, mat: 'cloth' });
-    m.box(-1.62, 0.3, -0.17, 0.9, 0.55, 0.2, '#3b8265', { r: 0.09, mat: 'cloth' });
+    m.box(-1.62, 0, 0.03, 0.9, 0.09, 0.62, '#2f6b52', { r: 0.04, mat: 'wood' });
+    m.box(-1.62, 0.09, 0.05, 0.95, 0.34, 0.74, '#3b8265', { r: 0.1, mat: 'cloth' });
+    m.box(-1.62, 0.3, -0.24, 0.95, 0.55, 0.2, '#3b8265', { r: 0.09, mat: 'cloth' });
     // the client fills it in themselves
-    who(m, -1.55, 0.24, 0.42, { skin: '#c98f68', hair: '#2a1f1c', style: 'long', top: '#d98c5f', legs: '#3d4a63', shoes: '#efe6d6', slight: true, s: 0.94 }, {
+    who(m, -1.56, 0.2, 0.3, { skin: '#c98f68', hair: '#2a1f1c', style: 'long', top: '#d98c5f', legs: '#3d4a63', shoes: '#efe6d6', slight: true, s: 0.94 }, {
       seat: 0.44, lean: 0.1, head: [0, 0.3, 0], hands: [[0.1, 0.63, 0.27], [-0.1, 0.63, 0.27]], fingers: [[-0.2, -0.1, 1], [0.2, -0.1, 1]],
     }, 0, () => {
       m.box(0, 0.605, 0.32, 0.4, 0.022, 0.27, '#c9ced8', { r: 0.008, mat: 'metal' });
       m.at(0, 0.62, 0.45, 0, () => m.box(0, 0, 0, 0.4, 0.27, 0.016, '#c9ced8', { r: 0.007, mat: 'metal' }), 0.28);
     });
-    tallPlant(m, 1.85, 0.75, 0.95, '#d9694a');
+    // sorted waste: what the certificate is for
+    for (const [i, c] of (['#3b82b0', '#e0b04b', '#4f9a63'] as const).entries()) {
+      const x = 1.5 + i * 0.28;
+      const z = -0.62 + i * 0.36;
+      m.box(x, 0, z, 0.36, 0.6, 0.34, c, { r: 0.03, mat: 'plastic' });
+      m.box(x, 0.61, z, 0.39, 0.07, 0.37, c, { r: 0.025, mat: 'plastic' });
+      m.box(x, 0.645, z + 0.178, 0.2, 0.018, 0.02, INK, { r: 0.004, mat: 'plastic' });
+      m.box(x, 0.24, z + 0.166, 0.17, 0.17, 0.014, '#f7f4ec', { r: 0.006, mat: 'paper' });
+    }
   });
-  // recycling bins
-  for (const [i, c] of (['#3b82b0', '#e0b04b', '#4f9a63'] as const).entries()) {
-    m.box(1.2 + i * 0.36, 0, -1.5, 0.31, 0.52, 0.34, c, { r: 0.03, mat: 'plastic' });
-    m.box(1.2 + i * 0.36, 0.53, -1.5, 0.34, 0.06, 0.37, c, { r: 0.02, mat: 'plastic' });
-  }
+  tallPlant(m, -1.98, -1.42, 1.1, '#d9694a');
   return m;
 }
 
@@ -329,6 +363,9 @@ function machineRoom() {
       m.cyl(1.35, 0.485 + i * 0.36, -0.55, 0.38, 0.05, '#a8822a', { seg: 30, mat: 'metal' });
     }
   });
+  m.box(1.35, 1.42, -D / 2 + 0.05, 1.18, 0.7, 0.07, '#26262d', { r: 0.02, mat: 'plastic' });
+  m.group('guardscreen', 'after', [1.35, 1.77, -1.7], () => m.screen(1.35, 1.77, -D / 2 + 0.09, 1.12, 0.64, { tex: 'guard' }, 0.7));
+  m.group('downscreen', 'before', [1.35, 1.77, -1.7], () => m.screen(1.35, 1.77, -D / 2 + 0.09, 1.12, 0.64, { tex: 'down' }, 0), false);
   // the hole where it was
   m.group('hole', 'before', [1.35, 0.16, -0.55], () => {
     m.cyl(1.35, 0.161, -0.55, 0.42, 0.012, '#2a222b', { seg: 30 });
@@ -369,6 +406,7 @@ function herbal() {
   pendant(m, 0.3, 0.2, '#f4ead2', 6.5, 1.98, 0.36);
   table(m, 0.95, -0.35, 1.7, 0.8, 0.82, '#7a3f28');
   monitor(m, 1.15, 0.82, -0.5, -0.2, 1.0, 0.75, 'jema', 0.9);
+  old(m, 1.15, 0.82, -0.5, -0.2, 1.0, 0.75);
   // the doctor reads the pulse at the wrist, over a small stand
   m.cyl(-0.33, 0, 0.8, 0.12, 0.53, '#8d5a3c', { seg: 18, top: 0.16, mat: 'wood' });
   m.box(-0.33, 0.53, 0.8, 0.36, 0.075, 0.24, '#e8c15a', { r: 0.037, mat: 'cloth' });
@@ -390,7 +428,7 @@ function herbal() {
   // after: the herbs, packed, with the patient's own report
   m.group('herbs', 'after', [1.6, 0.82, -0.2], () => {
     for (let i = 0; i < 3; i++) m.box(1.42 + i * 0.13, 0.82, -0.14, 0.11, 0.2, 0.09, i % 2 ? '#e9e4d8' : '#c9573f', { r: 0.012, mat: 'paper' });
-    m.at(0.62, 0.83, -0.12, 0.2, () => m.box(0, 0, 0, 0.24, 0.008, 0.32, PAPER, { r: 0.003, mat: 'paper' }));
+    phone(m, 0.55, 0.82, -0.16, 0.12, 'report');
   });
   // mortar, jars
   m.cyl(0.24, 0.82, -0.3, 0.07, 0.11, '#e9e4d8', { top: 0.105, seg: 14, mat: 'ceramic' });
@@ -425,6 +463,15 @@ function agents() {
   };
   robot(-1.55, '#6fb0d8', 1);
   robot(-0.46, '#e27a5c', 2);
+  // two clocks: the team worked in two time zones
+  for (const [x, h, min] of [[-1.42, 9, 10], [-0.62, 5, 10]] as const) {
+    m.at(x, 2.42, -D / 2 + 0.02, 0, () => {
+      m.lathe(0, 0, 0, [[0.2, 0], [0.2, 0.045], [0.172, 0.05], [0.17, 0.03]], '#4b3a57', { seg: 40, mat: 'plastic' });
+      m.lathe(0, 0.03, 0, [[0.17, 0], [0.0001, 0]], '#fbf8f1', { seg: 40, mat: 'paper' });
+    }, Math.PI / 2);
+    for (const [a, l, w] of [[((h + min / 60) / 12) * Math.PI * 2, 0.09, 0.02], [(min / 60) * Math.PI * 2, 0.135, 0.013]])
+      m.at(x, 2.42, -D / 2 + 0.06, 0, () => m.box(0, -0.012, 0, w, l, 0.008, INK, { r: 0.003, mat: 'plastic' }), 0, -a);
+  }
   // the person who approves: asleep while the work waits, then at the button
   table(m, 1.35, 0.2, 1.3, 0.72, 0.78, '#f0e6d6', '#b9a98f');
   m.cyl(1.02, 0.78, 0.1, 0.14, 0.045, INK, { seg: 20, mat: 'plastic' });
@@ -479,20 +526,19 @@ function kitchen() {
     m.at(-0.4, 0.725, 0.55, 0.5, () => m.box(0, 0, 0, 0.2, 0.012, 0.27, PAPER, { r: 0.004, mat: 'paper' }));
     papers(m, 1.2, 0.78, -0.2, 0.4, 3);
     papers(m, 1.75, 0.78, -0.05, 0.6, 8);
-    for (let i = 0; i < 4; i++) m.box(-1.83 + (i % 2) * 0.24, 1.36 + Math.floor(i / 2) * 0.26, -0.965, 0.16, 0.2, 0.012, ['#fbf3cf', PAPER, '#f3d9c8', '#fbf3cf'][i], { r: 0.003, skip: 'k' });
   });
+  m.group('pins', 'before', [-1.6, 1.5, -0.96], () => {
+    for (let i = 0; i < 4; i++) m.box(-1.83 + (i % 2) * 0.24, 1.36 + Math.floor(i / 2) * 0.26, -0.965, 0.16, 0.2, 0.012, ['#fbf3cf', PAPER, '#f3d9c8', '#fbf3cf'][i], { r: 0.003, skip: 'k' });
+  }, false);
   // after: a photo of the plate, and the doctor sees it
   m.group('who-photo', 'after', [-1.4, 0, 0.42], () => who(m, -1.4, 0.42, 1.35, patient, {
     seat: SEAT, lean: 0.06, head: [0, 0.22, 0], hands: [[0.07, 0.9, 0.31], [-0.07, 0.9, 0.31]], fingers: [[-0.35, 0.7, 0.4], [0.35, 0.7, 0.4]],
   }, 0, () => hold(m, 0, 1.08, 0.39, 0.13, 0.25, -0.5, '#26262d', 0.018)));
-  m.group('phone', 'after', [-0.3, 0.725, 0.5], () => m.at(-0.36, 0.725, 0.5, 0.05, () => {
-    m.box(0, 0.0, -0.02, 0.29, 0.53, 0.03, '#26262d', { r: 0.028, mat: 'plastic' });
-    m.screen(0, 0.265, 0.001, 0.25, 0.47, { tex: 'diettalk' }, 0.4);
-    m.box(0, 0, -0.08, 0.1, 0.18, 0.05, '#26262d', { r: 0.01, mat: 'plastic' });
-  }, -0.2));
+  m.group('phone', 'after', [-0.3, 0.725, 0.5], () => phone(m, -0.36, 0.725, 0.5, 0.05, 'diettalk'));
   // the doctor's side: a desk, and the same record on it
   table(m, 1.5, -0.25, 1.15, 0.7, 0.78, '#e9dcc7', '#c9b897');
   monitor(m, 1.5, 0.78, -0.4, -0.1, 0.98, 0.62, 'portal', 0.8);
+  old(m, 1.5, 0.78, -0.4, -0.1, 0.98, 0.62);
   chair(m, 1.05, 0.55, -0.7, '#4f7fa3', SEAT);
   who(m, 1.05, 0.55, -0.7, { skin: '#e9bd98', hair: '#1d1a1f', style: 'long', top: '#fbfbf8', shirt: '#7fa08c', coat: true, legs: '#4a5670', shoes: '#33303a', slight: true, s: 0.97 }, {
     seat: SEAT, lean: 0.03, head: [0.25, 0.02, -0.05], hands: [[0.09, 0.62, 0.22], [-0.09, 0.62, 0.24]], fingers: [[-0.6, -0.1, 0.8], [0.6, -0.1, 0.8]],
@@ -520,26 +566,33 @@ function postRoom() {
   m.box(0.2, 0.83, -0.44, 0.62, 0.035, 0.03, INK, { r: 0.008 });
   m.at(0.2, 1.05, -0.8, 0, () => m.box(0, 0, 0, 0.42, 0.5, 0.012, PAPER, { r: 0.003, mat: 'paper' }), -0.25);
   m.at(0.2, 0.84, -0.3, 0, () => m.box(0, 0, 0, 0.42, 0.012, 0.3, PAPER, { r: 0.003, mat: 'paper' }), 0.12);
-  monitor(m, 1.35, 1.2, -1.7, 0, 1.3, 0.85, 'invoice', 0.9, false);
-  papers(m, -1.55, 0, -0.75, 0.8, 3);
-  papers(m, -1.0, 0, -0.95, 0.5, 6);
-  papers(m, -1.6, 0, -0.15, 0.4, 9);
+  monitor(m, 1.06, 1.22, -1.7, 0, 1.3, 0.85, 'invoice', 0.9, false);
+  m.group('oldsheet', 'before', [1.06, 1.6, -1.69], () => m.quad([0.41, 1.25, -1.69], [1.3, 0, 0], [0, 0.85, 0], { tex: 'sheet' }), false);
+  papers(m, -1.6, 0, -0.6, 0.4, 9);
   const clerk: Person = { skin: '#8a5a3c', hair: '#1f1a1a', style: 'short', top: '#e0b04b', legs: '#3d4a63', shoes: '#efe6d6' };
   m.group('who-buried', 'before', [-0.7, 0, 0.45], () => who(m, -0.7, 0.45, 0.5, clerk, {
     lean: -0.05, head: [0.1, 0.1, 0.06], hands: [[0.14, 0.92, 0.24], [-0.14, 0.92, 0.24]], fingers: [[-0.6, 0.1, 0.7], [0.6, 0.1, 0.7]], elbows: [[1, -0.7, -0.4], [-1, -0.7, -0.4]],
   }, 0, () => papers(m, 0, 1.0, 0.33, 0.4, 2)));
   m.group('who-feed', 'after', [-0.55, 0, 0.1], () => who(m, -0.55, 0.12, 0.95, clerk, {
     lean: 0.06, head: [0.25, 0.08, 0], hands: [[0.24, 1.02, 0.33], [-0.2, 0.8, 0.06]], fingers: [[0.1, 0.2, 1], [0.05, -1, 0.1]], elbows: [[0.7, -1, -0.2], [-0.5, -0.4, -1]],
-  }, 0, () => hold(m, 0.27, 1.2, 0.46, 0.22, 0.3, -0.3)));
+  }, 0, () => hold(m, 0.27, 1.2, 0.492, 0.22, 0.3, -0.3)));
   m.group('stacks', 'before', [0, 0, 0.6], () => {
     papers(m, -1.75, 0, 0.55, 1.1, 4);
+    papers(m, -1.05, 0, -0.9, 0.9, 6);
     papers(m, 0.35, 0, 0.35, 0.8, 7);
     papers(m, 0.85, 0, 0.2, 1.2, 1);
     papers(m, 1.6, 0.72, 0.15, 0.7, 5);
   });
   table(m, 1.5, 0.1, 0.95, 0.7, 0.72, '#e9dcc0');
-  papers(m, 1.5, 0.72, 0.1, 0.1, 4);
-  plant(m, 1.75, 0.72, -0.05, 0.6, '#d9694a');
+  m.group('trays', 'after', [1.4, 0.72, 0.1], () => {
+    // done, and seen before
+    for (const [x, c] of [[1.24, '#4f9a63'], [1.7, '#e2543a']] as const) {
+      m.box(x, 0.72, 0.1, 0.4, 0.02, 0.5, c, { r: 0.006, mat: 'plastic' });
+      for (const e of [-0.19, 0.19]) m.box(x + e, 0.72, 0.1, 0.02, 0.1, 0.5, c, { r: 0.006, mat: 'plastic' });
+      m.box(x, 0.72, 0.34, 0.4, 0.06, 0.02, c, { r: 0.006, mat: 'plastic' });
+      for (let i = 0; i < (x < 1.5 ? 5 : 1); i++) m.box(x + (i % 2) * 0.008, 0.745 + i * 0.014, 0.09, 0.32, 0.012, 0.42, PAPER, { r: 0.003, mat: 'paper' });
+    }
+  });
   return m;
 }
 
@@ -712,8 +765,8 @@ export type { Look };
 
 /** Where Zeeshan stands in each room, and which way he faces. In the attic he sits. */
 export const SPOT: Partial<Record<RoomId, [number, number, number]>> = {
-  cuepilates: [1.72, 0.8, -0.6], 'dr-aigent': [-1.4, 0.7, 0.55], truecert: [-0.62, 0.95, 0.6], 'production-rescue': [0.12, 0.75, 0.25],
-  jema: [1.75, 0.95, -0.5], 'slack-agents': [0.42, 1.02, 0.2], diettalk: [0.15, 1.0, -0.1], 'invoice-ai': [1.2, 1.05, -0.4],
+  cuepilates: [1.72, 0.8, -0.6], 'dr-aigent': [1.93, 1.0, -0.5], truecert: [-0.62, 0.95, 0.6], 'production-rescue': [0.12, 0.75, 0.25],
+  jema: [1.75, 0.95, -0.5], 'slack-agents': [0.42, 1.02, 0.2], diettalk: [0.15, 1.0, -0.1], 'invoice-ai': [1.92, 1.05, -0.5],
   empty: [-0.62, 0.85, 0.3], attic: [0.15, 0.4, 0.3],
 };
 /** Towards the sun. */

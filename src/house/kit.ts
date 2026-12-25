@@ -111,12 +111,13 @@ export class Room {
     this.m = keep;
   }
 
-  /** A part that moves on its own, or that is only there before or after the build. */
-  group(name: string, when: 'always' | 'before' | 'after', pivot: [number, number, number], fn: () => void) {
+  /** A part that moves on its own, or that is only there before or after the build. Without `lampShadow` it leaves
+   *  no mark in the lamp light, which is baked once for both. */
+  group(name: string, when: 'always' | 'before' | 'after', pivot: [number, number, number], fn: () => void, lampShadow = true) {
     const keep = [this.g, this.cl, this.cd] as const;
     this.g = name;
     this.when[name] = when;
-    this.cl = when === 'always' || when === 'before';
+    this.cl = lampShadow && (when === 'always' || when === 'before');
     this.cd = when === 'always' || when === 'after';
     this.pivots[name] = [this.ox + pivot[0], this.oy + pivot[1], pivot[2]];
     fn();
