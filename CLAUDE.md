@@ -14,7 +14,7 @@ Personal portfolio for Zeeshan Hameed, an AI engineer. Positioning (Dec 17 2026)
 ### Where things live
 
 - Tokens and all component styles: `src/index.css`, exposed as Tailwind colours in `tailwind.config.ts`. Use `hov:` instead of `hover:` so every hover is gated behind `(hover: hover) and (pointer: fine)`.
-- `src/house/`: `world.ts` (the rooms), `people.ts` (the figures), `kit.ts` (geometry), `House.ts` (renderer), `screens.ts` (pictures on screens), `HouseView.tsx` (React wrapper), `sky.ts` (the two sky colours, also in `index.css`).
+- `src/house/`: `world.ts` (the rooms), `figure.ts` (the people), `people.ts` (their types, tubes and sheets), `surface.ts` (materials, drawn in the shader), `kit.ts` (geometry), `House.ts` (renderer), `screens.ts` (pictures on screens), `HouseView.tsx` (React wrapper), `sky.ts` (the two sky colours, also in `index.css`).
 - Home page story: `src/lib/story.ts` (`ROOMS`, `LIMITS`, `STEPS`, `QUESTIONS`). Keep every line true to `src/lib/work.ts` and the reviews.
 - Sections in `src/components/sections/`: `Tour` (hero, the pick-a-room screen, attic, over one sticky canvas; below 981px the house scrolls away, nothing is picked at first, and a room opens on its own full screen at `/#room`, so the back button closes it), `Limits` (what the software refuses to do), `HowItGoes`, `Reviews`, `Questions`, `YourRoom` (the empty room, on Home and Work: the visitor's words on the wall, then a call or an email), `Ask` (the short contact block that ends every other page).
 - Case study diagrams are data: the `diagram` field of each entry in `src/lib/work.ts`, drawn by `src/components/ui/FlowDiagram.tsx`. Nodes must be backed by that case study's text. At most one node is `ai`.
@@ -46,5 +46,6 @@ No Claude or Anthropic attribution in commits or PRs: no `Co-Authored-By: Claude
 ## Commands
 
 - `npm run dev` / `npm run build` (SSG + sitemap) / `npm run lint`
-- `npm run bake:house [-- --draft] [-- room]`: bakes the light of the house into `public/house`. Needed after any change to `world.ts`, `people.ts` or `kit.ts`. Needs Node 23.6+.
+- `npm run bake:house [-- --draft] [-- room]`: bakes the light of the house into `public/house`. Needed after any change to `world.ts`, `figure.ts`, `people.ts` or `kit.ts`: until then the changed room shows black patches. All rooms take about half an hour, a draft about three minutes. Needs Node 23.6+.
 - `npm run render:house`: draws the stills (`public/house`), share images (`public/og-image.png`, `public/og`) and icons with the site's own renderer. Takes `stills`, `og` or `icons` to do one part. Needs Google Chrome.
+- `npm run render:assets -- <folder>`: pictures to build graphics from (LinkedIn posts, covers): every room before and after, and the people and things cut out on a transparent background. The list is `CUTOUTS` in `scripts/render-assets.mjs`; the parts are the `group` names in `world.ts`.

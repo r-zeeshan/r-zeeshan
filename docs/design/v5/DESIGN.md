@@ -23,9 +23,10 @@ Corners: buttons and fields 9px; the house, its frames and its panels are square
 ## How the house works
 - `src/house/kit.ts`: patches (quads, boxes, lathes), in groups that are there `always`, `before` or `after`; packs them into one light map per room.
 - `src/house/world.ts`: every room, the people, where Zeeshan stands (`SPOT`), light map sizes (`MAP`).
-- `src/house/people.ts`: the people. Simple stop-motion figures: round heads, dot eyes, one solid shape for hair, a pose per scene.
+- `src/house/figure.ts`: the people. Stop-motion figures with round heads and dot eyes, and with fingers, creased clothes, combed hair and shoes. `people.ts` holds the types and the tubes and sheets they are made of.
+- `src/house/surface.ts`: what things are made of (`mat`: wood, knit, cloth, metal and so on). The shader draws the grain and the shine, so there are no texture files.
 - `src/house/screens.ts`: pictures on screens and walls. Real product screens use the files in `public/screens` (demo data only); the rest are drawn.
-- `src/house/House.ts`: the three.js renderer. The light is baked, so it only mixes three grey layers per room (lamp, daylight, screens). Cheap enough for phones.
+- `src/house/House.ts`: the three.js renderer. The light is baked, so it only mixes three grey layers per room (lamp, daylight, screens). Only the room the camera is at is drawn in full detail; the others, and the whole house from afar, use every second point of the same shapes. That is what keeps it light enough for phones.
 - `src/house/HouseView.tsx`: the React wrapper. Shows a still first, loads three.js when it comes near the screen, keeps the still if there is no WebGL. Always `aria-hidden`: what it shows must also be in the text beside it.
 
 After changing anything in `kit.ts` or `world.ts`:
@@ -34,6 +35,16 @@ After changing anything in `kit.ts` or `world.ts`:
 
 ## Pages
 - **Home**: `Tour`, `Limits`, `HowItGoes`, `Reviews`, `Questions`, `YourRoom`. Copy in `src/lib/story.ts`.
+- **What each room shows** (from its case study, Dec 25 2026):
+  - Dr. AIgent: the note on one screen and the clinic's own records program on the other. Before, the chart is empty; after, "Note added" and "Same patient". The program is drawn, never a real or named one.
+  - Jema AIgent: a blank screen before; after, the product, the herbs and the patient's own report on a phone.
+  - Slack agents: loose robots and a sleeping approver before; after, a sealed space each and a person at the button. Two clocks for the two time zones.
+  - DietTalk: paper diaries before; after, a photo of the plate and the same record on the doctor's screen.
+  - CuePilates: reformers, handwritten plans before, the class on the wall after.
+  - Production rescue: "Database not found" and a hole before; after, the database behind a barrier and a delete that is refused.
+  - TrueCert: a spreadsheet and piles of files before; after, the client fills it in on the sofa. Sorted bins for the zero waste.
+  - Invoice AI: a spreadsheet and piles before; after, rows on the dashboard, and a tray for duplicates.
+  - Zeeshan never stands in front of the thing that was built.
 - **Tour**: one sticky canvas behind three screens (the house, the rooms, the attic). The rooms are one `<details>` list. From 981px the open story is pinned under the room. Below that nothing is picked at first: the list is eight rows with a small picture of each room, and a tap opens that room on a full screen of its own (`.stage[data-sheet]`: the live room edge to edge, Before and After, the story, the booking button). The address becomes `/#room`, so the phone's back button closes it. Why (Zeeshan, Dec 24 2026): a room pinned to the top half with the story below it left visitors not knowing what to do.
 - The camera frames the hidden `.view` boxes, so the layout is CSS. The words get a wall of their own (`.panel`). On phones the house opens the page and scrolls away with it.
 - **Work**: the rooms under one roof, strongest project first, the empty room last. Point at one and the other lights go out. On phones each project is a row with the client's sentence.

@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "bake:house": "node scripts/bake-house.mjs",
     "render:house": "node scripts/render-house.mjs",
+    "render:assets": "node scripts/render-assets.mjs",
     "generate:sitemap": "node scripts/generate-sitemap.mjs",
     "indexnow": "node scripts/indexnow.mjs"
   },

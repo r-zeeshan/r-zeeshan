@@ -220,8 +220,10 @@ function studio() {
     for (const a of [-0.25, 0.25]) for (const b of [-0.8, 0.8]) m.box(x + a, 0, z + b, 0.07, 0.2, 0.07, '#cdb894', { skip: 'tb', mat: 'wood' });
     m.box(x, 0.27, z + 0.78, 0.6, 0.15, 0.05, '#cdb894', { mat: 'wood' });
   };
-  reformer(-1.35, 0.45);
-  reformer(-0.35, 0.45);
+  m.group('reformers', 'always', [-0.85, 0, 0.45], () => {
+    reformer(-1.35, 0.45);
+    reformer(-0.35, 0.45);
+  });
   // class: only once there is an app to run it
   m.group('who-class', 'after', [-0.85, 0, 0.4], () => {
     const up: Pose = { kneel: true, lean: 0.02, head: [0, -0.1, 0], hands: [[0.27, 1.19, 0.05], [-0.27, 1.19, 0.05]], fingers: [[0.25, 1, 0], [-0.25, 1, 0]], elbows: [[1, 0, 0.2], [-1, 0, 0.2]] };
@@ -229,9 +231,9 @@ function studio() {
     who(m, -0.35, 0.3, 0.2, { skin: '#8a5a3c', hair: '#1f1a1a', style: 'bun', top: '#6f86a8', legs: '#33384a', shoes: '#f3e6d6', slight: true, sport: true, s: 0.86 }, up, 0.37);
   });
   // the teacher
-  who(m, 0.95, 0.35, -0.75, { skin: '#edc3a3', hair: '#7a4a2a', style: 'long', top: '#3f5a45', legs: '#2f3440', shoes: '#f3e6d6', slight: true, sport: true, s: 0.94 }, {
+  m.group('who-teacher', 'always', [0.95, 0, 0.35], () => who(m, 0.95, 0.35, -0.75, { skin: '#edc3a3', hair: '#7a4a2a', style: 'long', top: '#3f5a45', legs: '#2f3440', shoes: '#f3e6d6', slight: true, sport: true, s: 0.94 }, {
     lean: 0.03, head: [0.12, 0, -0.04], hands: [[0.17, 0.93, 0.16], [-0.38, 1.36, 0.22]], fingers: [[-0.8, 0.1, 0.4], [-0.5, 0.7, 0.5]], elbows: [[1, -0.2, -0.5], [-0.6, -1, 0]],
-  });
+  }));
   // the player on the wall
   m.group('player', 'after', [1.05, 1.5, -1.7], () => monitor(m, 1.05, 1.28, -1.7, 0, 1.45, 0.92, 'cuepilates', 1.1, false));
   // before: a wall of handwritten plans
@@ -267,10 +269,10 @@ function clinic() {
   m.group('doctor', 'always', [0.17, 0, 0.45], () => m.at(0.17, 0, 0.45, 1.1, () => figure(m, {
     skin: '#edc6a4', hair: '#1d1a1f', style: 'short', top: '#fbfbf8', shirt: '#7f9bd0', coat: true, legs: '#4a5670', shoes: '#33303a',
   }, { seat: SEAT, lean: 0.1, head: [0.1, 0.06, 0.04], hands: [[0.13, 0.62, 0.23], [-0.2, 0.76, 0.3]], fingers: [[-0.4, -0.15, 1], [0.35, 0.35, 1]] })), false);
-  chair(m, 1.32, 0.55, -1.35, '#c98d62', SEAT);
-  m.at(1.32, 0, 0.55, -1.35, () => figure(m, {
+  m.group('seat-patient', 'always', [1.32, 0, 0.55], () => chair(m, 1.32, 0.55, -1.35, '#c98d62', SEAT));
+  m.group('who-patient', 'always', [1.32, 0, 0.55], () => m.at(1.32, 0, 0.55, -1.35, () => figure(m, {
     skin: '#e9bd98', hair: '#5d5856', style: 'bun', top: '#d0705a', legs: '#6a5568', shoes: '#efe6d6', slight: true, s: 0.95,
-  }, { seat: SEAT, lean: 0.06, head: [-0.12, 0.03, -0.06], hands: [[0.05, 0.62, 0.24], [-0.05, 0.63, 0.22]], fingers: [[-1, -0.1, 0.5], [1, -0.1, 0.5]] }));
+  }, { seat: SEAT, lean: 0.06, head: [-0.12, 0.03, -0.06], hands: [[0.05, 0.62, 0.24], [-0.05, 0.63, 0.22]], fingers: [[-1, -0.1, 0.5], [1, -0.1, 0.5]] })));
   // couch
   m.box(1.2, 0, -1.25, 1.65, 0.42, 0.68, '#e5e2da', { r: 0.02, mat: 'paint' });
   m.box(1.2, 0.42, -1.25, 1.65, 0.12, 0.68, '#4c62c9', { r: 0.05, mat: 'leather' });
@@ -293,7 +295,7 @@ function office() {
   monitor(m, 0.35, 0.82, -0.62, 0, 1.2, 0.76, 'truecert', 0.9);
   old(m, 0.35, 0.82, -0.62, 0, 1.2, 0.76, 'sheet');
   m.box(0.35, 0.82, -0.2, 0.5, 0.025, 0.16, '#f1f1ee', { r: 0.008, mat: 'plastic' });
-  chair(m, 1.05, 0.5, -0.95, '#2f6b52', SEAT);
+  m.group('seat-staff', 'always', [1.05, 0, 0.5], () => chair(m, 1.05, 0.5, -0.95, '#2f6b52', SEAT));
   const staff: Person = { skin: '#e8bd9b', hair: '#8b6a4a', style: 'short', top: '#7c9a6b', shirt: '#f7f4ec', legs: '#4a4a52', shoes: '#6b4530' };
   m.group('who-busy', 'before', [1.05, 0, 0.5], () => who(m, 1.05, 0.5, -0.95, staff, {
     seat: SEAT, lean: 0.16, head: [0, 0.34, 0.05], hands: [[0.13, 0.72, 0.29], [-0.13, 0.72, 0.29]], fingers: [[-0.3, 0.5, 0.6], [0.3, 0.5, 0.6]],
@@ -324,7 +326,9 @@ function office() {
       m.box(0, 0.605, 0.32, 0.4, 0.022, 0.27, '#c9ced8', { r: 0.008, mat: 'metal' });
       m.at(0, 0.62, 0.45, 0, () => m.box(0, 0, 0, 0.4, 0.27, 0.016, '#c9ced8', { r: 0.007, mat: 'metal' }), 0.28);
     });
-    // sorted waste: what the certificate is for
+  });
+  // sorted waste: what the certificate is for
+  m.group('bins', 'after', [1.78, 0, -0.26], () => {
     for (const [i, c] of (['#3b82b0', '#e0b04b', '#4f9a63'] as const).entries()) {
       const x = 1.5 + i * 0.28;
       const z = -0.62 + i * 0.36;
@@ -408,16 +412,18 @@ function herbal() {
   monitor(m, 1.15, 0.82, -0.5, -0.2, 1.0, 0.75, 'jema', 0.9);
   old(m, 1.15, 0.82, -0.5, -0.2, 1.0, 0.75);
   // the doctor reads the pulse at the wrist, over a small stand
-  m.cyl(-0.33, 0, 0.8, 0.12, 0.53, '#8d5a3c', { seg: 18, top: 0.16, mat: 'wood' });
-  m.box(-0.33, 0.53, 0.8, 0.36, 0.075, 0.24, '#e8c15a', { r: 0.037, mat: 'cloth' });
-  chair(m, 0.02, 0.48, -1.32, '#c9573f', SEAT);
-  who(m, 0.02, 0.48, -1.32, { skin: '#edc6a4', hair: '#26211f', style: 'bun', top: '#e2e0da', shirt: '#b97b52', coat: true, legs: '#5d4c46', shoes: '#33303a', slight: true, s: 0.97 }, {
+  m.group('stand', 'always', [-0.33, 0, 0.8], () => {
+    m.cyl(-0.33, 0, 0.8, 0.12, 0.53, '#8d5a3c', { seg: 18, top: 0.16, mat: 'wood' });
+    m.box(-0.33, 0.53, 0.8, 0.36, 0.075, 0.24, '#e8c15a', { r: 0.037, mat: 'cloth' });
+  });
+  m.group('seat-doctor', 'always', [0.02, 0, 0.48], () => chair(m, 0.02, 0.48, -1.32, '#c9573f', SEAT));
+  m.group('who-jema-doctor', 'always', [0.02, 0, 0.48], () => who(m, 0.02, 0.48, -1.32, { skin: '#edc6a4', hair: '#26211f', style: 'bun', top: '#e2e0da', shirt: '#b97b52', coat: true, legs: '#5d4c46', shoes: '#33303a', slight: true, s: 0.97 }, {
     seat: SEAT, lean: 0.24, head: [0.12, 0.12, 0.03], hands: [[0.131, 0.665, 0.42], [-0.08, 0.6, 0.27]], fingers: [[-0.035, -0.5, 1], [0.5, -0.12, 0.8]], curl: [0.34, 0.3],
-  });
-  m.lathe(-0.84, 0, 0.45, [[0.225, 0], [0.235, 0.02], [0.24, 0.2], [0.236, 0.335], [0.226, 0.345], [0.236, 0.355], [0.246, 0.385], [0.238, 0.42], [0.2, 0.437], [0.1, 0.442], [0.0001, 0.443]], '#c9573f', { seg: 48, mat: 'cloth' });
-  who(m, -0.84, 0.45, 1.25, { skin: '#e9bd98', hair: '#5d5856', style: 'short', top: '#6d8a78', legs: '#4c4238', shoes: '#efe6d6' }, {
+  }));
+  m.group('seat-patient', 'always', [-0.84, 0, 0.45], () => m.lathe(-0.84, 0, 0.45, [[0.225, 0], [0.235, 0.02], [0.24, 0.2], [0.236, 0.335], [0.226, 0.345], [0.236, 0.355], [0.246, 0.385], [0.238, 0.42], [0.2, 0.437], [0.1, 0.442], [0.0001, 0.443]], '#c9573f', { seg: 48, mat: 'cloth' }));
+  m.group('who-jema-patient', 'always', [-0.84, 0, 0.45], () => who(m, -0.84, 0.45, 1.25, { skin: '#e9bd98', hair: '#5d5856', style: 'short', top: '#6d8a78', legs: '#4c4238', shoes: '#efe6d6' }, {
     seat: 0.44, lean: 0.17, head: [-0.14, 0.06, 0.02], hands: [[0.1, 0.565, 0.24], [-0.176, 0.561, 0.4]], fingers: [[-0.35, -0.12, 0.9], [0.2, -0.02, 1]], palms: [[0, -1, 0], [-0.33, 1, 0.1]], curl: [0.3, 0.32],
-  });
+  }));
   // before: everything on paper
   m.group('stacks', 'before', [1.2, 0, 0], () => {
     papers(m, 0.4, 0.82, -0.6, 0.5, 5);
@@ -461,8 +467,10 @@ function agents() {
       m.box(0.15, 0, 0, 0.13, 0.1, 0.24, INK, { r: 0.02, mat: 'plastic' });
     });
   };
-  robot(-1.55, '#6fb0d8', 1);
-  robot(-0.46, '#e27a5c', 2);
+  m.group('robots', 'always', [-1, 0, -0.95], () => {
+    robot(-1.55, '#6fb0d8', 1);
+    robot(-0.46, '#e27a5c', 2);
+  });
   // two clocks: the team worked in two time zones
   for (const [x, h, min] of [[-1.42, 9, 10], [-0.62, 5, 10]] as const) {
     m.at(x, 2.42, -D / 2 + 0.02, 0, () => {
@@ -515,7 +523,7 @@ function kitchen() {
   m.cyl(-0.62, 0.67, 0.42, 0.52, 0.055, '#d5a06e', { seg: 36, mat: 'wood' });
   m.cyl(-0.72, 0.725, 0.42, 0.19, 0.028, '#fbfbf8', { seg: 24, mat: 'ceramic' });
   for (const [x, z, c] of [[-0.78, 0.38, '#6fa35a'], [-0.67, 0.47, '#d9534a'], [-0.68, 0.35, '#f0c24b'], [-0.78, 0.49, '#e9e0c9']] as const) m.ball(x, 0.775, z, 0.055, c, { seg: 10 });
-  chair(m, -1.4, 0.42, 1.35, '#7fa08c', SEAT);
+  m.group('seat-patient', 'always', [-1.4, 0, 0.42], () => chair(m, -1.4, 0.42, 1.35, '#7fa08c', SEAT));
   const patient: Person = { skin: '#c98f68', hair: '#2a1f1c', style: 'short', top: '#4f7fa3', legs: '#4c4238', shoes: '#efe6d6' };
   // before: written down by hand, on both sides
   m.group('who-write', 'before', [-1.4, 0, 0.42], () => who(m, -1.4, 0.42, 1.35, patient, {
@@ -539,10 +547,10 @@ function kitchen() {
   table(m, 1.5, -0.25, 1.15, 0.7, 0.78, '#e9dcc7', '#c9b897');
   monitor(m, 1.5, 0.78, -0.4, -0.1, 0.98, 0.62, 'portal', 0.8);
   old(m, 1.5, 0.78, -0.4, -0.1, 0.98, 0.62);
-  chair(m, 1.05, 0.55, -0.7, '#4f7fa3', SEAT);
-  who(m, 1.05, 0.55, -0.7, { skin: '#e9bd98', hair: '#1d1a1f', style: 'long', top: '#fbfbf8', shirt: '#7fa08c', coat: true, legs: '#4a5670', shoes: '#33303a', slight: true, s: 0.97 }, {
+  m.group('seat-doctor', 'always', [1.05, 0, 0.55], () => chair(m, 1.05, 0.55, -0.7, '#4f7fa3', SEAT));
+  m.group('who-diet-doctor', 'always', [1.05, 0, 0.55], () => who(m, 1.05, 0.55, -0.7, { skin: '#e9bd98', hair: '#1d1a1f', style: 'long', top: '#fbfbf8', shirt: '#7fa08c', coat: true, legs: '#4a5670', shoes: '#33303a', slight: true, s: 0.97 }, {
     seat: SEAT, lean: 0.03, head: [0.25, 0.02, -0.05], hands: [[0.09, 0.62, 0.22], [-0.09, 0.62, 0.24]], fingers: [[-0.6, -0.1, 0.8], [0.6, -0.1, 0.8]],
-  });
+  }));
   plant(m, 0.4, 0.91, -1.35, 0.72, '#e0743c');
   for (let i = 0; i < 3; i++) m.ball(-0.75 + i * 0.13, 0.98, -1.3 + (i % 2) * 0.08, 0.07, ['#d9534a', '#e0943c', '#8db04f'][i], { seg: 12 });
   tallPlant(m, 1.2, -1.45, 1.0, '#e0743c');
@@ -657,7 +665,7 @@ function attic() {
     m.lamp(0, 0.5, 0, 0.07, 2.6);
   });
   pendant(m, -0.95, 1.05, '#2f6b52', 6.5, 2.05);
-  chair(m, 0.15, 0.4, 0.3, '#2f6b52', SEAT);
+  m.group('seat-me', 'always', [0.15, 0, 0.4], () => chair(m, 0.15, 0.4, 0.3, '#2f6b52', SEAT));
   m.group('me', 'always', [0.15, 0, 0.4], () => m.at(0.15, 0, 0.4, 0.3, () => figure(m, ME, {
     seat: SEAT, lean: 0.04, head: [-0.2, -0.04, 0.05], hands: [[0.095, 0.605, 0.2], [-0.095, 0.605, 0.22]], fingers: [[-0.12, -0.12, 1], [0.12, -0.12, 1]],
   })));
