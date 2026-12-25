@@ -419,12 +419,18 @@ export class House {
     this.scene.add(this.blob);
   }
 
+  /** Drawn pixels per page pixel: fewer on a device that cannot keep up. */
+  private ratio(w: number) {
+    const [fine, coarse] = w < 720 ? [2, 1.4] : [1.75, 1];
+    return Math.min(devicePixelRatio || 1, this.slow > 1 ? coarse : fine);
+  }
+
   resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas;
     if (!w || !h) return;
     this.w = w;
     this.h = h;
-    this.r.setPixelRatio(Math.min(devicePixelRatio || 1, w < 720 ? 2 : this.slow > 1 ? 1 : 1.75));
+    this.r.setPixelRatio(this.ratio(w));
     this.r.setSize(w, h, false);
     this.cam.aspect = w / h;
     this.poke();
@@ -498,7 +504,7 @@ export class House {
     this.time += dt;
     if (raw > 0.034 && raw < 0.5) this.slow += 0.02;
     else this.slow = Math.max(0, this.slow - 0.01);
-    if (this.slow > 1 && this.r.getPixelRatio() > 1 && this.w >= 720) this.resize();
+    if (this.slow > 1 && this.r.getPixelRatio() > this.ratio(this.w)) this.resize();
     this.step(dt);
     this.r.render(this.scene, this.cam);
     this.o.onFrame?.(this.screenOf);
