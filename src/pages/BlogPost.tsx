@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import Seo from '@/components/Seo';
 import Ask from '@/components/sections/Ask';
 import NotFound from '@/pages/NotFound';
+import NoteRoom from '@/components/ui/NoteRoom';
 import FlowDiagram from '@/components/ui/FlowDiagram';
 import { getPost, type BlogBlock, type BlogTable } from '@/lib/blog';
 import { getCaseStudy } from '@/lib/work';
@@ -118,19 +119,24 @@ export default function BlogPost() {
       />
 
       <article className="wrap pb-[clamp(72px,9vw,150px)] pt-[clamp(110px,15vh,160px)]">
-        <Link to="/blog" viewTransition className="link">
-          All notes
-        </Link>
-        <h1 className="t2 mt-5 max-w-[17em]">{post.title}</h1>
-        <p className="mb-0 mt-6 text-ink-2">
-          <time dateTime={post.date}>{formatDate(post.date)}</time>
-          {post.updated && post.updated !== post.date && (
-            <>
-              , updated <time dateTime={post.updated}>{formatDate(post.updated)}</time>
-            </>
-          )}
-          , {post.readingMinutes} min read
-        </p>
+        <header className="grid items-center gap-x-[clamp(32px,4.5vw,84px)] gap-y-10 lg:grid-cols-2">
+          <div>
+            <Link to="/blog" viewTransition className="link">
+              All posts
+            </Link>
+            <h1 className="t2 mt-5 max-w-[17em]">{post.title}</h1>
+            <p className="mb-0 mt-6 text-ink-2">
+              <time dateTime={post.date}>{formatDate(post.date)}</time>
+              {post.updated && post.updated !== post.date && (
+                <>
+                  , updated <time dateTime={post.updated}>{formatDate(post.updated)}</time>
+                </>
+              )}
+              , {post.readingMinutes} min read
+            </p>
+          </div>
+          {post.related?.[0] && <NoteRoom room={post.related[0]} eager />}
+        </header>
 
         {post.diagram && (
           <div className="mt-14 bg-white p-[clamp(22px,3.4vw,56px)]">

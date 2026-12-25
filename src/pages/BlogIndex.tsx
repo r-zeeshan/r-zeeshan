@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import Seo from '@/components/Seo';
 import Ask from '@/components/sections/Ask';
+import NoteRoom from '@/components/ui/NoteRoom';
 import { posts } from '@/lib/blog';
 import { formatDate } from '@/lib/utils';
 import { absUrl, DEFAULT_OG_ALT } from '@/lib/seo';
@@ -43,11 +44,12 @@ export default function BlogIndex() {
               <Link
                 to={`/blog/${p.slug}`}
                 viewTransition
-                className="note-row grid gap-x-[clamp(32px,5vw,96px)] gap-y-4 text-ink no-underline lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
+                className="note-row grid items-center gap-x-[clamp(32px,4.5vw,84px)] gap-y-6 text-ink no-underline md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
               >
-                <h2 className="t3">{p.title}</h2>
+                {p.related?.[0] ? <NoteRoom room={p.related[0]} /> : <span />}
                 <div>
-                  <p className="m-0 text-ink-2">{p.description}</p>
+                  <h2 className="t3">{p.title}</h2>
+                  <p className="mb-0 mt-4 text-ink-2">{p.description}</p>
                   <p className="small mb-0 mt-4 font-semibold">
                     <time dateTime={p.date}>{formatDate(p.date)}</time>, {p.readingMinutes} min read
                   </p>
