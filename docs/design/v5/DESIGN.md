@@ -35,15 +35,16 @@ After changing anything in `kit.ts` or `world.ts`:
 
 ## Pages
 - **Home**: `Tour`, `Limits`, `HowItGoes`, `Reviews`, `Questions`, `YourRoom`. Copy in `src/lib/story.ts`.
-- **What each room shows** (from its case study, Dec 25 2026):
-  - Dr. AIgent: the note on one screen and the clinic's own records program on the other. Before, the chart is empty; after, "Note added" and "Same patient". The program is drawn, never a real or named one.
-  - Jema AIgent: a blank screen before; after, the product, the herbs and the patient's own report on a phone.
-  - Slack agents: loose robots and a sleeping approver before; after, a sealed space each and a person at the button. Two clocks for the two time zones.
-  - DietTalk: paper diaries before; after, a photo of the plate and the same record on the doctor's screen.
-  - CuePilates: reformers, handwritten plans before, the class on the wall after.
-  - Production rescue: "Database not found" and a hole before; after, the database behind a barrier and a delete that is refused.
-  - TrueCert: a spreadsheet and piles of files before; after, the client fills it in on the sofa. Sorted bins for the zero waste.
-  - Invoice AI: a spreadsheet and piles before; after, rows on the dashboard, and a tray for duplicates.
+- **What each room shows** (checked against the project notes and the client code, Dec 25 2026):
+  - Dr. AIgent: before there is no AI. The doctor writes the whole visit note and types it into the clinic's records program while the patient waits. After, a microphone listens, the note is written, the doctor checks it and one yellow button puts it in that program: "Same patient" first, then "Note added". The program is drawn, never a real or named one.
+  - Jema AIgent: the same change in a clinic of Korean medicine, plus what the patient takes home: the herbs and their own report on a phone.
+  - Slack agents: one robot plans product work, the other writes code. Before, a request waits for a sleeping approver; after, a sealed space each and "Approved". Two clocks, four hours apart.
+  - DietTalk: paper diaries before; after, a photo of the same plate, a lab report, and the doctor looking at the record. A scale, because it was a weight program.
+  - CuePilates: the class does the exercise on the screen (flat back bridge). Only equipment the app knows: reformers, a box, a jump board.
+  - Production rescue: a conference schedule that is gone and a bug list; after, the schedule is back, the list is ticked, and the database refuses to be deleted.
+  - TrueCert: before, staff sit with the client; after, the client fills it in and AI says what is missing. No certificate on the wall: we do not claim one was awarded.
+  - Invoice AI: a recycling company, invoices that all look different (one by hand), someone typing them in; after, a repeat is marked "Already saved".
+  - Attic: the second screen lists what was built, never what is "running".
   - Zeeshan never stands in front of the thing that was built.
 - **Tour**: one sticky canvas behind three screens (the house, the rooms, the attic). The rooms are one `<details>` list. From 981px the open story is pinned under the room. Below that nothing is picked at first: the list is eight rows with a small picture of each room, and a tap opens that room on a full screen of its own (`.stage[data-sheet]`: the live room edge to edge, Before and After, the story, the booking button). The address becomes `/#room`, so the phone's back button closes it. Why (Zeeshan, Dec 24 2026): a room pinned to the top half with the story below it left visitors not knowing what to do.
 - The camera frames the hidden `.view` boxes, so the layout is CSS. The words get a wall of their own (`.panel`). On phones the house opens the page and scrolls away with it.

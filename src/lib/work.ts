@@ -137,8 +137,8 @@ export const caseStudies: CaseStudy[] = [
     metaDescription:
       'How I built Dr. AIgent: live consultation transcription, a two-step SOAP note with multi-model fallback, and a Windows desktop agent that writes the note into an EMR with no API, through Windows UI Automation.',
     problem: [
-      'Doctors document every consultation in their EMR, the clinic\'s patient records program, and most clinic EMRs in Korea are Windows desktop programs with no API. An AI scribe that leaves the note on a separate web page still means copying and pasting into the EMR for every patient.',
-      'The goal was a note good enough to trust in a working day, and a way to get it into the EMR without the doctor retyping anything.',
+      'There was no AI writing the notes. A doctor saw the patient, then wrote the whole note by hand and typed it into the EMR, the clinic\'s patient records program, for every visit. And most clinic EMRs in Korea are Windows desktop programs with no API, so other software has no way in.',
+      'The goal was software that listens to the consultation and writes the SOAP note, so the doctor only has to check it, and one click that puts it into the EMR they already use.',
     ],
     built: [
       'The consultation is transcribed in real time. The backend builds the SOAP note in two steps, the doctor reviews and edits it in the web app, and one button sends it to the EMR. Around that sit patient records, practitioner verification, role-based access, patient reports sent on KakaoTalk now or at a scheduled time, and follow-on documents such as referral letters and certificates. I was the main engineer on it from start to finish.',
@@ -245,11 +245,11 @@ export const caseStudies: CaseStudy[] = [
     metaDescription:
       'How I built Jema AIgent, a production clinical AI platform for Korean medicine: multi-model AI reports with fallback, SOAP notes written into four Korean medicine EMRs by a Windows desktop agent, patient history across visits, single sign-on with DietTalk, and encrypted patient-data handling with access controls.',
     problem: [
-      'The founders of Medisoom had a clear vision for a clinical AI platform for Korean medicine, the traditional and herbal side of care, but no engineering team to build it. They needed a real product doctors could use in a live clinic, not a demo that falls over the first time a report has to generate under pressure.',
+      'Doctors of Korean medicine had the same problem: after each visit they wrote the note themselves and typed it into their EMR. The founders of Medisoom had a clear vision for a clinical AI platform for Korean medicine, the traditional and herbal side of care, but no engineering team to build it. They needed a real product doctors could use in a live clinic, not a demo that falls over the first time a report has to generate under pressure.',
       'That meant building all of it: the web app doctors work in, the backend and data model behind it, and the AI itself. And it had to work in Korean, for real clinical workflows, from day one.',
     ],
     built: [
-      'Jema AIgent writes clinical reports with AI, including herbal prescription reports, keeps patient records, and sends reports to patients on KakaoTalk at a time the doctor picks. It supports doctor verification and multi-clinic use, in a Korean-first product that can translate patient reports into other languages.',
+      'Jema AIgent listens to the visit and writes the SOAP note. The doctor reviews it, and one click puts it into their own EMR. It also writes herbal prescription reports, keeps patient records, and sends reports to patients on KakaoTalk at a time the doctor picks. It supports doctor verification and multi-clinic use, in a Korean-first product that can translate patient reports into other languages.',
       'I led the build as the main engineer. It is the largest product I have led.',
     ],
     madeOf:

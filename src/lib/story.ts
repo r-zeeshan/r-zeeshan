@@ -20,19 +20,19 @@ export const ROOMS: Room[] = [
     slug: 'dr-aigent',
     need: 'We need AI inside the software we already use.',
     before:
-      'Most clinics in Korea keep their records in Windows programs that other software cannot connect to. An AI note in a separate window still had to be copied across by hand.',
+      'Doctors saw the patient, then wrote the whole note themselves and typed it into the clinic’s records program. Most of those programs in Korea have no way for other software to connect.',
     result: 'The note goes into the chart at the press of a button.',
     after:
-      'Dr. AIgent listens to the visit and drafts the note. The doctor checks it and presses one button. If a different patient is open on the screen, it stops instead of writing.',
+      'Dr. AIgent listens to the visit and writes the note. The doctor checks it, presses one button, and it is in their own program. If a different patient is open, it stops instead of writing.',
   },
   {
     slug: 'jema',
     need: 'We have the vision, but no engineering team.',
     before:
-      'Medisoom knew what doctors of Korean medicine needed, and had nobody to build it. It had to work in Korean, during a real visit.',
+      'Doctors of Korean medicine wrote up every visit by hand and typed it into their records program. Medisoom knew what they needed, and had nobody to build it.',
     result: 'A real product, used by doctors in Korea.',
     after:
-      'I led the build. It writes up the visit, drafts the herbal prescription report and sends patients their own version by message. If one AI model fails, a second takes over.',
+      'I led the build. It listens to the visit in Korean and writes the note. The doctor checks it, and one press puts it in their own program. Patients get their own report by message.',
   },
   {
     slug: 'slack-agents',

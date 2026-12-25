@@ -10,7 +10,7 @@ const SHOTS: Record<string, string> = {
 };
 const SIZE: Record<string, [number, number]> = {
   'dr-aigent': [1024, 768], jema: [1024, 768], cuepilates: [1024, 650], portal: [1024, 648], diettalk: [420, 790], truecert: [820, 520], code: [820, 514], status: [820, 514],
-  slack: [512, 374], rules: [640, 390], award: [560, 436], chart: [400, 528], invoice: [900, 588], emr: [800, 620], 'emr-empty': [800, 620], sheet: [900, 588], down: [760, 440], guard: [760, 440], report: [420, 790], words: [1410, 870],
+  slack: [620, 460], 'slack-wait': [620, 460], 'job-plan': [256, 256], 'job-code': [256, 256], lab: [300, 388], jot: [300, 360], schedule: [910, 518], bugs: [448, 630], 'bugs-done': [448, 630], recycle: [256, 256], 'inv-a': [300, 392], 'inv-b': [300, 372], 'inv-c': [300, 392], 'inv-hand': [300, 392], rules: [640, 390], chart: [400, 528], invoice: [900, 588], emr: [800, 620], 'emr-empty': [800, 620], sheet: [900, 588], down: [910, 518], guard: [760, 440], report: [420, 790], words: [1410, 870],
 };
 const F = "'Schibsted Grotesk Variable', 'Helvetica Neue', Arial, sans-serif";
 const S = "'Young Serif', Georgia, serif";
@@ -52,17 +52,16 @@ export function paint(name: string, text: string, reuse?: CanvasTexture): Canvas
     bar(0, 0, w, h, '#f7faf6', 0);
     bar(0, 0, w, 64, '#2f6b52', 0);
     say('TRUE Zero Waste certification', 28, 42, 26, '#fff');
-    say('Platinum', 28, 132, 46, '#1f4637', `400 46px ${S}`);
-    bar(28, 158, w - 56, 26, '#dbe7dd');
-    bar(28, 158, (w - 56) * 0.86, 26, '#4f9a63');
-    const levels = ['Certified', 'Silver', 'Gold', 'Platinum'];
-    levels.forEach((l, i) => say(l, 28 + i * 200, 216, 20, '#54705f'));
-    for (let i = 0; i < 8; i++) {
-      const [x, y] = [28 + (i % 2) * 388, 250 + Math.floor(i / 2) * 64];
-      bar(x, y, 372, 50, '#fff', 10);
-      bar(x + 16, y + 20, 150 + ((i * 53) % 110), 11, '#c2d1c5');
-      bar(x + 326, y + 12, 27, 27, '#4f9a63');
-    }
+    say('Your answers', 28, 124, 40, '#1f4637', `400 40px ${S}`);
+    bar(420, 98, 372, 22, '#dbe7dd');
+    bar(420, 98, 250, 22, '#4f9a63');
+    ([['The answer is clear', 1], ['Missing: how much was saved', 0], ['The document supports it', 1]] as const).forEach(([l, ok], i) => {
+      const y = 154 + i * 120;
+      bar(28, y, w - 56, 104, ok ? '#fff' : '#fdeccd', 14);
+      bar(50, y + 20, 330 + ((i * 97) % 200), 12, '#c2d1c5');
+      say(l, 104, y + 77, 33, ok ? '#2a5c43' : '#80520a');
+      bar(50, y + 50, 36, 36, ok ? '#4f9a63' : '#e0962b');
+    });
   } else if (name === 'emr' || name === 'emr-empty') {
     // a clinic's records program, the kind that has no way in for other software: no real product, no names
     const done = name === 'emr';
@@ -77,21 +76,29 @@ export function paint(name: string, text: string, reuse?: CanvasTexture): Canvas
       bar(30, 125 + i * 44, 84 + ((i * 37) % 60), 11, i === 2 ? '#2d4a80' : '#9aa3b0', 2);
     }
     bar(220, 102, w - 236, h - 118, '#fff', 0);
-    for (let i = 0; i < 5; i++) bar(242, 128 + i * 32, 250 + ((i * 97) % 240), 11, '#a4acb8', 2);
+    // the four parts of a visit note. Before, the doctor types them; after, they arrive written.
+    const top = done ? 238 : 130;
     if (done) {
-      bar(232, 304, w - 260, 210, '#e2f3e5', 6);
-      say('Note added', 252, 344, 27, '#22663a');
-      for (let i = 0; i < 4; i++) bar(252, 368 + i * 34, 270 + ((i * 83) % 200), 13, '#4a8a5e', 2);
-      bar(232, 534, 300, 48, '#2f8a4c', 6);
-      say('Same patient', 288, 567, 24, '#fff');
+      bar(232, 112, w - 260, 50, '#2f8a4c', 6);
+      say('Same patient', 292, 147, 28, '#fff');
       g.strokeStyle = '#fff';
       g.lineWidth = 6;
       g.beginPath();
-      g.moveTo(250, 558);
-      g.lineTo(260, 569);
-      g.lineTo(277, 546);
+      g.moveTo(250, 138);
+      g.lineTo(260, 149);
+      g.lineTo(277, 126);
       g.stroke();
-    } else bar(244, 304, 4, 34, '#2b2a33', 0);
+      bar(232, 174, w - 260, 418, '#e2f3e5', 6);
+      say('Note added', 252, 216, 32, '#22663a');
+    }
+    ['S', 'O', 'A', 'P'].forEach((l, i) => {
+      const y = top + i * (done ? 88 : 112);
+      say(l, 250, y + 34, 34, done ? '#22663a' : '#5d6675');
+      const n = done ? 3 : i ? 0 : 2;
+      for (let j = 0; j < n; j++) bar(296, y + 10 + j * 24, !done && j === 1 ? 120 : 260 + ((i * 83 + j * 61) % 190), 12, done ? '#4a8a5e' : '#a4acb8', 2);
+      if (!done && !i) bar(424, y + 26, 5, 30, '#2b2a33', 0);
+      if (!done && i) bar(296, y + 50, w - 350, 2, '#d5d9df', 0);
+    });
   } else if (name === 'sheet') {
     // the spreadsheet everything used to live in
     bar(0, 0, w, h, '#fff', 0);
@@ -106,17 +113,125 @@ export function paint(name: string, text: string, reuse?: CanvasTexture): Canvas
         if ((i * 5 + j * 3) % 7 === 2) bar(x + 2, y + 2, 126, 32, (i + j) % 2 ? '#f6d9b8' : '#f7c9bd', 0);
         if ((i * 3 + j * 7) % 5) bar(x + 12, y + 13, 40 + ((i * 31 + j * 17) % 62), 10, '#8d968f', 2);
       }
-  } else if (name === 'down' || name === 'guard') {
+  } else if (name === 'down' || name === 'schedule') {
+    // the schedule of a conference, before and after its database was lost
     const bad = name === 'down';
-    bar(0, 0, w, h, bad ? '#3a1b1c' : '#17281f', 0);
-    bar(44, 58, 66, 66, bad ? '#ff5a3c' : '#4fd07a', 33);
-    say(bad ? 'Offline' : 'Online', 140, 112, 62, bad ? '#ffc9bc' : '#d5f7de', `400 62px ${S}`);
-    say(bad ? 'Database not found' : 'Delete everything?', 44, 226, 44, bad ? '#ff9b85' : '#9fb8a8');
-    if (bad) for (let i = 0; i < 3; i++) bar(44, 278 + i * 44, 330 + ((i * 131) % 260), 16, '#7a3b36', 4);
-    else {
-      bar(44, 270, w - 88, 110, '#4fd07a', 14);
-      say('Refused. Live data.', 78, 342, 50, '#10301c');
+    bar(0, 0, w, h, bad ? '#3a1b1c' : '#f6f7f9', 0);
+    say('Conference schedule', 36, 62, 42, bad ? '#ffc9bc' : '#23303a', `400 42px ${S}`);
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 4; j++) {
+        const [x, y] = [36 + i * 212, 92 + j * 102];
+        if (bad) {
+          g.strokeStyle = '#74403a';
+          g.lineWidth = 3;
+          g.strokeRect(x, y, 200, 90);
+        } else {
+          bar(x, y, 200, 90, ['#cfe3f5', '#f8dfb4', '#d6ecd7', '#f6d2c8'][(i * 3 + j) % 4], 10);
+          bar(x + 14, y + 20, 34, 34, ['#5b89b5', '#c08a2c', '#5c9a68', '#c8664f'][(i * 3 + j) % 4]);
+          bar(x + 60, y + 24, 86 + ((i * 37 + j * 23) % 40), 11, '#4a5560');
+          bar(x + 60, y + 46, 60 + ((i * 29 + j * 41) % 50), 9, '#9aa5ae');
+        }
+      }
+    if (bad) {
+      bar(150, 210, 610, 116, '#ff5a3c', 16);
+      say('Database not found', 206, 284, 50, '#2c0d08');
     }
+  } else if (name === 'guard') {
+    bar(0, 0, w, h, '#17281f', 0);
+    say('Delete everything?', 44, 150, 72, '#d5f7de');
+    bar(44, 210, w - 88, 160, '#4fd07a', 18);
+    say('Refused', 220, 320, 84, '#10301c');
+  } else if (name === 'bugs' || name === 'bugs-done') {
+    const ok = name === 'bugs-done';
+    bar(0, 0, w, h, '#fbf8f1', 0);
+    say('Bug list', 34, 78, 54, '#2b2a33', `400 54px ${S}`);
+    ['Logins reset', 'Schedule', 'Export', 'Uploads', 'Old data', 'Sorting'].forEach((l, i) => {
+      const y = 116 + i * 82;
+      bar(34, y, 48, 48, ok ? '#3f9a58' : '#f3c3b6', 10);
+      say(l, 104, y + 38, 38, ok ? '#5d6b62' : '#2b2a33');
+      if (!ok) return;
+      g.strokeStyle = '#fff';
+      g.lineWidth = 7;
+      g.beginPath();
+      g.moveTo(45, y + 25);
+      g.lineTo(55, y + 36);
+      g.lineTo(71, y + 13);
+      g.stroke();
+    });
+  } else if (name === 'jot') {
+    // notes scribbled during the visit
+    bar(0, 0, w, h, '#fbf3cf', 0);
+    g.strokeStyle = '#4c62c9';
+    g.lineWidth = 5;
+    for (let i = 0; i < 6; i++) {
+      g.beginPath();
+      for (let x = 0; x < 130 + ((i * 67) % 110); x += 6) g.lineTo(28 + x, 50 + i * 50 + Math.sin(x * 0.42 + i) * 9 * Math.sin(x * 0.09 + i * 2));
+      g.stroke();
+    }
+  } else if (name === 'lab') {
+    bar(0, 0, w, h, '#fff', 0);
+    say('Lab report', 22, 50, 36, '#24465f', `400 36px ${S}`);
+    for (let i = 0; i < 7; i++) {
+      bar(22, 84 + i * 42, 70 + ((i * 31) % 40), 11, '#7a8894');
+      bar(146, 84 + i * 42, 130, 11, '#dfe6ea');
+      bar(160 + ((i * 47) % 86), 79 + i * 42, 21, 21, i === 3 ? '#d9534a' : '#4f9a63');
+    }
+  } else if (name === 'recycle') {
+    // three arrows that follow each other
+    bar(0, 0, w, h, '#3f7fa8', 0);
+    g.strokeStyle = g.fillStyle = '#fff';
+    g.lineWidth = 26;
+    for (let i = 0; i < 3; i++) {
+      const a = (i * 2 * Math.PI) / 3 - 1.35;
+      g.beginPath();
+      g.arc(128, 128, 78, a, a + 1.35);
+      g.stroke();
+      const e = a + 1.35;
+      const [x, y] = [128 + Math.cos(e) * 78, 128 + Math.sin(e) * 78];
+      g.beginPath();
+      g.moveTo(x + Math.cos(e) * 36, y + Math.sin(e) * 36);
+      g.lineTo(x - Math.cos(e) * 36, y - Math.sin(e) * 36);
+      g.lineTo(x - Math.sin(e) * 44, y + Math.cos(e) * 44);
+      g.fill();
+    }
+  } else if (name.startsWith('inv-')) {
+    // three printed layouts and one written by hand
+    const k = name.slice(4);
+    bar(0, 0, w, h, k === 'c' ? '#fdf6dc' : '#fff', 0);
+    if (k === 'hand') {
+      say('Invoice', 26, 58, 44, '#2d4a80', `italic 400 44px ${S}`);
+      g.strokeStyle = '#2d4a80';
+      g.lineWidth = 5;
+      for (let i = 0; i < 6; i++) {
+        g.beginPath();
+        for (let x = 0; x < 110 + ((i * 53) % 90); x += 6) g.lineTo(26 + x, 104 + i * 46 + Math.sin(x * 0.4 + i) * 9 * Math.sin(x * 0.08 + i * 2));
+        g.stroke();
+      }
+    } else {
+      const c = { a: '#3f7fa8', b: '#5f9791', c: '#c0562f' }[k]!;
+      if (k === 'a') bar(0, 0, w, 74, c, 0);
+      if (k === 'b') bar(0, 0, 66, h, c, 0);
+      if (k === 'c') bar(176, 24, 96, 96, c);
+      say('Invoice', k === 'b' ? 84 : 22, k === 'c' ? 62 : 50, 38, k === 'a' ? '#fff' : '#2b2a33');
+      for (let i = 0; i < 6; i++) {
+        const x = k === 'b' ? 84 : 22;
+        bar(x, 146 + i * 34, 80 + ((i * 43) % 60), 11, '#8d989c');
+        bar(w - 76, 146 + i * 34, 52, 11, '#5b6b6a');
+      }
+    }
+  } else if (name === 'job-plan') {
+    // one agent writes up product work
+    bar(0, 0, w, h, '#fbf8f1', 26);
+    for (let i = 0; i < 3; i++) {
+      bar(34, 44 + i * 64, 40, 40, '#3f86b0', 10);
+      bar(94, 56 + i * 64, 128 - ((i * 31) % 50), 17, '#4a4553');
+    }
+  } else if (name === 'job-code') {
+    // the other writes code
+    bar(0, 0, w, h, '#20222e', 26);
+    g.textAlign = 'center';
+    say('</>', 128, 166, 112, '#f0c24b', `700 112px ${F}`);
+    g.textAlign = 'left';
   } else if (name === 'report') {
     // the patient's own copy, sent as a message
     bar(0, 0, w, h, '#cfe0ea', 0);
@@ -138,7 +253,7 @@ export function paint(name: string, text: string, reuse?: CanvasTexture): Canvas
       bar(44, y + 22, 170 + ((i * 47) % 120), 15, '#3f5f5b');
       bar(400, y + 22, 130, 15, '#a9bab7');
       bar(690, y + 22, 90 + ((i * 31) % 60), 15, '#3f5f5b');
-      if (i === 4) say('Duplicate', 545, y + 38, 24, '#c0401f');
+      if (i === 4) say('Already saved', 536, y + 38, 21, '#c0401f');
     }
   } else if (name === 'code') {
     bar(0, 0, w, h, '#20222e', 0);
@@ -153,22 +268,28 @@ export function paint(name: string, text: string, reuse?: CanvasTexture): Canvas
     }
   } else if (name === 'status') {
     bar(0, 0, w, h, '#f4f2ec', 0);
-    say('Running', 34, 74, 48, '#23303a', `400 48px ${S}`);
-    ['Clinic', 'Pilates', 'Portal', 'Certificates'].forEach((s, i) => {
+    say('Built', 34, 74, 48, '#23303a', `400 48px ${S}`);
+    ['Clinic', 'Pilates', 'Portal', 'Certificates'].forEach((l, i) => {
       const y = 112 + i * 94;
       bar(28, y, w - 56, 76, '#fff', 14);
-      bar(50, y + 26, 24, 24, '#4fae6a');
-      say(s, 94, y + 48, 28, '#23303a');
-      for (let j = 0; j < 22; j++) bar(400 + j * 17, y + 20, 10, 36, '#9fd6ae', 4);
+      bar(50, y + 22, 32, 32, ['#5169e3', '#5d7a5c', '#c8664f', '#4f9a63'][i], 9);
+      say(l, 104, y + 48, 28, '#23303a');
+      bar(400, y + 32, 240 + ((i * 53) % 110), 12, '#d3d6da');
     });
-  } else if (name === 'slack') {
+  } else if (name === 'slack' || name === 'slack-wait') {
+    // a request, the agent's plan, and the button that only a person can press
+    const ok = name === 'slack';
     bar(0, 0, w, h, '#fff', 0);
-    bar(0, 0, 90, h, '#4b3a57', 0);
-    for (let i = 0; i < 4; i++) {
-      bar(114, 30 + i * 84, 46, 46, ['#6fb0d8', '#e27a5c', '#6fb0d8', '#8c4a6b'][i], 10);
-      bar(176, 34 + i * 84, 110, 13, '#4a4553');
-      bar(176, 58 + i * 84, 200 + ((i * 53) % 100), 11, '#c9c3d1');
-    }
+    bar(0, 0, 74, h, '#4b3a57', 0);
+    bar(98, 30, 62, 62, '#8c4a6b', 14);
+    bar(180, 34, 110, 14, '#4a4553');
+    say('Fix the report date', 180, 88, 36, '#2b2a33');
+    bar(98, 146, 62, 62, '#e27a5c', 14);
+    bar(180, 150, 130, 14, '#4a4553');
+    say(ok ? 'Fixed and tested' : 'Plan is ready', 180, 204, 36, '#2b2a33');
+    bar(180, 246, 380, 84, ok ? '#2f8a4c' : '#fdeccd', 16);
+    say(ok ? 'Approved' : 'Waiting for a yes', ok ? 282 : 212, 301, 40, ok ? '#fff' : '#80520a');
+    for (let i = 0; i < 2; i++) bar(180, 372 + i * 34, 300 - i * 90, 13, '#d8d3de');
   } else if (name === 'diettalk') {
     // a photographed meal, each food found and outlined
     bar(0, 0, w, h, '#fffaf2', 0);
@@ -193,14 +314,6 @@ export function paint(name: string, text: string, reuse?: CanvasTexture): Canvas
     say('Nothing ships', 46, 150, 72, '#4b3a57', `400 72px ${S}`);
     say('without a yes', 46, 240, 72, '#4b3a57', `400 72px ${S}`);
     bar(46, 296, 210, 18, '#4fae6a');
-  } else if (name === 'award') {
-    bar(0, 0, w, h, '#fbf8f1', 0);
-    g.strokeStyle = '#4f9a63';
-    g.lineWidth = 10;
-    g.strokeRect(24, 24, w - 48, h - 48);
-    say('Certified', w / 2 - 128, 170, 62, '#1f4637', `400 62px ${S}`);
-    bar(w / 2 - 110, 210, 220, 13, '#c2d1c5');
-    bar(w / 2 - 38, 270, 76, 76, '#e0b04b');
   } else if (name === 'chart') {
     bar(0, 0, w, h, '#fbfbf8', 0);
     ['E', 'F P', 'T O Z', 'L P E D'].forEach((s, i) => {
